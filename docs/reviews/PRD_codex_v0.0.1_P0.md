@@ -1,6 +1,6 @@
 # PRD / AI 工程任务书 · Sprint v0.0.1-P0（安全加固 + 核心缺陷修复）
 
-> **致执行 Agent（Codex）**：本任务书由产品经理与架构审查官根据 `docs/reviews/代码审查_v0.0.1.md` 与 `reports/boundary-audit-2026-11-19.md` 编写。你负责在 `E:\桌面\Personal agent\codex` 仓库中完成全部 5 个 P0 需求项的编码、测试补全与构建验证。完成后由审查官做逐行 Diff 复审。
+> **致执行 Agent（Codex）**：本任务书由产品经理与架构审查官根据 `docs/reviews/代码审查_v0.0.1.md` 与 `reports/boundary-audit-2026-11-19.md` 编写。你负责在 [项目根目录](../../)中完成全部 5 个 P0 需求项的编码、测试补全与构建验证。完成后由审查官做逐行 Diff 复审。
 
 ---
 
@@ -122,7 +122,7 @@
 
 ## 6. 必须执行的验证命令与输出要求
 
-修改完成后，请在项目根目录 `E:\桌面\Personal agent\codex` 依次运行并确认全部通过：
+修改完成后，请在[项目根目录](../../) 依次运行并确认全部通过：
 1. `.venv\Scripts\python.exe -m pytest tests backend/tests rag/tests -q`（必须全绿，且包含你为 Story 1–5 新增的单元测试）
 2. `.venv\Scripts\python.exe scripts\probe_boundaries.py`（检查并汇报此前失败的 T03–T10、A01、A02、D01、D02、W02 的最新 PASS/FAIL 对比；注意：不要修改真实用户 `runtime/state.sqlite3`）
 3. `frontend` 目录执行 `npm test` 与 `npm run build`（必须全部通过）

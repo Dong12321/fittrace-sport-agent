@@ -94,7 +94,7 @@
 
 ## 4. 必须执行的验证命令与输出要求
 
-修改完成后，在 `E:\桌面\Personal agent\codex` 依次运行并确认全部通过：
+修改完成后，在 [项目根目录](../../) 依次运行并确认全部通过：
 1. `.venv\Scripts\python.exe -m pytest tests backend/tests rag/tests -q`
 2. `.venv\Scripts\python.exe scripts\probe_boundaries.py`（至少保持 23/26 通过，不得退化）
 3. `frontend` 目录执行 `npm.cmd test` 与 `npm.cmd run build`
