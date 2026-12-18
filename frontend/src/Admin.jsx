@@ -84,16 +84,10 @@ function EvaluationForm({run,value,onChange,onSave,busy}){
 }
 
 function EvaluationSummary({runs,evaluationMap}){
- const streams=runs.map(r=>r.trace_meta?.stream).filter(Boolean);
- const timed=streams.filter(s=>s.ttft_ms!=null);
  const labels=runs.map(run=>evaluationMap[run.run_id]).filter(Boolean);
  const average=key=>{const values=labels.map(item=>item[key]).filter(Number.isFinite);return values.length?(values.reduce((sum,item)=>sum+item,0)/values.length).toFixed(1):'—'};
  const passRate=labels.length?`${Math.round(labels.filter(item=>item.overall_verdict==='pass').length/labels.length*100)}%`:'—';
- return <>{streams.length>0&&<div className="stream-metrics">
-   <span>当前列表流式请求 {streams.length} 次</span>
-   <span>生成中断 {streams.reduce((sum,s)=>sum+s.interruptions,0)} 次</span>
-   {timed.length>0&&<span>平均首字延迟 {Math.round(timed.reduce((sum,s)=>sum+s.ttft_ms,0)/timed.length)} ms</span>}
- </div>}<div className="evaluation-summary"><div><span>已评 / 总数</span><strong>{labels.length} / {runs.length}</strong></div><div><span>已评通过率</span><strong>{passRate}</strong></div><div><span>回答均分</span><strong>{average('answer_score')}</strong></div><div><span>忠实度均分</span><strong>{average('groundedness_score')}</strong></div></div></>;
+ return <div className="evaluation-summary"><div><span>已评 / 总数</span><strong>{labels.length} / {runs.length}</strong></div><div><span>已评通过率</span><strong>{passRate}</strong></div><div><span>回答均分</span><strong>{average('answer_score')}</strong></div><div><span>忠实度均分</span><strong>{average('groundedness_score')}</strong></div></div>;
 }
 
 const USAGE_STAGES={intent_embed:'意图向量',intent_model:'意图分类',rag_embed:'资料向量',tool_select:'工具选择',generate:'回答生成',repair:'草稿修正'};

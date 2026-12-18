@@ -13,8 +13,6 @@ from app import providers
 
 @pytest.fixture
 def config(monkeypatch, tmp_path):
-    monkeypatch.setattr(providers, "_quota_until", {})
-    monkeypatch.setenv("BAILIAN_INTENT_MODEL", "qwen3.8-flash")
     monkeypatch.setenv("SPORT_AGENT_CONFIG_FILE", str(tmp_path / "absent.env"))
     monkeypatch.setenv("DASHSCOPE_API_KEY", "test-secret-do-not-return")
     monkeypatch.setenv("BAILIAN_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
@@ -64,7 +62,7 @@ def test_permitted_fallback_is_visible(config, monkeypatch, status, code):
     assert "raw-provider-sensitive-details" not in json.dumps(result)
 
 
-@pytest.mark.parametrize("status,code", [(401,"invalid_api_key"), (403,"Arrearage"), (403,"insufficient_quota"), (400,"InvalidParameter")])
+@pytest.mark.parametrize("status,code", [(401,"invalid_api_key"), (403,"Arrearage"), (400,"InvalidParameter")])
 def test_account_or_configuration_error_does_not_cycle_models(config, monkeypatch, status, code):
     calls = []
     def handler(request):
@@ -146,73 +144,3 @@ def test_lightweight_intent_classifier_uses_fixed_schema(config, monkeypatch):
     assert captured["max_tokens"] == 180
     assert captured["enable_thinking"] is False
     assert captured["response_format"]["type"] == "json_schema"
-
-
-@pytest.mark.parametrize("stage", ["intent", "tools", "generate"])
-def test_free_quota_only_403_switches_model(config, monkeypatch, stage):
-    models = []
-    def handler(request):
-        models.append(json.loads(request.content)["model"])
-        if len(models) == 1:
-            return httpx.Response(403, json={"error": {"code": "insufficient_quota", "message": "Free quota exhausted. To continue..."}})
-        if stage == "generate":
-            return success()
-        content = json.dumps({"primary_intent": "sport_qa", "secondary_intents": [], "confidence": 0.9})
-        return httpx.Response(200, json={"choices": [{"message": {"content": content, "tool_calls": [
-            {"function": {"name": "get_training_trend", "arguments": "{}"}}]}}]})
-    mock_client(monkeypatch, handler)
-    if stage == "intent":
-        assert asyncio.run(providers.classify_bailian_intent("测试"))["model"] == models[1]
-    elif stage == "tools":
-        calls, attempts = asyncio.run(providers.select_bailian_tools("趋势", "fitness", []))
-        assert calls[0]["name"] == "get_training_trend" and attempts[0]["status"] == "quota_or_rate_limit"
-    else:
-        assert asyncio.run(providers.generate_bailian({"message": "测试"}))["_provider"]["model"] == models[1]
-    assert len(set(models)) == len(models) == 2
-
-
-def test_default_pool_excludes_legacy_models(config, monkeypatch):
-    for key in ("BAILIAN_MODEL", "BAILIAN_FALLBACK_MODELS", "BAILIAN_INTENT_MODEL"):
-        monkeypatch.delenv(key, raising=False)
-    settings = providers._bailian_settings()
-    assert settings["models"] == list(providers.DEFAULT_MODELS)
-    assert settings["intent_model"] in settings["models"]
-    assert "deepseek-v4.1-flash" not in settings["models"]
-
-
-def test_free_exhaustion_skipped_across_stages_and_retried_after_expiry(config, monkeypatch):
-    visited = []
-    def handler(request):
-        body = json.loads(request.content)
-        visited.append(body["model"])
-        if len(visited) == 1:
-            return httpx.Response(403, json={"error": {"code": "AllocationQuota.FreeTierOnly"}})
-        if body["response_format"]["type"] == "json_schema":
-            decision = dict(primary_intent="sport_qa", secondary_intents=[], confidence=0.96)
-            return httpx.Response(200, json={"choices":[{"message":{"content":json.dumps(decision)}}]})
-        return success()
-    mock_client(monkeypatch, handler)
-    monkeypatch.setenv("BAILIAN_INTENT_MODEL", "deepseek-v4.1-flash")
-    asyncio.run(providers.generate_bailian({"message": "测试"}))
-    result = asyncio.run(providers.classify_bailian_intent("测试"))
-    assert result["model"] == "qwen3.8-flash"
-    asyncio.run(providers.generate_bailian({"message": "测试"}))
-    assert visited == ["deepseek-v4.1-flash", "qwen3.8-flash", "qwen3.8-flash", "qwen3.8-flash"]
-    settings = providers._bailian_settings()
-    assert next(providers._candidates(dict(settings, key="another-test-key"))) == "deepseek-v4.1-flash"
-    for key in list(providers._quota_until):
-        providers._quota_until[key] = 0
-    asyncio.run(providers.generate_bailian({"message": "测试"}))
-    assert visited[-1] == "deepseek-v4.1-flash"
-
-
-def test_all_free_limits_end_without_repeating_requests(config, monkeypatch):
-    visited = []
-    def handler(request):
-        visited.append(json.loads(request.content)["model"])
-        return httpx.Response(403, json={"error": {"code": "insufficient_quota", "message": "Free quota exhausted."}})
-    mock_client(monkeypatch, handler)
-    for _ in range(2):
-        with pytest.raises(providers.BailianError, match="额度"):
-            asyncio.run(providers.generate_bailian({"message":"测试"}))
-    assert visited == ["deepseek-v4.1-flash","qwen3.8-flash"]

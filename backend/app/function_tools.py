@@ -211,9 +211,6 @@ async def _call_tool(action, name, arguments, *, sport, profile, store, live_ext
 
 
 async def _execute_tool(action, raw, mode, deadline, *, message, sport, profile, workflow, store, live_external, trace_steps, parent):
-    from .streaming import current, TOOLS as labels
-    if current.get():
-        current.get().progress(labels.get(action))
     name = ACTIONS[action]
     selection = trace("tool_select", None, "为当前请求选择业务工具", parent_span_id=parent,
                       status="warning" if mode == "fallback" else "ok",

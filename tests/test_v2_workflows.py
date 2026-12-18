@@ -119,9 +119,7 @@ def test_admin_model_settings_never_expose_key(accounts, monkeypatch):
     monkeypatch.setenv("DASHSCOPE_API_KEY","v2-secret-only-for-test")
     response=admin.get("/api/admin/models")
     assert response.status_code==200
-    assert response.json()["model"]=="deepseek-v4.1-flash-1214"
-    assert response.json()["fallback_models"]==["qwen4-35b-a3b","deepseek-v4.1-flash-1017","qwen4-max"]
-    assert response.json()["intent_model"]=="qwen4-35b-a3b"
+    assert response.json()["model"]=="deepseek-v4.1-flash"
     assert "v2-secret-only-for-test" not in response.text
     assert member.get("/api/admin/models").status_code==403
     assert TestClient(app).get("/api/equipment").status_code==401

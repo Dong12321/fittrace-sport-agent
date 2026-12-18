@@ -12,8 +12,7 @@ from collections import defaultdict, deque
 from threading import Lock
 import time
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from .streaming import events
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .agent import AgentRunError, run_chat
@@ -260,7 +259,8 @@ def select_sport(body: SportSelection,db=Depends(user_store)):
     return db.select_sport(body.sport)
 
 
-async def check_chat(request, db, user):
+@app.post("/api/chat")
+async def chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
     if not request.message.strip():
         raise HTTPException(422,"请输入问题。")
     rpm = _int_env("SPORT_AGENT_CHAT_RPM", 12, minimum=1)
@@ -269,40 +269,10 @@ async def check_chat(request, db, user):
         limit = _int_env("SPORT_AGENT_DAILY_CHAT_LIMIT", 50, minimum=0)
         if not await run_in_threadpool(db.reserve_daily_chat, limit):
             raise HTTPException(429, "今日 AI 对话次数已达上限，请明天再试或切换离线演示模式")
-
-
-@app.post("/api/chat/stream")
-async def stream_chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
-    await check_chat(request, db, user)
-
-    async def produce(queue):
-        try:
-            run = await execute_chat(request, db)
-            queue.put_nowait(("done", run))
-        except HTTPException as error:
-            queue.put_nowait(("error", {"detail": error.detail, "status": error.status_code}))
-        except AgentRunError as error:
-            queue.put_nowait(("error", {"detail": error.public_message, "status": error.status_code,
-                                        "run_id": error.run_id}))
-
-    return StreamingResponse(events(produce), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"})
-
-
-@app.post("/api/chat")
-async def chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
-    await check_chat(request, db, user)
-    try:
-        return await execute_chat(request, db)
-    except AgentRunError as exc:
-        return JSONResponse(status_code=exc.status_code,content={"detail":exc.public_message,"run_id":exc.run_id})
-
-
-async def execute_chat(request, db):
     try:
         return public_run(await run_chat(db, request.message.strip(), request.provider, request.knowledge_mode, action=request.action))
-    except AgentRunError:
-        raise
+    except AgentRunError as exc:
+        return JSONResponse(status_code=exc.status_code,content={"detail":exc.public_message,"run_id":exc.run_id})
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from exc
     except Exception as exc:

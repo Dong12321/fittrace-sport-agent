@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {api} from './api.js';
 
 export const traceLabels = {
-  stream_stop:'生成中断', understand:'理解目标与任务', teaching_fallback:'返回已核对的教学要点',
+  understand:'理解目标与任务', teaching_fallback:'返回已核对的教学要点',
   generation_repair:'校验反馈修正', loop_guard:'重复与越权拦截', intake_reply:'追问缺失条件',
   intent:'意图识别', context:'读取训练数据', mcp_context:'读取训练数据', mcp_tool:'MCP 读工具',
   rewrite:'问题重写', retrieve:'分类召回与融合', rerank:'候选重排', wiki_lookup:'Wiki 检索', wiki_retrieve:'Wiki 命中与关联扩展',
@@ -40,7 +40,6 @@ export function RewriteComparison({comparison}) {
 
 export function TraceTimeline({run, checks=[], allowCompare=false, reviewLabels={}}) {
   const [comparison,setComparison]=useState(null),[pending,setPending]=useState(false),[error,setError]=useState('');
-  const metrics=run.trace_meta?.stream;
   const steps=run.trace || [];
   const available=steps.filter(step=>Number.isFinite(step.start_ms) && Number.isFinite(step.end_ms));
   const first=available.length ? Math.min(run.trace_meta?.start_ms ?? Infinity,...available.map(step=>step.start_ms)) : 0;
@@ -68,12 +67,6 @@ export function TraceTimeline({run, checks=[], allowCompare=false, reviewLabels=
 
   return <>
     <div className="section-head"><h2>执行时间线</h2>{available.length>0&&<small className="muted">{(span/1000).toFixed(2)} 秒跨度</small>}</div>
-    {metrics&&<div className="stream-metrics">
-      <span>首字延迟 {metrics.ttft_ms==null?'无增量正文':metrics.ttft_ms+' ms'}</span>
-      <span>输出速度 {metrics.chars_per_second==null?'—':metrics.chars_per_second+' 字/秒'}</span>
-      <span>总耗时 {(metrics.duration_ms/1000).toFixed(2)} 秒</span>
-      <span>中断 {metrics.interruptions} 次{metrics.status==='cancelled'?'（停止或断开）':''}</span>
-    </div>}
     <p className="muted">执行完成表示节点正常返回；评测结论单独标注，用来判断业务处理是否正确。</p>
     {available.length===0&&<p className="muted">这条历史记录只保存了步骤顺序和部分耗时。</p>}
     <p className="muted trace-request">{run.message}</p>

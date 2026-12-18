@@ -12,8 +12,6 @@ from .function_tools import execute_tools, requested_actions
 from .tracing import attempt_spans, complete_span, trace
 from .mcp_client import read_context
 from .models import GeneratedResult
-import asyncio
-from .streaming import current as chat_stream, STAGES
 from .providers import BailianError, capture_usage
 from .store import Store
 from .coaching_workflow import pending_workflow, prepare_workflow
@@ -170,7 +168,7 @@ def tool_answer(results):
 
 def conversation_runs(store, sport, mode):
     return [run for run in store.runs() if run.get("sport") == sport
-            and run.get("knowledge_mode", "rag") == mode and run.get("status") not in ("failed", "cancelled")]
+            and run.get("knowledge_mode", "rag") == mode and run.get("status") != "failed"]
 
 
 class GraphContext(TypedDict):
@@ -314,8 +312,6 @@ def build_graph():
         workflow = s.get("workflow")
         if "meal" in actions and not workflow:
             workflow = pending_workflow(store, s["sport"], s["knowledge_mode"])
-        if chat_stream.get():
-            chat_stream.get().progress("正在选择训练工具")
         results = await execute_tools(actions, message=message, sport=s["sport"], profile=s["profile"], workflow=workflow,
                                       provider=s["provider"], store=store, live_external=s["live_external"],
                                       trace_steps=s["substeps"], parent=s["span_id"])
@@ -359,9 +355,6 @@ def build_graph():
             result, method = source_brief(s["evidence"]), "demo"
         elif s["provider"] == "bailian" and s["intent"] not in ("safety", "cancel_draft", "training_record", "clarify"):
             from .providers import generate_bailian
-            stream = chat_stream.get()
-            if stream and topic:
-                stream.teaching_guard = _TRAINING_QUANTITY
             result = await generate_bailian(payload)
             if result.get("plan") and s["intent"] in ("plan_create", "plan_adjust"):
                 try:
@@ -421,9 +414,6 @@ def build_graph():
             local = {**s, "store": runtime.context["store"], "span_id": uuid4().hex, "substeps": []}
             parent = s["task_trace"]["root_span_id"]
             try:
-                stream = chat_stream.get()
-                if stream:
-                    stream.progress(STAGES.get(name))
                 value = fn(local)
                 result = await value if inspect.isawaitable(value) else value
                 before = s.get("trace", [])
@@ -431,12 +421,6 @@ def build_graph():
                 if added:
                     step = {**added[0], "span_id": local["span_id"], "parent_span_id": parent}
                     result["trace"] = before + [step, *local["substeps"], *added[1:]]
-                if stream:
-                    stream.steps = result.get("trace", stream.steps)
-                    stream.intent = result.get("intent", stream.intent)
-                    if name == "retrieve":
-                        count = len(result.get("evidence") or [])
-                        stream.progress(f"找到 {count} 条相关资料" if count else "未找到相关资料")
                 return result
             except Exception as exc:
                 message = {
@@ -499,33 +483,17 @@ async def run_chat(store, message, provider, knowledge_mode="rag", *, action=Non
     run_id = str(uuid4())
     task_trace = {"trace_id": run_id, "root_span_id": uuid4().hex, "start_ms": time.time() * 1000, "version": 2}
 
-    stream = chat_stream.get()
-
     def persist(run, usage):
-        if stream:
-            meta = run.setdefault("trace_meta", task_trace)
-            meta["stream"] = stream.metrics(run["status"])
-            meta["duration_ms"] = meta["stream"]["duration_ms"]
         task_trace["duration_ms"] = round((time.perf_counter() - started) * 1000, 2)
         return store.save_run(run, usage_entries=[{**entry, "run_id": run_id} for entry in usage])
 
     with capture_usage() as usage:
         try:
-            sport = store.profile()["sport"]
             result = await _GRAPH.ainvoke(
                 {"message": message, "provider": provider, "knowledge_mode": knowledge_mode, "run_id": run_id,
-                 "sport": sport, "task_trace": task_trace, "action": action,
+                 "sport": store.profile()["sport"], "task_trace": task_trace, "action": action,
                  "live_external": provider == "bailian" if live_external is None else live_external},
                 {"recursion_limit": 20}, context={"store": store})
-        except asyncio.CancelledError:
-            if stream:
-                persist({"run_id": run_id, "message": message, "answer": "本次生成已停止。",
-                         "intent": stream.intent, "status": "cancelled", "model": stream.model,
-                         "sport": sport, "provider": provider, "knowledge_mode": knowledge_mode,
-                         "evidence": [], "draft_plan": None, "trace_meta": task_trace,
-                         "trace": stream.steps + [trace("stream_stop", None, "客户端停止或断开连接",
-                                                      parent_span_id=task_trace["root_span_id"])]}, usage)
-            raise
         except AgentRunError as error:
             persist(error.failed_run, usage)
             raise

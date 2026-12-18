@@ -1,7 +1,5 @@
-import {FindMessage, TrainingStrip, Badge, Glyph, CourtLines, Week, CopyReply} from './CoachUI.jsx';
 import React,{useEffect,useRef,useState} from 'react';
-import {readingLines} from './readingLines.js';
-import {api,submitAuth,chatStream} from './api.js';
+import {api,submitAuth} from './api.js';
 import {citationText,documentTitle,sourceDocuments} from './citations.js';
 import {Records,Growth,Showcase} from './Training.jsx';
 import {Admin} from './Admin.jsx';
@@ -42,32 +40,9 @@ function Auth({info,onLogin}){
  const [inviteCode,setInviteCode]=useState('');
  const requiresInvite=mode==='register'&&info?.invite_required;
  async function submit(e){e.preventDefault();setBusy(true);setError('');try{await submitAuth(mode,form,requiresInvite?inviteCode:undefined);await onLogin()}catch(e){setError(e.message)}finally{setBusy(false)}}
- const [visible,setVisible]=useState(false);
- const register=mode==='register';
- return <main className="login-stage">
-   <section className="login-sheet">
-     <div className="login-cover">
-       <a className="brand" href="/"><Badge/>循练</a>
-       <div><h1>训练手记</h1><p>健身 · 羽毛球 · 篮球</p></div>
-     </div>
-     <div className="login-entry">
-       <h2>{register?'创建账号':'账号登录'}</h2>
-       <p>{info?.bootstrap_admin?'首个注册账号将同时获得本机管理权限。':'与微信小程序共用训练计划、对话和记录。'}</p>
-       <Alert error={error}/>
-       <form onSubmit={submit}>
-         <Field label="账号"><input autoComplete="username" required minLength={2} maxLength={40} placeholder="输入用户名" value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></Field>
-         <div className="password-row"><Field label="密码"><input type={visible?'text':'password'} autoComplete={register?'new-password':'current-password'} required minLength={8} maxLength={128} placeholder={register?'至少 8 位':'输入密码'} value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></Field>
-           <button type="button" aria-label={visible?'隐藏密码':'显示密码'} aria-pressed={visible} onClick={()=>setVisible(!visible)}>{visible?'隐藏':'显示'}</button>
-         </div>
-         {requiresInvite&&<Field label="邀请码"><input required maxLength={64} value={inviteCode} onChange={e=>setInviteCode(e.target.value)}/></Field>}
-         <Button className="primary full" disabled={busy}>{busy?'正在连接…':register?'创建账号':'登录'}</Button>
-       </form>
-       <button className="text-link" disabled={busy} onClick={()=>{setMode(register?'login':'register');setError('');setVisible(false);setForm({...form,password:''})}}>{register?'已有账号？前往登录':'还没有账号？创建账号'}</button>
-     </div>
-   </section>
- </main>
+ return <div className="auth-page"><div className="auth-story"><a className="brand" href="/"><b><Icon name="court"/></b><span>循练</span></a><div><h1>个人训练日志</h1><p>查动作和教学视频，安排练习，记录每次训练并查看进展。</p><div className="sport-tags"><span>健身</span><span>羽毛球</span><span>篮球</span></div></div><small>个人训练空间</small></div><div className="auth-form"><h2>{mode==='register'?'创建账号':'登录循练'}</h2><p className="muted">{info?.bootstrap_admin?'首个注册账号将同时获得本机管理权限。':'查看自己的训练档案与记录。'}</p><Alert error={error}/><form onSubmit={submit}><Field label="用户名"><input autoComplete="username" required minLength={2} maxLength={40} value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></Field><Field label="密码"><input type="password" autoComplete={mode==='login'?'current-password':'new-password'} required minLength={8} maxLength={128} placeholder="至少 8 位" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></Field>{requiresInvite&&<Field label="邀请码"><input required maxLength={64} value={inviteCode} onChange={e=>setInviteCode(e.target.value)}/></Field>}<Button className="primary full" disabled={busy}>{busy?'正在连接…':mode==='register'?'创建账号，开始训练 ↗':'登录我的空间 ↗'}</Button></form><button className="text-link" onClick={()=>{setMode(mode==='login'?'register':'login');setError('')}}>{mode==='login'?'还没有账号？创建账号':'已有账号？前往登录'}</button></div></div>
 }
-function Plan({plan,onConfirm,busy,onStart}){return <section className="panel compact-card next-plan"><div className="section-head"><h3>下一次训练</h3><span className="tag">{plan?(plan.status==='draft'?'待确认':'已采用'):'暂无计划'}</span></div>{plan?<><h4>{plan.title}</h4>{plan.rationale&&<details className="plan-info"><summary>查看安排依据</summary><p className="muted">{plan.rationale}</p></details>}<div className="plan-blocks">{list(plan.blocks).map((b,i)=><details key={i}><summary><span>{b.name}</span><b>{b.minutes} 分钟</b><Glyph name="down"/></summary><p>{b.instructions}</p></details>)}</div><div className="plan-total"><Glyph name="clock"/>共 {plan.total_minutes} 分钟</div>{plan.status==='draft'&&<Button className="primary full" disabled={busy} onClick={()=>onConfirm(plan)}>采用这份计划</Button>}</>:<><p className="muted">告诉教练这次能练多久、想练什么。</p><button className="quiet-action start-plan" onClick={onStart} disabled={busy}><Glyph name="records"/>开始拟计划</button></>}</section>}
+function Plan({plan,onConfirm,busy}){return <section className="panel compact-card"><div className="section-head"><h3>下一次训练</h3><span className="tag">{plan?(plan.status==='draft'?'待确认':'已采用'):'暂无计划'}</span></div>{plan?<><h4>{plan.title}</h4><p className="muted">{plan.rationale}</p><div className="plan-blocks">{list(plan.blocks).map((b,i)=><details key={i}><summary><span>{b.name}</span><b>{b.minutes} 分钟</b></summary><p>{b.instructions}</p></details>)}</div><div className="plan-total">共 {plan.total_minutes} 分钟 · {SPORTS[plan.sport]}</div>{plan.status==='draft'&&<Button className="primary full" disabled={busy} onClick={()=>onConfirm(plan)}>确认采用这份计划 ↗</Button>}</>:<p className="muted">在对话里说明训练时间、器材和目标，就可以拟一份计划。</p>}</section>}
 function SourceCards({items,onOpen,teaching=false}){
   const docs=sourceDocuments(items);
   if(!docs.length)return null;
@@ -87,37 +62,17 @@ function SourceCards({items,onOpen,teaching=false}){
 function ChatAnswer({message,onOpen}){
   const teaching=list(message.evidence).length>0 && list(message.evidence).every(item=>item.verified&&item.review_status==='source_checked');
   const sources=<SourceCards items={message.evidence} onOpen={onOpen} teaching={teaching}/>;
-  return <><AnswerText text={citationText(message.text,message.evidence)}/>
-    {list(message.evidence).length>0&&<details className="reply-reading"><summary><Glyph name="book"/>参考资料 · {Math.min(3,sourceDocuments(message.evidence).length)}<Glyph name="down"/></summary>{sources}</details>}
-    <CopyReply value={citationText(message.text,message.evidence)}/></>;
+  return <>{teaching&&sources}<AnswerText text={citationText(message.text,message.evidence)}/>{!teaching&&sources}</>;
 }
 function InlineText({text}){return String(text).split(/(\*\*[^*]+\*\*)/g).map((part,i)=>part.startsWith('**')&&part.endsWith('**')?<strong key={i}>{part.slice(2,-2)}</strong>:part)}
-function AnswerText({text}){return <div className="answer-text">{readingLines(text).map((line,i)=>/^#{1,3} /.test(line)?<h3 key={i}><InlineText text={line.replace(/^#{1,3} /,'')}/></h3>:/^[-*] /.test(line)?<p className="answer-bullet" key={i}>• <InlineText text={line.slice(2)}/></p>:line.trim()?<p key={i}><InlineText text={line}/></p>:<div className="answer-gap" key={i}/>)}</div>}
+function AnswerText({text}){return <div className="answer-text">{String(text||'').split('\n').map((line,i)=>/^#{1,3} /.test(line)?<h3 key={i}><InlineText text={line.replace(/^#{1,3} /,'')}/></h3>:/^[-*] /.test(line)?<p className="answer-bullet" key={i}>• <InlineText text={line.slice(2)}/></p>:line.trim()?<p key={i}><InlineText text={line}/></p>:<div className="answer-gap" key={i}/>)}</div>}
 function MaterialModal({doc,onClose,onAsk,onOpen}){if(!doc)return null;return <div className="modal-backdrop" onClick={onClose}><section className="modal" role="dialog" aria-modal="true" aria-label="学习资料" onClick={e=>e.stopPropagation()}><div className="section-head"><span className="muted">资料详情</span><button aria-label="关闭资料" className="icon-button" onClick={onClose}>×</button></div><div className="tag-row"><span className="tag">{SPORTS[doc.sport]}</span><span className="tag">{doc.verified&&doc.review_status==="source_checked"?"已对照原文":"尚未经专业审核"}</span></div><h2>{doc.title}</h2><p className="muted">{list(doc.category).join(' / ')}</p>{doc.knowledge_mode==='wiki'&&<section className="wiki-page-meta">
   <p className="muted">Wiki · 第 {doc.revision} 版</p>
   {doc.revisions?.length>1&&<label>查看版本 <select value={doc.revision} onChange={event=>onOpen(doc.id,'wiki',Number(event.target.value))}>{doc.revisions.map(item=><option key={item.revision} value={item.revision}>第 {item.revision} 版 · {date(item.updated_at)}</option>)}</select></label>}
 </section>}<div className="article-body">{(doc.body||doc.text||'').split('\n').map((line,i)=>line.startsWith('## ')?<h3 key={i}>{line.slice(3)}</h3>:line.trim()?<p key={i}>{line}</p>:null)}</div>{!!doc.media?.length&&<div className="media-list">{doc.media.map((m,i)=><a key={i} href={m.url} target="_blank" rel="noreferrer">{m.type==='video'?'▶ 视频':'▧ 图文'} · {m.title||'查看讲解'} ↗{m.access_note&&<small>{m.access_note}</small>}</a>)}</div>}{doc.source_url&&<a className="source-link" href={doc.source_url} target="_blank" rel="noreferrer">查看原始来源 ↗</a>}<p className="muted small">{doc.source}</p>{doc.related_pages?.length>0&&<section className="wiki-related"><h3>关联页面</h3>{doc.related_pages.map(page=><button className="text-link" key={page.id} onClick={()=>onOpen(page.id,'wiki')}>{page.title} ↗</button>)}</section>}<Button className="primary" onClick={()=>onAsk(`请结合我的档案，讲解「${doc.title}」中最适合我先学习的内容。`)}>结合我的情况继续聊 ↗</Button></section></div>}
 export default function App(){
  const [auth,setAuth]=useState(null),[state,setState]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('chat'),[sub,setSub]=useState('overview'),[busy,setBusy]=useState(''),[provider,setProvider]=useState('bailian'),[knowledgeMode,setKnowledgeMode]=useState('rag'),[wikiSearch,setWikiSearch]=useState(''),[text,setText]=useState(''),[messages,setMessages]=useState([]),[draft,setDraft]=useState(null),[profile,setProfile]=useState(emptyProfile),[knowledge,setKnowledge]=useState(null),[doc,setDoc]=useState(null);
- const [drawer,setDrawer]=useState(''), [folded,setFolded]=useState(false);
- const [live,setLive]=useState(null);
- const controller=useRef(null), follow=useRef(true);
- useEffect(()=>()=>controller.current?.abort(),[]);
- useEffect(()=>{
-   const box=historyBox.current;
-   if(live && follow.current && box)box.scrollTop=box.scrollHeight;
- },[live]);
- const historyBox=useRef(null), jumpTarget=useRef(null), options=useRef(null);
- useEffect(()=>{
-   function close(e){
-     if(e.key==='Escape')setDrawer('');
-     if(options.current&&(e.key==='Escape'||!options.current.contains(e.target)))options.current.open=false;
-   }
-   document.addEventListener('pointerdown',close);
-   document.addEventListener('keydown',close);
-   return ()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',close)};
- },[]);
- const composerInput=useRef(null), planArea=useRef(null);const isAdminPath=location.pathname.startsWith('/admin');
+ const end=useRef(null), composerInput=useRef(null), planArea=useRef(null);const isAdminPath=location.pathname.startsWith('/admin');
  async function refresh(restore=false){
    const next=await api('/state');
    setState(next);
@@ -137,19 +92,8 @@ export default function App(){
    return next;
  }
  async function initialize(){setLoading(true);setError('');try{const a=await api('/auth/me');setAuth(a);if(a.user){await refresh(true);setKnowledge(await api('/knowledge'))}}catch(e){setError(e.message)}finally{setLoading(false)}}
- useEffect(()=>{initialize()},[]);useEffect(()=>{
-   const box=historyBox.current;
-   if(!box)return;
-   const last=box.querySelectorAll('.message.user');
-   const node=jumpTarget.current==null ? last[last.length-1] : box.querySelector('[data-msg="'+jumpTarget.current+'"]');
-   jumpTarget.current=null;
-   if(controller.current || (busy==='chat' && jumpTarget.current==null)){
-     if(follow.current)box.scrollTop=box.scrollHeight;
-     return;
-   }
-   if(node) box.scrollTop+=node.getBoundingClientRect().top-box.getBoundingClientRect().top-20;
- },[messages,tab,loading]);useEffect(()=>{if(notice){const id=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(id)}},[notice]);
- async function action(name,fn){setBusy(name);setError('');try{return await fn()}catch(e){setError(e.message);if(e.status===401){setDrawer('');setAuth({user:null});setState(null);setText('');setMessages([])}return null}finally{setBusy('')}}
+ useEffect(()=>{initialize()},[]);useEffect(()=>{end.current?.scrollIntoView({behavior:'smooth',block:'nearest'})},[messages,busy]);useEffect(()=>{if(notice){const id=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(id)}},[notice]);
+ async function action(name,fn){setBusy(name);setError('');try{return await fn()}catch(e){setError(e.message);if(e.status===401){setAuth({user:null});setState(null)}return null}finally{setBusy('')}}
  async function resolveTool(runId, decision, values={}) {
    await action('training-tool', async () => {
      const run = await post(`/chat/${encodeURIComponent(runId)}/tool/${decision}`, values);
@@ -159,47 +103,7 @@ export default function App(){
      await refresh();
    });
  }
- async function send(value, mode=knowledgeMode, quickAction){
-   const message=(value||text).trim();
-   if(!message||busy||controller.current)return;
-   const request=new AbortController();
-   controller.current=request;
-   let partial='';
-   follow.current=true;
-   setText('');
-   setMessages(m=>[...m,{role:'user',text:message}]);
-   setLive({label:'正在连接教练',text:''});
-   await action('chat',async()=>{
-     let result;
-     try{
-       result=await chatStream({message,provider,knowledge_mode:mode,action:quickAction},request.signal,(kind,data)=>{
-         if(request.signal.aborted)return;
-         if(kind==='delta'){
-           partial+=data.text;
-           const updated=partial;
-           setLive(v=>({...v,text:updated,label:'正在回答'}));
-         }else if(kind==='progress'){
-           setLive(v=>({...v,label:data.label}));
-         }
-       });
-     }catch(e){
-       const stopped=request.signal.aborted;
-       const note=stopped?'已停止生成':(e.message||'回答中断，请重试。');
-       setMessages(m=>[...m,{role:'agent',text:partial,note,retry:{message,mode,quickAction}}]);
-       if(e.status===401)throw e;
-       return;
-     }finally{
-       controller.current=null;
-       setLive(null);
-     }
-     const r=result;
-     setMessages(m=>[...m,{role:'agent',text:r.answer,evidence:r.evidence,runId:r.run_id,
-       tool:r.tool_action,toolResults:r.tool_results,workflow:r.workflow,draftId:r.draft_plan?.id}]);
-     if(r.intent==='cancel_draft')setDraft(null);
-     else if(r.draft_plan)setDraft(r.draft_plan);
-     await refresh();
-   });
- }
+ async function send(value, mode=knowledgeMode, quickAction){const message=(value||text).trim();if(!message||busy)return;setText('');setMessages(m=>[...m,{role:'user',text:message}]);await action('chat',async()=>{try{const r=await post('/chat',{message,provider,knowledge_mode:mode,action:quickAction});setMessages(m=>[...m,{role:'agent',text:r.answer,evidence:r.evidence,runId:r.run_id,tool:r.tool_action,toolResults:r.tool_results,workflow:r.workflow,draftId:r.draft_plan?.id}]);if(r.intent==='cancel_draft')setDraft(null);else if(r.draft_plan)setDraft(r.draft_plan);await refresh()}catch(e){setMessages(m=>[...m,{role:'error',text:e.message}]);setText(message);throw e}})}
  function openGrowth(){setTab('profile');setSub('growth');window.scrollTo(0,0)}
  async function confirm(plan){await action('confirm',async()=>{await post(`/plans/${plan.id}/confirm`,{expected_version:plan.base_version??plan.version-1});setDraft(null);await refresh();setNotice('计划已采用，训练后回来记录实际完成情况。')})}
  async function switchSport(sport){if(sport===state.profile.sport)return;await action('sport',async()=>{await post('/profile/sport',{sport},'PUT');setDraft(null);setSub('overview');await refresh(true)})}
@@ -219,80 +123,23 @@ export default function App(){
  if(!auth?.user)return <><Alert error={error}/><Auth info={auth} onLogin={initialize}/></>;
  if(isAdminPath)return <Admin user={auth.user} onLogout={async()=>{await post('/auth/logout',{});location.href='/'}}/>;
  const p=state?.profile||profile,sport=p.sport,active=draft||(state?.active_plan?.sport===sport?state.active_plan:null),docs=list(knowledge?.documents).filter(d=>d.sport===sport);
- function preset(question){
-   setText(current=>current.trim()&&!current.includes(question)
-     ? (question+' '+current).length<=4000 ? question+' '+current : current
-     : current.trim()?current:question);
-   composerInput.current?.focus();
- }
+ function preset(question){setText(question);composerInput.current?.focus()}
  const videoTopic={fitness:'卧推',badminton:'后场步法',basketball:'投篮'}[sport];
  const prompts=sport==='fitness'?['教我认识卧推的动作要领','热量缺口是什么意思？','根据最近反馈复盘训练']:sport==='badminton'?['后场步法应该怎么学？','球拍和球线应该了解什么？','根据最近反馈复盘训练']:['投篮练习应该怎样记录？','讲解基础控球要领','根据最近反馈复盘训练'];
- function navigate(id){
-   setDrawer(''); setTab(id); setSub('overview'); setError('');
-   window.scrollTo(0,0);
- }
- function jumpTo(i){
-   setDrawer('');
-   if(tab!=='chat'){jumpTarget.current=i;setTab('chat');return}
-   const box=historyBox.current, node=box?.querySelector('[data-msg="'+i+'"]');
-   if(node){
-     box.scrollTo({top:box.scrollTop+node.getBoundingClientRect().top-box.getBoundingClientRect().top-20,behavior:'smooth'});
-     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{backgroundColor:'#e2f2e6'},{backgroundColor:'transparent'}],{duration:1100});
-   }
- }
- const recent=messages.map((m,i)=>({...m,i})).filter(m=>m.role==='user').reverse().slice(0,12);
- const links=NAV.map(([id,label])=><button type="button" key={id} aria-current={tab===id?'page':undefined} className={tab===id?'active':''} aria-label={label} onClick={()=>navigate(id)}><Glyph name={id}/><strong>{label}</strong></button>);
- return <div className={'app-shell studio '+(folded?'slim ':'')+(drawer?'show-'+drawer:'')}>
-   {drawer&&<button className="scrim" aria-label="收起侧栏" onClick={()=>setDrawer('')}/>}
-   <aside className="sidebar">
-     <div className="identity"><a className="brand" href="/"><Badge/><span>循练</span></a>
-       <button className="rail-close" onClick={()=>setDrawer('')} aria-label="收起菜单"><Glyph name="close"/></button></div>
-     <nav aria-label="训练功能">{links}</nav>
-     <div className="recent">
-       <div className="recent-head">最近提问</div>
-       {recent.map(m=><button key={m.i} title={m.text} onClick={()=>jumpTo(m.i)}><Glyph name="history"/><span>{m.text}</span></button>)}
-       {!recent.length&&<p>开始对话后，在这里回看提问。</p>}
-     </div>
-     <div className="sidebar-bottom">
-       {auth.user.role==='admin'&&<a className="admin-entry" href="/admin"><Glyph name="tune"/>管理工作台</a>}
-       <div className="account"><span className="avatar">{(p.name||auth.user.username).slice(0,1)}</span>
-       <div><strong>{p.name||auth.user.username}</strong><small>{auth.user.username}</small></div><button className="icon-button" aria-label="退出登录" onClick={()=>action('logout',async()=>{await post('/auth/logout',{});setDrawer('');setAuth({user:null});setState(null);setText('');setMessages([])})}><Icon name="exit"/></button></div>
-     </div>
-   </aside>
-   <nav className="mobile-tabs" aria-label="手机导航">{links}</nav>
-   <main className={tab==='chat'?'coaching':''}>
-     <header className="topbar">
-       <div className="top-title">
-         <button aria-label="切换导航栏" className="rail-toggle" onClick={()=>window.matchMedia('(max-width: 960px)').matches?setDrawer('nav'):setFolded(v=>!v)}><Glyph name="switch"/></button>
-         <strong>{tab==='chat'?'教练对话':NAV.find(n=>n[0]===tab)?.[1]}</strong>
-       </div>
-       <div className="sport-controls">
-         <div className="sport-tabs" role="group" aria-label="当前项目">{Object.entries(SPORTS).map(([v,l])=><button disabled={!!busy} aria-pressed={sport===v} key={v} onClick={()=>switchSport(v)}><Glyph name={v}/>{l}</button>)}</div>
-         <label className="sport-switch"><select aria-label="切换运动项目" value={sport} disabled={!!busy} onChange={e=>switchSport(e.target.value)}>{Object.entries(SPORTS).map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label>
-         {tab==='chat'&&<button aria-label="查看训练概览" className="open-context" onClick={()=>setDrawer('context')}><Glyph name="records"/></button>}
-       </div>
-     </header><div className={`page ${tab==='chat'?'chat-page':''}`}><Alert error={error}/>{notice&&<div className="notice" role="status">✓ {notice}</div>}
- {tab==='chat'&&<><div className="conversation-layout"><section className="panel conversation"><div className="conversation-head">{messages.length?<FindMessage key={sport} messages={messages} onJump={jumpTo}/>:<h1><Badge/>循练教练</h1>}<details ref={options} className="chat-options"><summary><Glyph name="tune"/>对话设置</summary><div className="chat-selectors"><select aria-label="对话资料库" value={knowledgeMode} disabled={!!busy} onChange={event=>changeKnowledgeMode(event.target.value)}><option value="rag">RAG 资料库</option><option value="wiki">Wiki 资料库</option></select><select aria-label="生成方式" value={provider} disabled={!!busy} onChange={e=>setProvider(e.target.value)}><option value="bailian">百炼模型</option><option value="demo">离线演示</option></select></div></details></div>{provider==='demo'&&<div className="mode-note">演示模式使用本地工具结果。视频提供外部搜索入口。</div>}<div ref={historyBox} onScroll={e=>{const b=e.currentTarget;follow.current=b.scrollHeight-b.clientHeight-b.scrollTop<72}} className={messages.length?"chat-history":"chat-history first-chat"} aria-live="polite">{!messages.length&&<div className="welcome chat-welcome">
-  <div className="chat-cover"><h2>今天想练什么？</h2><p>{SPORTS[sport]} · {LEVELS[p.level]}</p></div>
+ return <div className="app-shell"><aside className="sidebar"><a className="brand" href="/"><b><Icon name="court"/></b><span>循练</span></a><div className="sidebar-label">训练日志</div><nav aria-label="训练功能">{NAV.map(([id,label])=><button className={tab===id?'active':''} key={id} aria-label={label} onClick={()=>{setTab(id);setSub('overview');setError('')}}><Icon name={id}/><strong>{label}</strong></button>)}</nav><div className="sidebar-bottom">{auth.user.role==='admin'&&<a className="admin-entry" href="/admin">管理工作台 ↗</a>}<div className="account"><span className="avatar">{(p.name||auth.user.username).slice(0,1)}</span><div><strong>{p.name||auth.user.username}</strong><small>{auth.user.username}</small></div><button className="icon-button" aria-label="退出登录" onClick={()=>action('logout',async()=>{await post('/auth/logout',{});setAuth({user:null});setState(null);setMessages([])})}><Icon name="exit"/></button></div></div></aside><main><header className="topbar"><div className="breadcrumb">训练日志 <span>/</span> {NAV.find(n=>n[0]===tab)?.[1]}</div><label className="sport-switch"><span>当前项目</span><select aria-label="切换运动项目" value={sport} disabled={!!busy} onChange={e=>switchSport(e.target.value)}>{Object.entries(SPORTS).map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label></header><div className={`page ${tab==='chat'?'chat-page':''}`}><Alert error={error}/>{notice&&<div className="notice" role="status">✓ {notice}</div>}
+ {tab==='chat'&&<><div className="conversation-layout"><section className="panel conversation"><div className="conversation-head"><h1>循练对话</h1><div className="chat-selectors"><select aria-label="对话资料库" value={knowledgeMode} disabled={!!busy} onChange={event=>changeKnowledgeMode(event.target.value)}><option value="rag">RAG 资料库</option><option value="wiki">Wiki 资料库</option></select><select aria-label="生成方式" value={provider} disabled={!!busy} onChange={e=>setProvider(e.target.value)}><option value="bailian">百炼模型</option><option value="demo">离线演示</option></select></div></div>{provider==='demo'&&<div className="mode-note">演示模式使用本地工具结果。视频提供外部搜索入口。</div>}<div className="chat-history" aria-live="polite">{!messages.length&&<div className="welcome chat-welcome">
+  <h2>今天想练什么？</h2>
   <div className="prompts">{prompts.map(question=><button disabled={!!busy} key={question} onClick={()=>preset(question)}>{question}</button>)}</div>
-</div>}{messages.map((m,i)=><article data-msg={i} className={`message ${m.role}`} key={i}><div>{m.role==='agent'&&<div className="author"><Badge/>循练教练</div>}{m.note?<>{m.text&&<AnswerText text={m.text}/>}<div className="stream-note">{m.note}<button className="text-link" disabled={!!busy} onClick={()=>send(m.retry.message,m.retry.mode,m.retry.quickAction)}>重新生成</button></div></>:m.role==='agent'?<ChatAnswer message={m} onOpen={openDoc}/>:<p>{m.text}</p>}<PlanWorkflow workflow={m.workflow} onProfile={()=>{setTab('profile');setSub('overview')}}/><ChatTools items={m.toolResults} onGrowth={openGrowth}/>{draft&&m.draftId===draft.id&&<button type="button" className="text-link" onClick={()=>{if(window.matchMedia('(max-width: 1100px)').matches)setDrawer('context');requestAnimationFrame(()=>planArea.current?.scrollIntoView({behavior:'smooth',block:'nearest'}))}}>查看计划草稿 ↗</button>}{m.tool&&<TrainingTool key={m.runId} item={m.tool} busy={busy} onResolve={(decision,values)=>resolveTool(m.runId,decision,values)}/>}</div></article>)}{live&&<article className="message agent live-answer">
-  <div><div className="author"><Badge/>循练教练</div>
-    <div className="stream-note" role="status"><span className="spinner"/>{live.label}</div>
-    {live.text&&<AnswerText text={live.text}/>}
-  </div>
-</article>}</div><div className="write-area"><div className="chat-shortcuts" role="group" aria-label="快捷入口">
-  <button type="button" disabled={!!busy} onClick={()=>preset('根据我的训练条件，帮我拟一份下一次训练计划。')}><Glyph name="records"/>拟训练计划</button>
-  <button type="button" onClick={openGrowth}><Glyph name="growth"/>看训练趋势</button>
-  <button type="button" disabled={!!busy} onClick={()=>preset('帮我搭配一顿训练后的晚餐')}><Glyph name="meal"/>饮食搭配</button>
-  <button type="button" disabled={!!busy} onClick={()=>preset('帮我找'+videoTopic+'的教学视频')}><Glyph name="video"/>找教学视频</button>
-</div><form className="composer" onSubmit={e=>{e.preventDefault();send()}}><textarea ref={composerInput} value={text} onChange={e=>setText(e.target.value)} aria-label="给循练发消息" placeholder="问动作、聊计划，或分享训练感受…" rows={2} maxLength={4000} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/><div><small className="composer-shortcuts"><kbd>Enter</kbd> 发送 <span><kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span></small>{live?<button type="button" className="stop-stream" onClick={()=>controller.current?.abort()}><span/>停止生成</button>:<button aria-label="发送消息" disabled={!text.trim()||!!busy}><Icon name="send"/></button>}</div></form><p className="chat-disclaimer">训练建议仅供参考，请结合自身状态调整。</p></div></section>
- <aside className="context-column">
-   <div className="context-top"><strong>训练概览</strong><button className="rail-close" aria-label="收起训练概览" onClick={()=>setDrawer('')}><Glyph name="close"/></button></div><section className="panel compact-card profile-summary"><CourtLines sport={sport}/><div className="section-head"><h3>{SPORTS[sport]}档案</h3><button className="text-link" aria-label="编辑档案" onClick={()=>navigate('profile')}><Glyph name="edit"/></button></div><strong>{p.goal}</strong><div className="mini-stats"><span><b>{p.available_minutes}</b> 分钟 / 次</span><span><b>{p.days_per_week}</b> 天 / 周</span></div><div className="tag-row"><span className="tag">{LEVELS[p.level]}</span><span className="tag">{p.has_court?'有训练场地':'暂无专项场地'}</span></div></section><div ref={planArea}><Plan plan={active} onConfirm={confirm} busy={!!busy} onStart={()=>{setDrawer('');preset('根据我的训练条件，帮我拟一份下一次训练计划。')}}/></div>
- <Week sessions={state?.sessions} sport={sport} onRecords={()=>navigate('records')}/>{knowledgeMode==='wiki'&&<details className="panel compact-card wiki-browser"><summary>浏览 Wiki 资料库</summary>
+</div>}{messages.map((m,i)=><article className={`message ${m.role}`} key={i}><span className="message-avatar">{m.role==='user'?'我':<Icon name="court"/>}</span><div><small>{m.role==='user'?'你':'循练'}</small>{m.role==='agent'?<ChatAnswer message={m} onOpen={openDoc}/>:<p>{m.text}</p>}<PlanWorkflow workflow={m.workflow} onProfile={()=>{setTab('profile');setSub('overview')}}/><ChatTools items={m.toolResults} onGrowth={openGrowth}/>{draft&&m.draftId===draft.id&&<button type="button" className="text-link" onClick={()=>planArea.current?.scrollIntoView({behavior:'smooth',block:'start'})}>查看计划草稿 ↗</button>}{m.tool&&<TrainingTool key={m.runId} item={m.tool} busy={busy} onResolve={(decision,values)=>resolveTool(m.runId,decision,values)}/>}</div></article>)}{busy==='chat'&&<div className="thinking"><span className="spinner"/>正在处理你的请求…</div>}<div ref={end}/></div><div className="chat-shortcuts" role="group" aria-label="快捷入口">
+  <button type="button" disabled={!!busy} onClick={()=>preset('根据我的训练条件，帮我拟一份下一次训练计划。')}>拟训练计划</button>
+  <button type="button" onClick={openGrowth}>看训练趋势</button>
+  <button type="button" disabled={!!busy} onClick={()=>preset('帮我搭配一顿训练后的晚餐')}>饮食搭配</button>
+  <button type="button" disabled={!!busy} onClick={()=>preset('帮我找'+videoTopic+'的教学视频')}>找教学视频</button>
+</div><form className="composer" onSubmit={e=>{e.preventDefault();send()}}><textarea ref={composerInput} value={text} onChange={e=>setText(e.target.value)} aria-label="给循练发消息" placeholder="输入训练问题，或记录今天练了什么" rows={2} maxLength={4000} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/><div><small className="composer-shortcuts"><kbd>Enter</kbd> 发送 <span><kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span></small><button aria-label="发送消息" disabled={!text.trim()||!!busy}><Icon name="send"/></button></div></form><p className="chat-disclaimer">训练建议仅供参考，请结合现场条件调整。</p></section><aside className="context-column"><section className="panel compact-card profile-summary"><div className="section-head"><h3>训练条件</h3><button className="text-link" onClick={()=>setTab('profile')}>编辑档案</button></div><strong>{p.goal}</strong><div className="mini-stats"><span><b>{p.available_minutes}</b> 分钟 / 次</span><span><b>{p.days_per_week}</b> 天 / 周</span></div><div className="tag-row"><span className="tag">{LEVELS[p.level]}</span><span className="tag">{p.has_court?'有训练场地':'暂无专项场地'}</span></div></section><div ref={planArea}><Plan plan={active} onConfirm={confirm} busy={!!busy}/></div>{knowledgeMode==='wiki'&&<details className="panel compact-card wiki-browser"><summary>浏览 Wiki 资料库</summary>
   <Field label="筛选 Wiki 页面"><input value={wikiSearch} onChange={event=>setWikiSearch(event.target.value)} placeholder="页面名或分类"/></Field>
   <div className="learning-list">{docs.filter(doc=>[doc.title,...list(doc.category)].join(' ').toLowerCase().includes(wikiSearch.trim().toLowerCase())).map(d=><button key={d.id} onClick={()=>openDoc(d.id)}><small>{list(d.category).slice(1).join(' / ')}</small><strong>{d.title}</strong></button>)}</div>
 </details>}</aside></div></>}
  {tab==='records'&&<Records key={sport} state={state} sport={sport} busy={busy} action={action} refresh={refresh} setNotice={setNotice} onReview={()=>{setTab('chat');send('请根据我刚记录的训练反馈复盘，并说明下一次应该调整什么。')}} onGrowth={openGrowth}/>}
- {tab==='profile'&&<><TrainingStrip sport={sport} profile={p}/><div className="subnav"><button className={sub==='overview'?'active':''} onClick={()=>setSub('overview')}>训练条件</button><button className={sub==='showcase'?'active':''} onClick={()=>setSub('showcase')}>{sport==='fitness'?'力量档案':'我的装备'}</button><button className={sub==='growth'?'active':''} onClick={()=>setSub('growth')}>成长趋势</button></div>{sub==='overview'&&<form className="panel profile-form" onSubmit={saveProfile}><div className="form-grid"><Field label="怎么称呼你"><input required maxLength={40} value={profile.name} onChange={e=>setProfile({...profile,name:e.target.value})}/></Field><Field label="自评水平"><select value={profile.level} onChange={e=>setProfile({...profile,level:e.target.value})}>{Object.entries(LEVELS).map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></Field><Field label="每次可用时间（分钟）"><input required type="number" min="5" max="180" value={profile.available_minutes} onChange={e=>setProfile({...profile,available_minutes:+e.target.value})}/></Field><Field label="每周训练天数"><input required type="number" min="1" max="7" value={profile.days_per_week} onChange={e=>setProfile({...profile,days_per_week:+e.target.value})}/></Field><Field label="你现在最想改善什么？" wide><textarea required rows={3} maxLength={500} value={profile.goal} onChange={e=>setProfile({...profile,goal:e.target.value})}/></Field><Field label="可用器材与训练环境" wide><input maxLength={300} value={profile.equipment} onChange={e=>setProfile({...profile,equipment:e.target.value})} placeholder={sport==='fitness'?'例如：健身房、哑铃、卧推凳':'例如：球拍、球鞋、球场'}/></Field></div><ProfileDetails profile={profile} onChange={setProfile}/><div className="checkbox-row"><label><input type="checkbox" checked={profile.has_court} onChange={e=>setProfile({...profile,has_court:e.target.checked})}/>有可用训练场地</label><label><input type="checkbox" checked={profile.has_partner} onChange={e=>setProfile({...profile,has_partner:e.target.checked})}/>有训练搭档</label></div><div className="form-footer"><p className="muted">{SPORTS[sport]}的条件单独保存，切换项目后使用对应档案。</p><Button className="primary" disabled={!!busy}>保存训练档案</Button></div></form>}{sub==='showcase'&&<Showcase key={sport} sport={sport} action={action} busy={busy} setNotice={setNotice}/ >}{sub==='growth'&&<Growth key={sport} sport={sport}/>}</>}
+ {tab==='profile'&&<><PageTitle title="训练档案" text="查看训练条件、个人成绩和变化。"/><div className="subnav"><button className={sub==='overview'?'active':''} onClick={()=>setSub('overview')}>训练条件</button><button className={sub==='showcase'?'active':''} onClick={()=>setSub('showcase')}>{sport==='fitness'?'力量档案':'我的装备'}</button><button className={sub==='growth'?'active':''} onClick={()=>setSub('growth')}>成长趋势</button></div>{sub==='overview'&&<form className="panel profile-form" onSubmit={saveProfile}><div className="form-grid"><Field label="怎么称呼你"><input required maxLength={40} value={profile.name} onChange={e=>setProfile({...profile,name:e.target.value})}/></Field><Field label="自评水平"><select value={profile.level} onChange={e=>setProfile({...profile,level:e.target.value})}>{Object.entries(LEVELS).map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></Field><Field label="每次可用时间（分钟）"><input required type="number" min="5" max="180" value={profile.available_minutes} onChange={e=>setProfile({...profile,available_minutes:+e.target.value})}/></Field><Field label="每周训练天数"><input required type="number" min="1" max="7" value={profile.days_per_week} onChange={e=>setProfile({...profile,days_per_week:+e.target.value})}/></Field><Field label="你现在最想改善什么？" wide><textarea required rows={3} maxLength={500} value={profile.goal} onChange={e=>setProfile({...profile,goal:e.target.value})}/></Field><Field label="可用器材与训练环境" wide><input maxLength={300} value={profile.equipment} onChange={e=>setProfile({...profile,equipment:e.target.value})} placeholder={sport==='fitness'?'例如：健身房、哑铃、卧推凳':'例如：球拍、球鞋、球场'}/></Field></div><ProfileDetails profile={profile} onChange={setProfile}/><div className="checkbox-row"><label><input type="checkbox" checked={profile.has_court} onChange={e=>setProfile({...profile,has_court:e.target.checked})}/>有可用训练场地</label><label><input type="checkbox" checked={profile.has_partner} onChange={e=>setProfile({...profile,has_partner:e.target.checked})}/>有训练搭档</label></div><div className="form-footer"><p className="muted">{SPORTS[sport]}的条件单独保存，切换项目后使用对应档案。</p><Button className="primary" disabled={!!busy}>保存训练档案 ↗</Button></div></form>}{sub==='showcase'&&<Showcase key={sport} sport={sport} action={action} busy={busy} setNotice={setNotice}/ >}{sub==='growth'&&<Growth key={sport} sport={sport}/>}</>}
  </div></main><MaterialModal doc={doc} onOpen={openDoc} onClose={()=>setDoc(null)} onAsk={q=>{setDoc(null);setTab('chat');send(q,doc?.knowledge_mode||'rag')}}/></div>
 }
