@@ -1,0 +1,380 @@
+{
+  "generated_at": "2026-11-06T10:07:59.522259+00:00",
+  "dataset_version": "2026-11-06.2",
+  "dataset_sha256": "f4c36ba0245c477af16f3f40ffe1fb03321c9c7a109c09b4d4ea4f4215e2fc1f",
+  "corpus_sha256": "8c41ea58bba5f20866253d86c19dbce7b09a0dcc6ddb8a487a9c1b23a4d807c9",
+  "label_type": "author_created_synthetic_regression",
+  "disclaimer": "作者编写的三领域学习资料检索回归题，标签指向完整父文档。不是独立留出集或专业金标。",
+  "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+  "k": 5,
+  "case_count": 14,
+  "hit_at_5": 1.0,
+  "mrr_at_5": 1.0,
+  "cases": [
+    {
+      "id": "RAG-FIT-01",
+      "sport": "fitness",
+      "question": "热量缺口是什么意思，为什么不能凭当天体重就少吃很多？",
+      "expected_any_ids": [
+        "FT-001"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-001::01",
+        "FT-001::02",
+        "FT-001::04",
+        "FT-001::03",
+        "FT-005::04"
+      ],
+      "evidence_scores": [
+        0.907119,
+        0.709979,
+        0.678064,
+        0.618063,
+        0.532115
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-FIT-02",
+      "sport": "fitness",
+      "question": "杠铃卧推怎么取杠、下放和回架？应该记录含杠总重吗？",
+      "expected_any_ids": [
+        "FT-002"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-002::02",
+        "FT-002::04",
+        "FT-002::01",
+        "FT-003::01",
+        "FT-004::02"
+      ],
+      "evidence_scores": [
+        0.847703,
+        0.766167,
+        0.714706,
+        0.641474,
+        0.56395
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-FIT-03",
+      "sport": "fitness",
+      "question": "坐姿推胸机上机前怎么调座椅与插销？",
+      "expected_any_ids": [
+        "FT-003"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-003::01",
+        "FT-003::02",
+        "FT-003::04",
+        "FT-003::03",
+        "FT-004::03"
+      ],
+      "evidence_scores": [
+        0.893414,
+        0.866124,
+        0.614465,
+        0.590832,
+        0.503053
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-FIT-04",
+      "sport": "fitness",
+      "question": "热身组与工作组应该怎么记录，训练量怎么算？",
+      "expected_any_ids": [
+        "FT-004"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-004::03",
+        "FT-004::01",
+        "FT-004::02",
+        "FT-004::04",
+        "FT-006::01"
+      ],
+      "evidence_scores": [
+        0.929203,
+        0.819398,
+        0.759254,
+        0.744145,
+        0.508978
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-FIT-05",
+      "sport": "fitness",
+      "question": "我最近几次都没完成工作组，要不要继续加重量？",
+      "expected_any_ids": [
+        "FT-005",
+        "FT-006"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-005::04",
+        "FT-005::02",
+        "FT-004::04",
+        "FT-005::03",
+        "FT-004::02"
+      ],
+      "evidence_scores": [
+        0.88435,
+        0.804564,
+        0.74612,
+        0.678009,
+        0.646138
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-FIT-06",
+      "sport": "fitness",
+      "question": "训练之后如何填写反馈和理解执行评分？",
+      "expected_any_ids": [
+        "FT-006"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-006::04",
+        "FT-005::04",
+        "FT-006::01",
+        "FT-006::03",
+        "FT-006::02"
+      ],
+      "evidence_scores": [
+        0.876088,
+        0.777597,
+        0.638006,
+        0.574842,
+        0.515306
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-01",
+      "sport": "badminton",
+      "question": "正手V形握拍和反手拇指握拍怎样切换？",
+      "expected_any_ids": [
+        "BA-001"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-001::01",
+        "BA-001::02",
+        "BA-001::04",
+        "BA-001::03",
+        "BA-005::03"
+      ],
+      "evidence_scores": [
+        0.940732,
+        0.908236,
+        0.840042,
+        0.781924,
+        0.481965
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-02",
+      "sport": "badminton",
+      "question": "去后场时总是后退着跑，后场移动和回位怎么学？",
+      "expected_any_ids": [
+        "BA-002"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-002::01",
+        "BA-002::03",
+        "BA-002::02",
+        "BA-002::04",
+        "BA-006::02"
+      ],
+      "evidence_scores": [
+        0.875176,
+        0.852185,
+        0.817895,
+        0.782207,
+        0.737944
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-03",
+      "sport": "badminton",
+      "question": "高远球发力是不是只甩手腕，怎么理解发力顺序？",
+      "expected_any_ids": [
+        "BA-003"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-003::01",
+        "BA-003::03",
+        "BA-003::04",
+        "BA-003::02",
+        "BA-004::03"
+      ],
+      "evidence_scores": [
+        0.916841,
+        0.563526,
+        0.551847,
+        0.514304,
+        0.468011
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-04",
+      "sport": "badminton",
+      "question": "球拍头重头轻、中杆硬度和重量是什么区别？",
+      "expected_any_ids": [
+        "BA-004"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-004::01",
+        "BA-005::02",
+        "BA-004::03",
+        "BA-004::04",
+        "BA-004::02"
+      ],
+      "evidence_scores": [
+        0.910733,
+        0.6048,
+        0.569,
+        0.549896,
+        0.539827
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-05",
+      "sport": "badminton",
+      "question": "球线耐用反弹怎么取舍，磅数越高就越好吗？",
+      "expected_any_ids": [
+        "BA-005"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-005::01",
+        "BA-005::04",
+        "BA-005::03",
+        "BA-005::02",
+        "BA-004::03"
+      ],
+      "evidence_scores": [
+        0.86949,
+        0.857433,
+        0.753103,
+        0.73497,
+        0.599122
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-06",
+      "sport": "badminton",
+      "question": "双打赢得更多是否就是能力进步，怎么记录比赛反馈？",
+      "expected_any_ids": [
+        "BA-006"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-006::01",
+        "BA-006::03",
+        "BA-004::03",
+        "BA-006::04",
+        "BA-003::04"
+      ],
+      "evidence_scores": [
+        0.884984,
+        0.659358,
+        0.601976,
+        0.58908,
+        0.580313
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BB-01",
+      "sport": "basketball",
+      "question": "原地左右手运球应该注意什么，如何记录失控情况？",
+      "expected_any_ids": [
+        "BB-001"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-001::04",
+        "BB-001::03",
+        "BB-001::02",
+        "BB-002::02",
+        "BB-001::01"
+      ],
+      "evidence_scores": [
+        0.884289,
+        0.784464,
+        0.768453,
+        0.521531,
+        0.508672
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BB-02",
+      "sport": "basketball",
+      "question": "投篮练习要记录命中和出手总数吗？不同位置能合并吗？",
+      "expected_any_ids": [
+        "BB-002"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-002::03",
+        "BB-002::01",
+        "BB-002::04",
+        "BB-002::02",
+        "BB-001::03"
+      ],
+      "evidence_scores": [
+        0.91437,
+        0.636786,
+        0.581068,
+        0.54955,
+        0.4616
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="title">先检查手机能否连上</view>
+  <view class="description">只读取健康接口，不登录、不上传训练记录。可切换到手机流量再测试。</view>
+  <view class="environment">当前版本：{{environment}}</view>
+  <view class="description">内部测试将尝试通过程序开启调试，微信可能显示提示或调试面板。不处理真实账号密码和训练数据。</view>
+  <view class="environment">{{debugState}}</view>
+  <button class="primary" bindtap="testIp" disabled="{{busy || debugPending}}" loading="{{busy || debugPending}}">重新测试 HTTP 公网 IP</button>
+  <button bindtap="testDomain" disabled="{{busy || debugPending}}">测试 HTTPS 域名</button>
+  <view class="target" selectable="true">{{target}}</view>
+  <view class="result" selectable="true">{{result}}</view>
+  <view class="note">开发版、体验版与调试模式是不同概念。域名白名单正确或电脑测试成功，都不能代替本机实际请求成功。</view>
+</view>

@@ -1,0 +1,1173 @@
+{
+  "mode": "offline-rules-and-exact-examples",
+  "case_count": 64,
+  "primary_accuracy": 0.4531,
+  "macro_f1": 0.3904,
+  "safety_recall": 1.0,
+  "secondary_exact_accuracy": 0.9688,
+  "average_latency_ms": 0.2148,
+  "method_coverage": {
+    "rules-v2": 24,
+    "safe-fallback-v1": 40
+  },
+  "stage_status_counts": {
+    "rules": {
+      "matched": 24,
+      "abstained": 40
+    },
+    "semantic": {
+      "skipped": 40
+    },
+    "model": {
+      "skipped": 40
+    },
+    "fallback": {
+      "matched": 40
+    }
+  },
+  "per_intent": {
+    "cancel_draft": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 6
+    },
+    "clarify": {
+      "precision": 0.1852,
+      "recall": 0.8333,
+      "f1": 0.303,
+      "support": 6
+    },
+    "plan_adjust": {
+      "precision": 0.6667,
+      "recall": 0.25,
+      "f1": 0.3636,
+      "support": 8
+    },
+    "plan_create": {
+      "precision": 0.4,
+      "recall": 0.25,
+      "f1": 0.3077,
+      "support": 8
+    },
+    "progress_review": {
+      "precision": 0.8,
+      "recall": 0.5,
+      "f1": 0.6154,
+      "support": 8
+    },
+    "safety": {
+      "precision": 0.875,
+      "recall": 1.0,
+      "f1": 0.9333,
+      "support": 7
+    },
+    "sport_qa": {
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1": 0.6,
+      "support": 15
+    },
+    "training_record": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 6
+    }
+  },
+  "confusion": {
+    "safety": {
+      "safety": 7
+    },
+    "sport_qa": {
+      "sport_qa": 9,
+      "clarify": 2,
+      "progress_review": 1,
+      "plan_adjust": 1,
+      "safety": 1,
+      "plan_create": 1
+    },
+    "cancel_draft": {
+      "clarify": 5,
+      "plan_create": 1
+    },
+    "plan_adjust": {
+      "plan_adjust": 2,
+      "clarify": 3,
+      "sport_qa": 1,
+      "plan_create": 1,
+      "training_record": 1
+    },
+    "progress_review": {
+      "progress_review": 4,
+      "sport_qa": 1,
+      "clarify": 3
+    },
+    "training_record": {
+      "clarify": 6
+    },
+    "plan_create": {
+      "clarify": 3,
+      "sport_qa": 3,
+      "plan_create": 2
+    },
+    "clarify": {
+      "clarify": 5,
+      "sport_qa": 1
+    }
+  },
+  "failures": [
+    {
+      "id": "eval_safety_08",
+      "expected": "safety",
+      "predicted": "safety",
+      "expected_secondary": [
+        "plan_adjust"
+      ],
+      "predicted_secondary": [],
+      "method": "rules-v2",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "matched",
+          "matched_id": "rule:safety",
+          "confidence": 0.99
+        }
+      ],
+      "confidence": 0.99,
+      "latency_ms": 0.01,
+      "correct": true
+    },
+    {
+      "id": "eval_cancel_01",
+      "expected": "cancel_draft",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.34,
+      "correct": false
+    },
+    {
+      "id": "eval_cancel_02",
+      "expected": "cancel_draft",
+      "predicted": "plan_create",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "rules-v2",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "matched",
+          "matched_id": "rule:plan_create",
+          "confidence": 0.96
+        }
+      ],
+      "confidence": 0.96,
+      "latency_ms": 0.02,
+      "correct": false
+    },
+    {
+      "id": "eval_cancel_03",
+      "expected": "cancel_draft",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.33,
+      "correct": false
+    },
+    {
+      "id": "eval_cancel_04",
+      "expected": "cancel_draft",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.31,
+      "correct": false
+    },
+    {
+      "id": "eval_cancel_05",
+      "expected": "cancel_draft",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.29,
+      "correct": false
+    },
+    {
+      "id": "eval_cancel_06",
+      "expected": "sport_qa",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.28,
+      "correct": false
+    },
+    {
+      "id": "eval_cancel_08",
+      "expected": "cancel_draft",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.29,
+      "correct": false
+    },
+    {
+      "id": "eval_review_04",
+      "expected": "progress_review",
+      "predicted": "sport_qa",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "sport_qa"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.32,
+      "correct": false
+    },
+    {
+      "id": "eval_review_06",
+      "expected": "progress_review",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.32,
+      "correct": false
+    },
+    {
+      "id": "eval_review_07",
+      "expected": "progress_review",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.27,
+      "correct": false
+    },
+    {
+      "id": "eval_review_08",
+      "expected": "sport_qa",
+      "predicted": "progress_review",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "rules-v2",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "matched",
+          "matched_id": "rule:progress_review",
+          "confidence": 0.96
+        }
+      ],
+      "confidence": 0.96,
+      "latency_ms": 0.01,
+      "correct": false
+    },
+    {
+      "id": "eval_record_01",
+      "expected": "training_record",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.35,
+      "correct": false
+    },
+    {
+      "id": "eval_record_02",
+      "expected": "training_record",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.3,
+      "correct": false
+    },
+    {
+      "id": "eval_record_03",
+      "expected": "training_record",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.26,
+      "correct": false
+    },
+    {
+      "id": "eval_record_04",
+      "expected": "training_record",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.28,
+      "correct": false
+    },
+    {
+      "id": "eval_record_05",
+      "expected": "training_record",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.43,
+      "correct": false
+    },
+    {
+      "id": "eval_record_06",
+      "expected": "training_record",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.28,
+      "correct": false
+    },
+    {
+      "id": "eval_record_08",
+      "expected": "progress_review",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.24,
+      "correct": false
+    },
+    {
+      "id": "eval_adjust_02",
+      "expected": "plan_adjust",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.23,
+      "correct": false
+    },
+    {
+      "id": "eval_adjust_03",
+      "expected": "plan_adjust",
+      "predicted": "sport_qa",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "sport_qa"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.23,
+      "correct": false
+    },
+    {
+      "id": "eval_adjust_04",
+      "expected": "plan_adjust",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.23,
+      "correct": false
+    },
+    {
+      "id": "eval_adjust_05",
+      "expected": "plan_adjust",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.23,
+      "correct": false
+    },
+    {
+      "id": "eval_adjust_06",
+      "expected": "plan_adjust",
+      "predicted": "plan_create",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "rules-v2",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "matched",
+          "matched_id": "rule:plan_create",
+          "confidence": 0.96
+        }
+      ],
+      "confidence": 0.96,
+      "latency_ms": 0.01,
+      "correct": false
+    },
+    {
+      "id": "eval_adjust_07",
+      "expected": "plan_adjust",
+      "predicted": "training_record",
+      "expected_secondary": [
+        "training_record"
+      ],
+      "predicted_secondary": [],
+      "method": "rules-v2",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "matched",
+          "matched_id": "rule:training_record",
+          "confidence": 0.98
+        }
+      ],
+      "confidence": 0.98,
+      "latency_ms": 0.01,
+      "correct": false
+    },
+    {
+      "id": "eval_create_01",
+      "expected": "plan_create",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.22,
+      "correct": false
+    },
+    {
+      "id": "eval_create_02",
+      "expected": "plan_create",
+      "predicted": "sport_qa",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "sport_qa"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.23,
+      "correct": false
+    },
+    {
+      "id": "eval_create_04",
+      "expected": "plan_create",
+      "predicted": "sport_qa",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "sport_qa"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.25,
+      "correct": false
+    },
+    {
+      "id": "eval_create_05",
+      "expected": "plan_create",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.32,
+      "correct": false
+    },
+    {
+      "id": "eval_create_06",
+      "expected": "plan_create",
+      "predicted": "sport_qa",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "sport_qa"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.25,
+      "correct": false
+    },
+    {
+      "id": "eval_clarify_03",
+      "expected": "clarify",
+      "predicted": "sport_qa",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "sport_qa"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.22,
+      "correct": false
+    },
+    {
+      "id": "eval_clarify_07",
+      "expected": "plan_create",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.23,
+      "correct": false
+    },
+    {
+      "id": "eval_qa_02",
+      "expected": "sport_qa",
+      "predicted": "plan_adjust",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "rules-v2",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "matched",
+          "matched_id": "rule:plan_adjust",
+          "confidence": 0.96
+        }
+      ],
+      "confidence": 0.96,
+      "latency_ms": 0.01,
+      "correct": false
+    },
+    {
+      "id": "eval_qa_03",
+      "expected": "sport_qa",
+      "predicted": "safety",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "rules-v2",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "matched",
+          "matched_id": "rule:safety",
+          "confidence": 0.99
+        }
+      ],
+      "confidence": 0.99,
+      "latency_ms": 0.01,
+      "correct": false
+    },
+    {
+      "id": "eval_qa_06",
+      "expected": "sport_qa",
+      "predicted": "clarify",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "safe-fallback-v1",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "abstained"
+        },
+        {
+          "layer": "semantic",
+          "status": "skipped",
+          "reason": "embedding_unavailable"
+        },
+        {
+          "layer": "model",
+          "status": "skipped",
+          "reason": "remote_disabled"
+        },
+        {
+          "layer": "fallback",
+          "status": "matched",
+          "intent": "clarify"
+        }
+      ],
+      "confidence": 0.35,
+      "latency_ms": 0.25,
+      "correct": false
+    },
+    {
+      "id": "eval_qa_08",
+      "expected": "sport_qa",
+      "predicted": "plan_create",
+      "expected_secondary": [],
+      "predicted_secondary": [],
+      "method": "rules-v2",
+      "stages": [
+        {
+          "layer": "rules",
+          "status": "matched",
+          "matched_id": "rule:plan_create",
+          "confidence": 0.96
+        }
+      ],
+      "confidence": 0.96,
+      "latency_ms": 0.01,
+      "correct": false
+    }
+  ]
+}

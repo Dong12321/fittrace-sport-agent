@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "checks": [
+    "bootstrap_registration",
+    "chat_primary_three_navigation",
+    "bailian_default",
+    "larger_body_fonts",
+    "complete_learning_document_with_source",
+    "learning_chat_with_references",
+    "draft_then_confirmation",
+    "fitness_weight_sets_and_completion_score",
+    "growth_charts_from_two_real_records",
+    "private_strength_showcase",
+    "badminton_equipment_showcase",
+    "badminton_match_and_body_feedback",
+    "chat_restoration_scoped_to_sport",
+    "refresh_persistence",
+    "admin_users_records",
+    "admin_knowledge_editor",
+    "admin_full_trace",
+    "admin_model_status",
+    "second_user_isolation",
+    "admin_access_denied_to_member",
+    "mobile_no_horizontal_overflow"
+  ],
+  "page_errors": [],
+  "uses_test_database": true,
+  "model_mode": "explicit_demo_for_UI_real_bailian_separately_verified"
+}

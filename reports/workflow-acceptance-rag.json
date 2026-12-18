@@ -1,0 +1,5939 @@
+{
+  "id": "bf0e86de58954ab7abc0f522d8f3d957",
+  "created_at": "2026-11-19T09:22:50.982800+00:00",
+  "provider": "demo",
+  "knowledge_mode": "rag",
+  "knowledge_version": "cf7921d36766",
+  "knowledge_changed": false,
+  "dataset_version": "workflow-2-intake",
+  "dataset_hash": "fd33f491b9c1",
+  "agent_version": "10e0a0071680",
+  "case_count": 10,
+  "passed_count": 10,
+  "cases": [
+    {
+      "id": "rewrite-press",
+      "label": "卧推知识问答与召回",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "sport_qa",
+          "actual": "sport_qa",
+          "passed": true
+        },
+        {
+          "key": "重写保留关键条件",
+          "stage": "rewrite",
+          "expected": [
+            "卧推"
+          ],
+          "actual": [
+            "卧推"
+          ],
+          "passed": true
+        },
+        {
+          "key": "重写后命中目标资料",
+          "stage": "retrieve",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "首个命中排名没有下降",
+          "stage": "retrieve",
+          "expected": "排名 ≤ 2",
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": {
+        "original": {
+          "query": "卧推怎么做？",
+          "results": [
+            {
+              "id": "FT-004::03",
+              "document_id": "FT-004",
+              "title": "热身组与工作组：把训练量记清楚 / 训练量怎么读",
+              "score": 0.877757
+            },
+            {
+              "id": "FT-002::01",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 适用条件与准备",
+              "score": 0.76412
+            },
+            {
+              "id": "FT-004::02",
+              "document_id": "FT-004",
+              "title": "热身组与工作组：把训练量记清楚 / 怎样写一份记录",
+              "score": 0.699048
+            },
+            {
+              "id": "FT-002::03",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+              "score": 0.652324
+            },
+            {
+              "id": "FT-002::04",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 如何记录",
+              "score": 0.643148
+            }
+          ],
+          "first_hit": 2
+        },
+        "rewritten": {
+          "query": "卧推怎么做？",
+          "results": [
+            {
+              "id": "FT-004::03",
+              "document_id": "FT-004",
+              "title": "热身组与工作组：把训练量记清楚 / 训练量怎么读",
+              "score": 0.877757
+            },
+            {
+              "id": "FT-002::01",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 适用条件与准备",
+              "score": 0.76412
+            },
+            {
+              "id": "FT-004::02",
+              "document_id": "FT-004",
+              "title": "热身组与工作组：把训练量记清楚 / 怎样写一份记录",
+              "score": 0.699048
+            },
+            {
+              "id": "FT-002::03",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+              "score": 0.652324
+            },
+            {
+              "id": "FT-002::04",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 如何记录",
+              "score": 0.643148
+            }
+          ],
+          "first_hit": 2
+        },
+        "mode": "rag",
+        "target_ids": [
+          "FT-002"
+        ],
+        "knowledge_version": "cf7921d36766"
+      },
+      "run": {
+        "run_id": "510d36d9-b9d7-450d-be11-255c9778fa10",
+        "message": "卧推怎么做？",
+        "answer": "演示资料摘录：同一动作的工作组外部训练量可用每组重量×次数再求和作为一个描述指标；它不等于肌肉刺激、热量消耗或训练质量。动作幅度、节奏、辅助程度改变时，单纯比较总公斤数可能误导。\n\n来源：热身组与工作组：把训练量记清楚 / 训练量怎么读 [FT-004::03]。这些是尚未专业核实的探索资料，不是效果保证。切换百炼可获得基于这些资料组织的回答。",
+        "intent": "sport_qa",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "FT-004::03",
+            "parent_id": "FT-004",
+            "title": "热身组与工作组：把训练量记清楚 / 训练量怎么读",
+            "text": "同一动作的工作组外部训练量可用每组重量×次数再求和作为一个描述指标；它不等于肌肉刺激、热量消耗或训练质量。动作幅度、节奏、辅助程度改变时，单纯比较总公斤数可能误导。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "组数次数与负重"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.877757
+          },
+          {
+            "id": "FT-002::01",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 适用条件与准备",
+            "text": "本页介绍平板杠铃卧推的学习顺序，不是最大重量测试。需要稳固卧推凳、合适杠铃与安全架，必要时请有经验的保护者协助。第一次学习先请现场教练确认器械设置，用能控制的轻负重练习；没有这些条件时，不自行替代为独自大重量尝试。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.76412
+          },
+          {
+            "id": "FT-004::02",
+            "parent_id": "FT-004",
+            "title": "热身组与工作组：把训练量记清楚 / 怎样写一份记录",
+            "text": "例如：卧推热身20kg×10次，随后工作组40kg×8次、40kg×8次、40kg×6次。不要只写“卧推3组”，因为最后一组的实际完成情况会丢失。哑铃按单只还是双只总重必须统一；器械要记型号或档位。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "组数次数与负重"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.699048
+          },
+          {
+            "id": "FT-002::03",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+            "text": "负重过大、臀部抬离凳面、两侧不同步、以反弹换次数，都会让记录失去可比性。出现肩胸疼痛或无法稳定控制时，停止当前组并请现场人员帮助判断。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.652324
+          },
+          {
+            "id": "FT-002::04",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 如何记录",
+            "text": "每组记录杠铃总重量（含杠）、次数、是否热身组、是否由保护者协助。60kg×5次和60kg×1次是不同的成绩；有明显辅助的一次不要写成独立完成。参考入口包含不同推胸形式，哑铃图示不等同于杠铃技术审核。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.643148
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "7684251ea6e043e99349c965470cd9eb",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080162586.01,
+            "end_ms": 1795080162592.11,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 6.1,
+            "summary": "识别任务：sport_qa（safe-fallback-v1）",
+            "input": {
+              "original_query": "卧推怎么做？"
+            },
+            "output": {
+              "intent": "sport_qa",
+              "secondary_intents": [],
+              "confidence": 0.35,
+              "method": "safe-fallback-v1",
+              "matched_id": null,
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "abstained"
+                },
+                {
+                  "layer": "semantic",
+                  "status": "skipped",
+                  "reason": "embedding_unavailable"
+                },
+                {
+                  "layer": "model",
+                  "status": "skipped",
+                  "reason": "remote_disabled"
+                },
+                {
+                  "layer": "fallback",
+                  "status": "matched",
+                  "intent": "sport_qa"
+                }
+              ],
+              "routed_intent": "sport_qa",
+              "shortcut": null,
+              "requested_actions": []
+            }
+          },
+          {
+            "span_id": "7eec375312c94c67b399b0e2a41b1dd7",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080162593.91,
+            "end_ms": 1795080163466.78,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 872.87,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "3da547555822443890fda6e0f1690387",
+            "parent_span_id": "7eec375312c94c67b399b0e2a41b1dd7",
+            "start_ms": 1795080163412.75,
+            "end_ms": 1795080163417.84,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 5.08,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "0a00cab25fe04dcbac31509d5c20a783",
+            "parent_span_id": "7eec375312c94c67b399b0e2a41b1dd7",
+            "start_ms": 1795080163418.11,
+            "end_ms": 1795080163420.84,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.73,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "280bd658a1f441e78718ab5dc1a8f735",
+            "parent_span_id": "7eec375312c94c67b399b0e2a41b1dd7",
+            "start_ms": 1795080163420.13,
+            "end_ms": 1795080163423.35,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 3.21,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "cb55ade8b4304cd098effd08c7e6ee23",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080163467.36,
+            "end_ms": 1795080163467.78,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.42,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "6dd5864dcb9541ca911e4aff199fc6ea",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080163468.63,
+            "end_ms": 1795080163468.78,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.15,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "卧推怎么做？"
+            },
+            "output": {
+              "retrieval_query": "卧推怎么做？",
+              "constraints": {
+                "sport": "fitness",
+                "available_minutes": 30,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "b7ab2595b0f94cc5bcfcabc70b957258",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080163468.83,
+            "end_ms": 1795080163492.52,
+            "node": "retrieve_context",
+            "status": "ok",
+            "duration_ms": 23.7,
+            "summary": "组装 5 条参考资料",
+            "input": {
+              "query": "卧推怎么做？",
+              "sport": "fitness"
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "results": [
+                {
+                  "id": "FT-004::03",
+                  "title": "热身组与工作组：把训练量记清楚 / 训练量怎么读",
+                  "score": 0.877757,
+                  "revision": null
+                },
+                {
+                  "id": "FT-002::01",
+                  "title": "卧推入门：准备、杠铃路径与记录 / 适用条件与准备",
+                  "score": 0.76412,
+                  "revision": null
+                },
+                {
+                  "id": "FT-004::02",
+                  "title": "热身组与工作组：把训练量记清楚 / 怎样写一份记录",
+                  "score": 0.699048,
+                  "revision": null
+                },
+                {
+                  "id": "FT-002::03",
+                  "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+                  "score": 0.652324,
+                  "revision": null
+                },
+                {
+                  "id": "FT-002::04",
+                  "title": "卧推入门：准备、杠铃路径与记录 / 如何记录",
+                  "score": 0.643148,
+                  "revision": null
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "e75f6169dc9e421c87581829dbf0297b",
+            "parent_span_id": "b7ab2595b0f94cc5bcfcabc70b957258",
+            "start_ms": 1795080163469.03,
+            "end_ms": 1795080163492.41,
+            "node": "retrieve",
+            "status": "ok",
+            "duration_ms": 23.38,
+            "summary": "按运动项目过滤后检索 24 个块，BM25 与 LSA 双路召回并 RRF 融合。",
+            "input": {
+              "query": "卧推怎么做？",
+              "sport": "fitness",
+              "candidate_limit": 30
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "sparse": [
+                {
+                  "id": "FT-004::03",
+                  "score": 2.852766
+                },
+                {
+                  "id": "FT-002::01",
+                  "score": 2.124918
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 1.958392
+                },
+                {
+                  "id": "FT-002::03",
+                  "score": 1.501987
+                },
+                {
+                  "id": "FT-003::01",
+                  "score": 1.380632
+                },
+                {
+                  "id": "FT-002::04",
+                  "score": 1.358677
+                },
+                {
+                  "id": "FT-002::02",
+                  "score": 1.21678
+                },
+                {
+                  "id": "FT-001::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-001::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-001::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-001::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-004::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-004::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-005::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-005::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-005::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-005::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-006::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-006::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-006::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-006::04",
+                  "score": 0.0
+                }
+              ],
+              "dense": [
+                {
+                  "id": "FT-004::03",
+                  "score": 0.685049
+                },
+                {
+                  "id": "FT-002::01",
+                  "score": 0.486131
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 0.382578
+                },
+                {
+                  "id": "FT-002::04",
+                  "score": 0.352403
+                },
+                {
+                  "id": "FT-002::03",
+                  "score": 0.291778
+                },
+                {
+                  "id": "FT-003::01",
+                  "score": 0.265113
+                },
+                {
+                  "id": "FT-002::02",
+                  "score": 0.224982
+                },
+                {
+                  "id": "FT-005::04",
+                  "score": 0.056631
+                },
+                {
+                  "id": "FT-006::03",
+                  "score": 0.040508
+                },
+                {
+                  "id": "FT-001::02",
+                  "score": 0.027862
+                },
+                {
+                  "id": "FT-001::03",
+                  "score": 0.020816
+                },
+                {
+                  "id": "FT-003::02",
+                  "score": 0.016534
+                },
+                {
+                  "id": "FT-001::04",
+                  "score": 0.014197
+                },
+                {
+                  "id": "FT-004::01",
+                  "score": 0.013045
+                },
+                {
+                  "id": "FT-003::03",
+                  "score": 0.011558
+                },
+                {
+                  "id": "FT-004::04",
+                  "score": 0.003216
+                },
+                {
+                  "id": "FT-006::01",
+                  "score": -0.004034
+                },
+                {
+                  "id": "FT-003::04",
+                  "score": -0.007113
+                },
+                {
+                  "id": "FT-005::03",
+                  "score": -0.01154
+                },
+                {
+                  "id": "FT-006::02",
+                  "score": -0.017403
+                },
+                {
+                  "id": "FT-005::01",
+                  "score": -0.017765
+                },
+                {
+                  "id": "FT-006::04",
+                  "score": -0.025086
+                },
+                {
+                  "id": "FT-005::02",
+                  "score": -0.027165
+                },
+                {
+                  "id": "FT-001::01",
+                  "score": -0.056374
+                }
+              ],
+              "fused": [
+                {
+                  "id": "FT-004::03",
+                  "score": 0.032787
+                },
+                {
+                  "id": "FT-002::01",
+                  "score": 0.032258
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 0.031746
+                },
+                {
+                  "id": "FT-002::03",
+                  "score": 0.03101
+                },
+                {
+                  "id": "FT-002::04",
+                  "score": 0.030777
+                },
+                {
+                  "id": "FT-003::01",
+                  "score": 0.030536
+                },
+                {
+                  "id": "FT-002::02",
+                  "score": 0.029851
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "b9132bbe1f2d4bf4a9218e988cc4ea78",
+            "parent_span_id": "b7ab2595b0f94cc5bcfcabc70b957258",
+            "start_ms": 1795080163492.41,
+            "end_ms": 1795080163492.52,
+            "node": "rerank",
+            "status": "ok",
+            "duration_ms": 0.11,
+            "summary": "轻量词面重排，选出 5 条探索资料；不是 Cross-Encoder，也不是正确概率。",
+            "input": {
+              "candidate_count": 7,
+              "top_k": 5
+            },
+            "output": {
+              "method": "rrf_45_bm25_30_lsa_15_title_10",
+              "selected": [
+                "FT-004::03",
+                "FT-002::01",
+                "FT-004::02",
+                "FT-002::03",
+                "FT-002::04"
+              ]
+            }
+          },
+          {
+            "span_id": "c8d9a28ebb8a49a085d43ac9ef3ad3a8",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080163493.52,
+            "end_ms": 1795080163493.52,
+            "node": "tools",
+            "status": "skipped",
+            "duration_ms": 0.01,
+            "summary": "当前任务不需要业务工具"
+          },
+          {
+            "span_id": "31fc93be927249d1acc2f102ad537299",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080163493.11,
+            "end_ms": 1795080163493.52,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.41,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "demo",
+              "model": "demo",
+              "attempts": [],
+              "usage": {},
+              "has_plan": false,
+              "answer_preview": "演示资料摘录：同一动作的工作组外部训练量可用每组重量×次数再求和作为一个描述指标；它不等于肌肉刺激、热量消耗或训练质量。动作幅度、节奏、辅助程度改变时，单纯比较总公斤数可能误导。\n\n来源：热身组与工作组：把训练量记清楚 / 训练量怎么读 [FT-004::03]。这些是尚未专业核实的探索资料，不是效果保证。切换百炼可获得基于这些资料组织的回答。"
+            }
+          },
+          {
+            "span_id": "285c72d298734c06857a22496ee156d1",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080163494.51,
+            "end_ms": 1795080163494.53,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.02,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "79f524f7fe2b4b3488fb92dbb6c0cc49",
+            "parent_span_id": "d48867209fd540d0a6a2653290fed4d1",
+            "start_ms": 1795080163494.53,
+            "end_ms": 1795080163494.53,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "completed",
+        "workflow": null,
+        "trace_meta": {
+          "trace_id": "510d36d9-b9d7-450d-be11-255c9778fa10",
+          "root_span_id": "d48867209fd540d0a6a2653290fed4d1",
+          "start_ms": 1795080162578.5632,
+          "version": 2
+        },
+        "tool_results": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "provider_attempts": [],
+        "knowledge_mode": "rag",
+        "created_at": "2026-11-19T09:22:43.494532+00:00"
+      }
+    },
+    {
+      "id": "rewrite-follow-up",
+      "label": "追问从前文找回动作",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "sport_qa",
+          "actual": "sport_qa",
+          "passed": true
+        },
+        {
+          "key": "重写保留关键条件",
+          "stage": "rewrite",
+          "expected": [
+            "卧推",
+            "常见错误"
+          ],
+          "actual": [
+            "卧推",
+            "常见错误"
+          ],
+          "passed": true
+        },
+        {
+          "key": "重写后命中目标资料",
+          "stage": "retrieve",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "首个命中排名没有下降",
+          "stage": "retrieve",
+          "expected": "排名 ≤ 2",
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": {
+        "original": {
+          "query": "那个动作还有哪些常见错误？",
+          "results": [
+            {
+              "id": "FT-003::03",
+              "document_id": "FT-003",
+              "title": "器械推胸：先调座椅，再开始发力 / 一个动作周期",
+              "score": 0.888656
+            },
+            {
+              "id": "FT-002::03",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+              "score": 0.724126
+            },
+            {
+              "id": "FT-001::03",
+              "document_id": "FT-001",
+              "title": "热量缺口：从能量平衡到可持续记录 / 常见误区与边界",
+              "score": 0.667785
+            },
+            {
+              "id": "FT-004::01",
+              "document_id": "FT-004",
+              "title": "热身组与工作组：把训练量记清楚 / 三个基本概念",
+              "score": 0.578605
+            },
+            {
+              "id": "FT-006::01",
+              "document_id": "FT-006",
+              "title": "训练后的反馈：把感受变成下次可用的信息 / 先记录事实",
+              "score": 0.55707
+            }
+          ],
+          "first_hit": 2
+        },
+        "rewritten": {
+          "query": "请讲解杠铃卧推 那个动作还有哪些常见错误？",
+          "results": [
+            {
+              "id": "FT-002::01",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 适用条件与准备",
+              "score": 0.860452
+            },
+            {
+              "id": "FT-003::01",
+              "document_id": "FT-003",
+              "title": "器械推胸：先调座椅，再开始发力 / 认识器械",
+              "score": 0.772921
+            },
+            {
+              "id": "FT-002::03",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+              "score": 0.752591
+            },
+            {
+              "id": "FT-002::04",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 如何记录",
+              "score": 0.659652
+            },
+            {
+              "id": "FT-002::02",
+              "document_id": "FT-002",
+              "title": "卧推入门：准备、杠铃路径与记录 / 动作顺序",
+              "score": 0.649833
+            }
+          ],
+          "first_hit": 1
+        },
+        "mode": "rag",
+        "target_ids": [
+          "FT-002"
+        ],
+        "knowledge_version": "cf7921d36766"
+      },
+      "run": {
+        "run_id": "527119bc-7b93-496c-9e66-3a777a87c9b5",
+        "message": "那个动作还有哪些常见错误？",
+        "answer": "演示资料摘录：本页介绍平板杠铃卧推的学习顺序，不是最大重量测试。需要稳固卧推凳、合适杠铃与安全架，必要时请有经验的保护者协助。第一次学习先请现场教练确认器械设置，用能控制的轻负重练习；没有这些条件时，不自行替代为独自大重量尝试。\n\n来源：卧推入门：准备、杠铃路径与记录 / 适用条件与准备 [FT-002::01]。这些是尚未专业核实的探索资料，不是效果保证。切换百炼可获得基于这些资料组织的回答。",
+        "intent": "sport_qa",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "FT-002::01",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 适用条件与准备",
+            "text": "本页介绍平板杠铃卧推的学习顺序，不是最大重量测试。需要稳固卧推凳、合适杠铃与安全架，必要时请有经验的保护者协助。第一次学习先请现场教练确认器械设置，用能控制的轻负重练习；没有这些条件时，不自行替代为独自大重量尝试。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.860452
+          },
+          {
+            "id": "FT-003::01",
+            "parent_id": "FT-003",
+            "title": "器械推胸：先调座椅，再开始发力 / 认识器械",
+            "text": "坐姿推胸机用固定轨迹协助完成水平推举，但不同品牌的把手、限位和配重结构不同。配重片数字不能直接与杠铃卧推比较，也不能把不同器械显示的公斤数当成完全相同阻力。",
+            "source": "ACE Seated Chest Press；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "器械知识",
+              "坐姿推胸机"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 坐姿推胸图解与步骤",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/"
+              }
+            ],
+            "score": 0.772921
+          },
+          {
+            "id": "FT-002::03",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+            "text": "负重过大、臀部抬离凳面、两侧不同步、以反弹换次数，都会让记录失去可比性。出现肩胸疼痛或无法稳定控制时，停止当前组并请现场人员帮助判断。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.752591
+          },
+          {
+            "id": "FT-002::04",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 如何记录",
+            "text": "每组记录杠铃总重量（含杠）、次数、是否热身组、是否由保护者协助。60kg×5次和60kg×1次是不同的成绩；有明显辅助的一次不要写成独立完成。参考入口包含不同推胸形式，哑铃图示不等同于杠铃技术审核。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.659652
+          },
+          {
+            "id": "FT-002::02",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 动作顺序",
+            "text": "双脚稳定支撑，头部、上背及臀部保持稳固接触，握距选择能让下放时腕部与前臂稳定承接负重的位置。采用拇指环绕的握法，避免手腕过度后折。先稳定取杠，再受控下放至合适范围；沿可控路径推起，回架前确认两侧挂钩位置。不要让杠铃撞击胸部来反弹。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.649833
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "46dfb56beaf94080b401df8b7adc56ee",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080163622.74,
+            "end_ms": 1795080163623.74,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 1.0,
+            "summary": "识别任务：sport_qa（safe-fallback-v1）",
+            "input": {
+              "original_query": "那个动作还有哪些常见错误？"
+            },
+            "output": {
+              "intent": "sport_qa",
+              "secondary_intents": [],
+              "confidence": 0.35,
+              "method": "safe-fallback-v1",
+              "matched_id": null,
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "abstained"
+                },
+                {
+                  "layer": "semantic",
+                  "status": "skipped",
+                  "reason": "embedding_unavailable"
+                },
+                {
+                  "layer": "model",
+                  "status": "skipped",
+                  "reason": "remote_disabled"
+                },
+                {
+                  "layer": "fallback",
+                  "status": "matched",
+                  "intent": "sport_qa"
+                }
+              ],
+              "routed_intent": "sport_qa",
+              "shortcut": null,
+              "requested_actions": []
+            }
+          },
+          {
+            "span_id": "f4243939b70740b8a41531a2a78b55ee",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080163624.82,
+            "end_ms": 1795080164239.81,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 615.0,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "2c9f4ac0eb464ab0afbbb22b0289215f",
+            "parent_span_id": "f4243939b70740b8a41531a2a78b55ee",
+            "start_ms": 1795080164188.09,
+            "end_ms": 1795080164192.11,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 4.02,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "4534bd79aef94f798c68f4e8be918b89",
+            "parent_span_id": "f4243939b70740b8a41531a2a78b55ee",
+            "start_ms": 1795080164191.82,
+            "end_ms": 1795080164194.62,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.8,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "63f26141567d4617bbc39766bdb76f90",
+            "parent_span_id": "f4243939b70740b8a41531a2a78b55ee",
+            "start_ms": 1795080164194.42,
+            "end_ms": 1795080164196.62,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.21,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "ddc30f19dc474a6e86a3fd5ce1391c5c",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080164240.23,
+            "end_ms": 1795080164240.81,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.58,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "65f7571e46f9465596c89c03906be976",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080164242.21,
+            "end_ms": 1795080164242.67,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.46,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "那个动作还有哪些常见错误？"
+            },
+            "output": {
+              "retrieval_query": "请讲解杠铃卧推 那个动作还有哪些常见错误？",
+              "constraints": {
+                "sport": "fitness",
+                "available_minutes": 30,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": "请讲解杠铃卧推"
+            }
+          },
+          {
+            "span_id": "be8252ea56404e9e8fbabc816b7f0606",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080164243.47,
+            "end_ms": 1795080164244.68,
+            "node": "retrieve_context",
+            "status": "ok",
+            "duration_ms": 1.21,
+            "summary": "组装 5 条参考资料",
+            "input": {
+              "query": "请讲解杠铃卧推 那个动作还有哪些常见错误？",
+              "sport": "fitness"
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "results": [
+                {
+                  "id": "FT-002::01",
+                  "title": "卧推入门：准备、杠铃路径与记录 / 适用条件与准备",
+                  "score": 0.860452,
+                  "revision": null
+                },
+                {
+                  "id": "FT-003::01",
+                  "title": "器械推胸：先调座椅，再开始发力 / 认识器械",
+                  "score": 0.772921,
+                  "revision": null
+                },
+                {
+                  "id": "FT-002::03",
+                  "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+                  "score": 0.752591,
+                  "revision": null
+                },
+                {
+                  "id": "FT-002::04",
+                  "title": "卧推入门：准备、杠铃路径与记录 / 如何记录",
+                  "score": 0.659652,
+                  "revision": null
+                },
+                {
+                  "id": "FT-002::02",
+                  "title": "卧推入门：准备、杠铃路径与记录 / 动作顺序",
+                  "score": 0.649833,
+                  "revision": null
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "15951732d1a84bb7bd2209dbdac78801",
+            "parent_span_id": "be8252ea56404e9e8fbabc816b7f0606",
+            "start_ms": 1795080164243.56,
+            "end_ms": 1795080164244.52,
+            "node": "retrieve",
+            "status": "ok",
+            "duration_ms": 0.96,
+            "summary": "按运动项目过滤后检索 24 个块，BM25 与 LSA 双路召回并 RRF 融合。",
+            "input": {
+              "query": "请讲解杠铃卧推 那个动作还有哪些常见错误？",
+              "sport": "fitness",
+              "candidate_limit": 30
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "sparse": [
+                {
+                  "id": "FT-002::01",
+                  "score": 6.603144
+                },
+                {
+                  "id": "FT-002::03",
+                  "score": 5.75762
+                },
+                {
+                  "id": "FT-003::01",
+                  "score": 5.292427
+                },
+                {
+                  "id": "FT-002::02",
+                  "score": 4.009726
+                },
+                {
+                  "id": "FT-002::04",
+                  "score": 3.894253
+                },
+                {
+                  "id": "FT-003::03",
+                  "score": 3.490585
+                },
+                {
+                  "id": "FT-001::03",
+                  "score": 2.130439
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 1.958392
+                },
+                {
+                  "id": "FT-004::01",
+                  "score": 1.435877
+                },
+                {
+                  "id": "FT-006::01",
+                  "score": 1.280754
+                },
+                {
+                  "id": "FT-004::03",
+                  "score": 1.25162
+                },
+                {
+                  "id": "FT-005::02",
+                  "score": 1.25162
+                },
+                {
+                  "id": "FT-006::03",
+                  "score": 1.246893
+                },
+                {
+                  "id": "FT-005::01",
+                  "score": 0.91372
+                },
+                {
+                  "id": "FT-005::04",
+                  "score": 0.903715
+                },
+                {
+                  "id": "FT-006::04",
+                  "score": 0.830928
+                },
+                {
+                  "id": "FT-001::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-001::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-001::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-004::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-005::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-006::02",
+                  "score": 0.0
+                }
+              ],
+              "dense": [
+                {
+                  "id": "FT-002::01",
+                  "score": 0.657918
+                },
+                {
+                  "id": "FT-003::01",
+                  "score": 0.621615
+                },
+                {
+                  "id": "FT-003::03",
+                  "score": 0.337076
+                },
+                {
+                  "id": "FT-002::04",
+                  "score": 0.302351
+                },
+                {
+                  "id": "FT-002::03",
+                  "score": 0.272225
+                },
+                {
+                  "id": "FT-002::02",
+                  "score": 0.184035
+                },
+                {
+                  "id": "FT-001::03",
+                  "score": 0.136941
+                },
+                {
+                  "id": "FT-006::03",
+                  "score": 0.116417
+                },
+                {
+                  "id": "FT-005::04",
+                  "score": 0.107996
+                },
+                {
+                  "id": "FT-004::01",
+                  "score": 0.098031
+                },
+                {
+                  "id": "FT-004::03",
+                  "score": 0.092185
+                },
+                {
+                  "id": "FT-006::01",
+                  "score": 0.068008
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 0.040612
+                },
+                {
+                  "id": "FT-005::02",
+                  "score": 0.0394
+                },
+                {
+                  "id": "FT-001::02",
+                  "score": 0.031069
+                },
+                {
+                  "id": "FT-005::01",
+                  "score": 0.023607
+                },
+                {
+                  "id": "FT-003::02",
+                  "score": 0.018437
+                },
+                {
+                  "id": "FT-001::04",
+                  "score": 0.015831
+                },
+                {
+                  "id": "FT-006::04",
+                  "score": 0.012381
+                },
+                {
+                  "id": "FT-004::04",
+                  "score": 0.003586
+                },
+                {
+                  "id": "FT-003::04",
+                  "score": -0.007931
+                },
+                {
+                  "id": "FT-005::03",
+                  "score": -0.012868
+                },
+                {
+                  "id": "FT-006::02",
+                  "score": -0.019406
+                },
+                {
+                  "id": "FT-001::01",
+                  "score": -0.062862
+                }
+              ],
+              "fused": [
+                {
+                  "id": "FT-002::01",
+                  "score": 0.032787
+                },
+                {
+                  "id": "FT-003::01",
+                  "score": 0.032002
+                },
+                {
+                  "id": "FT-002::03",
+                  "score": 0.031514
+                },
+                {
+                  "id": "FT-003::03",
+                  "score": 0.031025
+                },
+                {
+                  "id": "FT-002::04",
+                  "score": 0.03101
+                },
+                {
+                  "id": "FT-002::02",
+                  "score": 0.030777
+                },
+                {
+                  "id": "FT-001::03",
+                  "score": 0.029851
+                },
+                {
+                  "id": "FT-004::01",
+                  "score": 0.028778
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 0.028405
+                },
+                {
+                  "id": "FT-006::03",
+                  "score": 0.028405
+                },
+                {
+                  "id": "FT-006::01",
+                  "score": 0.028175
+                },
+                {
+                  "id": "FT-004::03",
+                  "score": 0.028169
+                },
+                {
+                  "id": "FT-005::04",
+                  "score": 0.027826
+                },
+                {
+                  "id": "FT-005::02",
+                  "score": 0.027402
+                },
+                {
+                  "id": "FT-005::01",
+                  "score": 0.026671
+                },
+                {
+                  "id": "FT-006::04",
+                  "score": 0.025816
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "b9ae76440a49473a801477782455faa6",
+            "parent_span_id": "be8252ea56404e9e8fbabc816b7f0606",
+            "start_ms": 1795080164244.52,
+            "end_ms": 1795080164244.68,
+            "node": "rerank",
+            "status": "ok",
+            "duration_ms": 0.16,
+            "summary": "轻量词面重排，选出 5 条探索资料；不是 Cross-Encoder，也不是正确概率。",
+            "input": {
+              "candidate_count": 16,
+              "top_k": 5
+            },
+            "output": {
+              "method": "rrf_45_bm25_30_lsa_15_title_10",
+              "selected": [
+                "FT-002::01",
+                "FT-003::01",
+                "FT-002::03",
+                "FT-002::04",
+                "FT-002::02"
+              ]
+            }
+          },
+          {
+            "span_id": "ec6e9418f9d545eaafeef943fdfadc94",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080164244.67,
+            "end_ms": 1795080164244.68,
+            "node": "tools",
+            "status": "skipped",
+            "duration_ms": 0.01,
+            "summary": "当前任务不需要业务工具"
+          },
+          {
+            "span_id": "9949714a7a284e42bb2b0cd984708ca0",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080164245.34,
+            "end_ms": 1795080164245.68,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.33,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "demo",
+              "model": "demo",
+              "attempts": [],
+              "usage": {},
+              "has_plan": false,
+              "answer_preview": "演示资料摘录：本页介绍平板杠铃卧推的学习顺序，不是最大重量测试。需要稳固卧推凳、合适杠铃与安全架，必要时请有经验的保护者协助。第一次学习先请现场教练确认器械设置，用能控制的轻负重练习；没有这些条件时，不自行替代为独自大重量尝试。\n\n来源：卧推入门：准备、杠铃路径与记录 / 适用条件与准备 [FT-002::01]。这些是尚未专业核实的探索资料，不是效果保证。切换百炼可获得基于这些资料组织的回答。"
+            }
+          },
+          {
+            "span_id": "56d1d4d9c77b4873beee69531c28925f",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080164245.66,
+            "end_ms": 1795080164245.68,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.02,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "3aa74ab380dd4d89a40eaf5dc1dd2500",
+            "parent_span_id": "84df411a7c114069a4c6ca4f7f706943",
+            "start_ms": 1795080164245.68,
+            "end_ms": 1795080164245.68,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "completed",
+        "workflow": null,
+        "trace_meta": {
+          "trace_id": "527119bc-7b93-496c-9e66-3a777a87c9b5",
+          "root_span_id": "84df411a7c114069a4c6ca4f7f706943",
+          "start_ms": 1795080163618.731,
+          "version": 2
+        },
+        "tool_results": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "provider_attempts": [],
+        "knowledge_mode": "rag",
+        "created_at": "2026-11-19T09:22:44.245675+00:00"
+      }
+    },
+    {
+      "id": "rewrite-no-partner",
+      "label": "计划约束与重写",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "plan_create",
+          "actual": "plan_create",
+          "passed": true
+        },
+        {
+          "key": "重写保留关键条件",
+          "stage": "rewrite",
+          "expected": [
+            "15分钟",
+            "没有搭档"
+          ],
+          "actual": [
+            "15分钟",
+            "没有搭档"
+          ],
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [
+            "check_training_constraints",
+            "collect_user_information",
+            "prepare_training_plan"
+          ],
+          "actual": [
+            "check_training_constraints",
+            "collect_user_information",
+            "prepare_training_plan"
+          ],
+          "passed": true
+        },
+        {
+          "key": "工具执行未发生未处理错误 collect_user_information",
+          "stage": "tool_call",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "工具执行未发生未处理错误 check_training_constraints",
+          "stage": "tool_call",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "工具参数 prepare_training_plan",
+          "stage": "tool_call",
+          "expected": {},
+          "actual": {},
+          "passed": true
+        },
+        {
+          "key": "工具执行未发生未处理错误 prepare_training_plan",
+          "stage": "tool_call",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "满足计划时间上限",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "计划适用于单人",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "72dca161-5bb8-4427-bab4-1e30aea66dd5",
+        "message": "帮我制定训练计划，只有15分钟，没有搭档。",
+        "answer": "已按当前条件生成一份 15 分钟的羽毛球计划草稿，尚未生效。你可以检查每一项，再点击确认。演示模式用于验证流程。",
+        "intent": "plan_create",
+        "secondary_intents": [],
+        "draft_plan": {
+          "title": "羽毛球 · 15 分钟训练安排",
+          "rationale": "按照本次可用时间、场地和搭档条件组织；内容为探索演示，尚未进行专项专业审核。",
+          "sport": "badminton",
+          "blocks": [
+            {
+              "name": "准备与状态检查",
+              "minutes": 3,
+              "instructions": "检查环境、器材和当前状态；存在不适时不要开始训练。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "无场地技术回顾",
+              "minutes": 9,
+              "instructions": "在安全空间观看或回顾一个熟悉的基础动作，口述关键步骤；不要求挥拍、投篮或搭档。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "结束与记录",
+              "minutes": 3,
+              "instructions": "结束练习，记录实际完成时长、主观难度与下次需要调整的地方。",
+              "requires_partner": false,
+              "requires_court": false
+            }
+          ],
+          "source_ids": [],
+          "total_minutes": 15,
+          "id": "9787c6c7-19ca-49fb-9cf5-181cc7b9929e",
+          "version": 1,
+          "status": "draft",
+          "base_version": 0,
+          "constraints": {
+            "height_cm": null,
+            "weight_kg": null,
+            "age": null,
+            "activity": "",
+            "restrictions": "",
+            "taste": "",
+            "injury_status": "无伤痛",
+            "name": "球友",
+            "sport": "badminton",
+            "level": "beginner",
+            "goal": "改善步法与基本体能",
+            "available_minutes": 15,
+            "days_per_week": 3,
+            "has_partner": false,
+            "has_court": false,
+            "equipment": "徒手和球拍"
+          }
+        },
+        "evidence": [
+          {
+            "id": "BA-006::04",
+            "parent_id": "BA-006",
+            "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 如何调整下一次",
+            "text": "先依据时间、场地和搭档变化缩小目标，准备与结束计入总时长。没有搭档可选择已熟悉的单人内容；没有安全空位则不安排移动。保留一个最想改善的问题，并写明对应哪次记录；缺少历史时先建立基线，不画虚构能力曲线。",
+            "source": "Special Olympics 羽毛球训练教学；循练原创记录模板；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "训练方法",
+              "比赛记录与进展"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [],
+            "score": 0.893286
+          },
+          {
+            "id": "BA-002::04",
+            "parent_id": "BA-002",
+            "title": "后场移动：启动、到位、击球与回位 / 记录一个观察点",
+            "text": "记录方向、练习时长，以及是否能到位后站稳、回位是否需要多次补步。无搭档可以做无球路线学习；没有安全空位时改为看图和口述顺序，不默认客厅足够大。",
+            "source": "Special Olympics 2026 Badminton Coaching Guide；移动学习整理；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "步法",
+              "后场移动"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [
+              {
+                "type": "video",
+                "title": "BWF 教练教育动作与移动视频入口",
+                "url": "https://development.bwfbadminton.com/coaches/video-clips",
+                "access_note": "本次抓取返回402；外部播放可用性待用户网络验证"
+              }
+            ],
+            "score": 0.647032
+          },
+          {
+            "id": "BA-005::04",
+            "parent_id": "BA-005",
+            "title": "球线与磅数：耐用、弹性和手感如何取舍 / 常见误区",
+            "text": "把球友的高磅数当作自己的目标、把球线宣传中的反弹分数当成真实比赛能力，以及忽略球拍损伤后继续拉高磅数。出现不适时先处理训练和器材适配问题，不用更硬的设置硬撑。",
+            "source": "YONEX 官方球线分类（反弹、控制、耐用）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "装备知识",
+              "球线类别"
+            ],
+            "source_url": "https://www.yonex.com/badminton/strings",
+            "media": [
+              {
+                "type": "article",
+                "title": "官方球线图片与分类",
+                "url": "https://www.yonex.com/badminton/strings"
+              }
+            ],
+            "score": 0.563019
+          },
+          {
+            "id": "BA-006::01",
+            "parent_id": "BA-006",
+            "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 区分练习和比赛",
+            "text": "专项练习记录内容、时长和观察指标；比赛记录单双打、胜负场次和可选比分。双打输赢受搭档、对手和配合影响，不把一晚胜率变化直接写成个人能力提升。",
+            "source": "Special Olympics 羽毛球训练教学；循练原创记录模板；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "训练方法",
+              "比赛记录与进展"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [],
+            "score": 0.519035
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "9e140778d91d4543b52902cf96451ba0",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080164374.33,
+            "end_ms": 1795080164375.02,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 0.68,
+            "summary": "识别任务：plan_adjust（rules-v2）",
+            "input": {
+              "original_query": "帮我制定训练计划，只有15分钟，没有搭档。"
+            },
+            "output": {
+              "intent": "plan_adjust",
+              "secondary_intents": [],
+              "confidence": 0.96,
+              "method": "rules-v2",
+              "matched_id": "rule:plan_adjust",
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "matched",
+                  "matched_id": "rule:plan_adjust",
+                  "confidence": 0.96
+                }
+              ],
+              "routed_intent": "plan_adjust",
+              "shortcut": null,
+              "requested_actions": [
+                "plan"
+              ]
+            }
+          },
+          {
+            "span_id": "e8d1d7291ab64411a8136dfe2ec0247c",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080164375.54,
+            "end_ms": 1795080164999.84,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 624.3,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "da8385a7259447a89f113c284b9d26ad",
+            "parent_span_id": "e8d1d7291ab64411a8136dfe2ec0247c",
+            "start_ms": 1795080164945.22,
+            "end_ms": 1795080164949.33,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 4.11,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "1e4124d8194d4dd8a7a046f23d15f8ad",
+            "parent_span_id": "e8d1d7291ab64411a8136dfe2ec0247c",
+            "start_ms": 1795080164949.88,
+            "end_ms": 1795080164952.42,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.55,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "587b9dc6b59143b98ddba53986daa605",
+            "parent_span_id": "e8d1d7291ab64411a8136dfe2ec0247c",
+            "start_ms": 1795080164952.14,
+            "end_ms": 1795080164954.5,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.35,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "671331a54c6848f59ef41039e0487ff7",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080165000.44,
+            "end_ms": 1795080165000.85,
+            "node": "workflow",
+            "status": "ok",
+            "duration_ms": 0.41,
+            "summary": "计划条件已核对",
+            "output": {
+              "kind": "training",
+              "status": "ready",
+              "sport": "badminton",
+              "collected": {
+                "goal": "改善步法与基本体能",
+                "available_minutes": 15,
+                "days_per_week": 3,
+                "level": "beginner",
+                "equipment": "徒手和球拍",
+                "injury_status": "无伤痛"
+              },
+              "sources": {
+                "goal": "profile",
+                "available_minutes": "user_message",
+                "days_per_week": "profile",
+                "level": "profile",
+                "equipment": "profile",
+                "injury_status": "profile"
+              },
+              "missing": [],
+              "questions": [],
+              "invalid": [],
+              "invalid_fields": [],
+              "initial_request": "帮我制定训练计划，只有15分钟，没有搭档。",
+              "resumed": false,
+              "profile_overlay": {
+                "goal": "改善步法与基本体能",
+                "available_minutes": 15,
+                "days_per_week": 3,
+                "level": "beginner",
+                "equipment": "徒手和球拍",
+                "injury_status": "无伤痛"
+              },
+              "effective_message": "帮我制定训练计划，只有15分钟，没有搭档。"
+            }
+          },
+          {
+            "span_id": "fcd30645de8b429fb865c2a08b6caf79",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080165000.42,
+            "end_ms": 1795080165000.85,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.43,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "帮我制定训练计划，只有15分钟，没有搭档。"
+            },
+            "output": {
+              "retrieval_query": "帮我制定训练计划，只有15分钟，没有搭档。",
+              "constraints": {
+                "sport": "badminton",
+                "available_minutes": 15,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "8789622ef9d249129ed035e44f019c1f",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080165002.48,
+            "end_ms": 1795080165028.95,
+            "node": "retrieve_context",
+            "status": "ok",
+            "duration_ms": 26.47,
+            "summary": "组装 4 条参考资料",
+            "input": {
+              "query": "帮我制定训练计划，只有15分钟，没有搭档。",
+              "sport": "badminton"
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "results": [
+                {
+                  "id": "BA-006::04",
+                  "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 如何调整下一次",
+                  "score": 0.893286,
+                  "revision": null
+                },
+                {
+                  "id": "BA-002::04",
+                  "title": "后场移动：启动、到位、击球与回位 / 记录一个观察点",
+                  "score": 0.647032,
+                  "revision": null
+                },
+                {
+                  "id": "BA-005::04",
+                  "title": "球线与磅数：耐用、弹性和手感如何取舍 / 常见误区",
+                  "score": 0.563019,
+                  "revision": null
+                },
+                {
+                  "id": "BA-006::01",
+                  "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 区分练习和比赛",
+                  "score": 0.519035,
+                  "revision": null
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "0a3d02d9b558447b8ccb0f4339da0f08",
+            "parent_span_id": "8789622ef9d249129ed035e44f019c1f",
+            "start_ms": 1795080165002.57,
+            "end_ms": 1795080165028.86,
+            "node": "retrieve",
+            "status": "ok",
+            "duration_ms": 26.29,
+            "summary": "按运动项目过滤后检索 24 个块，BM25 与 LSA 双路召回并 RRF 融合。",
+            "input": {
+              "query": "帮我制定训练计划，只有15分钟，没有搭档。",
+              "sport": "badminton",
+              "candidate_limit": 30
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "sparse": [
+                {
+                  "id": "BA-006::04",
+                  "score": 8.275196
+                },
+                {
+                  "id": "BA-002::04",
+                  "score": 4.600671
+                },
+                {
+                  "id": "BA-005::04",
+                  "score": 2.824528
+                },
+                {
+                  "id": "BA-006::01",
+                  "score": 2.049466
+                },
+                {
+                  "id": "BA-001::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-001::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-001::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-001::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-002::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-002::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-002::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-003::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-003::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-003::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-003::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-004::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-004::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-004::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-004::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-006::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-006::03",
+                  "score": 0.0
+                }
+              ],
+              "dense": [
+                {
+                  "id": "BA-006::04",
+                  "score": 0.955238
+                },
+                {
+                  "id": "BA-002::04",
+                  "score": 0.250014
+                },
+                {
+                  "id": "BA-005::04",
+                  "score": 0.166047
+                },
+                {
+                  "id": "BA-006::01",
+                  "score": 0.105532
+                },
+                {
+                  "id": "BA-001::02",
+                  "score": 0.044021
+                },
+                {
+                  "id": "BA-001::03",
+                  "score": 0.01004
+                },
+                {
+                  "id": "BA-003::03",
+                  "score": 0.00627
+                },
+                {
+                  "id": "BA-006::03",
+                  "score": 0.004421
+                },
+                {
+                  "id": "BA-003::02",
+                  "score": 0.003889
+                },
+                {
+                  "id": "BA-006::02",
+                  "score": 0.00243
+                },
+                {
+                  "id": "BA-005::03",
+                  "score": 0.002378
+                },
+                {
+                  "id": "BA-001::04",
+                  "score": 0.001721
+                },
+                {
+                  "id": "BA-005::01",
+                  "score": 0.001271
+                },
+                {
+                  "id": "BA-004::02",
+                  "score": 0.000477
+                },
+                {
+                  "id": "BA-002::01",
+                  "score": 0.000446
+                },
+                {
+                  "id": "BA-004::04",
+                  "score": 7.2e-05
+                },
+                {
+                  "id": "BA-004::01",
+                  "score": -7.9e-05
+                },
+                {
+                  "id": "BA-002::02",
+                  "score": -0.000479
+                },
+                {
+                  "id": "BA-002::03",
+                  "score": -0.000543
+                },
+                {
+                  "id": "BA-004::03",
+                  "score": -0.00074
+                },
+                {
+                  "id": "BA-005::02",
+                  "score": -0.002778
+                },
+                {
+                  "id": "BA-003::01",
+                  "score": -0.003875
+                },
+                {
+                  "id": "BA-003::04",
+                  "score": -0.004741
+                },
+                {
+                  "id": "BA-001::01",
+                  "score": -0.06045
+                }
+              ],
+              "fused": [
+                {
+                  "id": "BA-006::04",
+                  "score": 0.032787
+                },
+                {
+                  "id": "BA-002::04",
+                  "score": 0.032258
+                },
+                {
+                  "id": "BA-005::04",
+                  "score": 0.031746
+                },
+                {
+                  "id": "BA-006::01",
+                  "score": 0.03125
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "a2ad1660ba764a2384f15390afc9e2ce",
+            "parent_span_id": "8789622ef9d249129ed035e44f019c1f",
+            "start_ms": 1795080165028.86,
+            "end_ms": 1795080165028.95,
+            "node": "rerank",
+            "status": "ok",
+            "duration_ms": 0.09,
+            "summary": "轻量词面重排，选出 4 条探索资料；不是 Cross-Encoder，也不是正确概率。",
+            "input": {
+              "candidate_count": 4,
+              "top_k": 5
+            },
+            "output": {
+              "method": "rrf_45_bm25_30_lsa_15_title_10",
+              "selected": [
+                "BA-006::04",
+                "BA-002::04",
+                "BA-005::04",
+                "BA-006::01"
+              ]
+            }
+          },
+          {
+            "span_id": "f1df8d24aa1f4155817b3a8ddc603a87",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080165028.76,
+            "end_ms": 1795080165029.95,
+            "node": "tools",
+            "status": "ok",
+            "duration_ms": 1.19,
+            "summary": "业务工具处理完成",
+            "output": {
+              "requested": [
+                "info",
+                "constraints",
+                "plan"
+              ],
+              "returned": [
+                "collect_user_information",
+                "check_training_constraints",
+                "prepare_training_plan"
+              ]
+            }
+          },
+          {
+            "span_id": "bbb8526272264c10b934b18375b44560",
+            "parent_span_id": "f1df8d24aa1f4155817b3a8ddc603a87",
+            "start_ms": 1795080165029.95,
+            "end_ms": 1795080165029.95,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": 0.0,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "collect_user_information",
+                "check_training_constraints",
+                "prepare_training_plan"
+              ]
+            },
+            "output": {
+              "mode": "local",
+              "selected": [],
+              "attempts": [],
+              "reason": null
+            }
+          },
+          {
+            "span_id": "a78c9ba0cfaf4040b5de91398c5473a2",
+            "parent_span_id": "bbb8526272264c10b934b18375b44560",
+            "start_ms": 1795080165029.93,
+            "end_ms": 1795080165029.95,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.02,
+            "summary": "collect_user_information",
+            "input": {
+              "tool": "collect_user_information",
+              "arguments": {},
+              "selected_by": "local",
+              "transport": "local"
+            },
+            "output": {
+              "status": "ok",
+              "profile": {
+                "height_cm": null,
+                "weight_kg": null,
+                "age": null,
+                "activity": "",
+                "restrictions": "",
+                "taste": "",
+                "injury_status": "无伤痛",
+                "name": "球友",
+                "sport": "badminton",
+                "level": "beginner",
+                "goal": "改善步法与基本体能",
+                "available_minutes": 15,
+                "days_per_week": 3,
+                "has_partner": false,
+                "has_court": false,
+                "equipment": "徒手和球拍"
+              },
+              "source": "owner_profile_and_confirmed_intake"
+            }
+          },
+          {
+            "span_id": "6e7442c7181b4065942d04ab92684689",
+            "parent_span_id": "bbb8526272264c10b934b18375b44560",
+            "start_ms": 1795080165029.94,
+            "end_ms": 1795080165029.95,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.0,
+            "summary": "check_training_constraints",
+            "input": {
+              "tool": "check_training_constraints",
+              "arguments": {},
+              "selected_by": "local",
+              "transport": "local"
+            },
+            "output": {
+              "status": "ok",
+              "available_minutes": 15,
+              "equipment": "徒手和球拍",
+              "injury_status": "无伤痛",
+              "rules": [
+                "不猜测负重或用户身体指标",
+                "不提供医疗诊断或康复处方",
+                "存在伤痛不加大强度",
+                "计划保存后仍需本人确认"
+              ]
+            }
+          },
+          {
+            "span_id": "9e9efb5a7c8442198519b24e1c3aa99e",
+            "parent_span_id": "bbb8526272264c10b934b18375b44560",
+            "start_ms": 1795080165029.95,
+            "end_ms": 1795080165029.95,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.0,
+            "summary": "prepare_training_plan",
+            "input": {
+              "tool": "prepare_training_plan",
+              "arguments": {},
+              "selected_by": "local",
+              "transport": "local"
+            },
+            "output": {
+              "status": "ok",
+              "sport": "badminton",
+              "available_minutes": 15,
+              "has_partner": false,
+              "has_court": false,
+              "equipment": "徒手和球拍"
+            }
+          },
+          {
+            "span_id": "5dfb185e12a44862b6d01ed7b05ca9d7",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080165030.59,
+            "end_ms": 1795080165030.95,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.36,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "demo",
+              "model": "demo",
+              "attempts": [],
+              "usage": {},
+              "has_plan": true,
+              "answer_preview": "已按当前条件生成一份 15 分钟的羽毛球计划草稿，尚未生效。你可以检查每一项，再点击确认。演示模式用于验证流程。"
+            }
+          },
+          {
+            "span_id": "73f79e4f231f4b7d947623e331c256f3",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080165031.67,
+            "end_ms": 1795080165034.45,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 2.78,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": "9787c6c7-19ca-49fb-9cf5-181cc7b9929e"
+            }
+          },
+          {
+            "span_id": "cd2373aa746b423eaa934be203712cf9",
+            "parent_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+            "start_ms": 1795080165034.45,
+            "end_ms": 1795080165034.45,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "ready",
+        "workflow": {
+          "kind": "training",
+          "status": "ready",
+          "sport": "badminton",
+          "collected": {
+            "goal": "改善步法与基本体能",
+            "available_minutes": 15,
+            "days_per_week": 3,
+            "level": "beginner",
+            "equipment": "徒手和球拍",
+            "injury_status": "无伤痛"
+          },
+          "sources": {
+            "goal": "profile",
+            "available_minutes": "user_message",
+            "days_per_week": "profile",
+            "level": "profile",
+            "equipment": "profile",
+            "injury_status": "profile"
+          },
+          "missing": [],
+          "questions": [],
+          "invalid": [],
+          "invalid_fields": [],
+          "initial_request": "帮我制定训练计划，只有15分钟，没有搭档。",
+          "resumed": false,
+          "profile_overlay": {
+            "goal": "改善步法与基本体能",
+            "available_minutes": 15,
+            "days_per_week": 3,
+            "level": "beginner",
+            "equipment": "徒手和球拍",
+            "injury_status": "无伤痛"
+          },
+          "effective_message": "帮我制定训练计划，只有15分钟，没有搭档。"
+        },
+        "trace_meta": {
+          "trace_id": "72dca161-5bb8-4427-bab4-1e30aea66dd5",
+          "root_span_id": "f8e50ba306b449c8bc0a3f1bf5542f69",
+          "start_ms": 1795080164368.5044,
+          "version": 2
+        },
+        "tool_results": [
+          {
+            "name": "collect_user_information",
+            "arguments": {},
+            "result": {
+              "status": "ok",
+              "profile": {
+                "height_cm": null,
+                "weight_kg": null,
+                "age": null,
+                "activity": "",
+                "restrictions": "",
+                "taste": "",
+                "injury_status": "无伤痛",
+                "name": "球友",
+                "sport": "badminton",
+                "level": "beginner",
+                "goal": "改善步法与基本体能",
+                "available_minutes": 15,
+                "days_per_week": 3,
+                "has_partner": false,
+                "has_court": false,
+                "equipment": "徒手和球拍"
+              },
+              "source": "owner_profile_and_confirmed_intake"
+            }
+          },
+          {
+            "name": "check_training_constraints",
+            "arguments": {},
+            "result": {
+              "status": "ok",
+              "available_minutes": 15,
+              "equipment": "徒手和球拍",
+              "injury_status": "无伤痛",
+              "rules": [
+                "不猜测负重或用户身体指标",
+                "不提供医疗诊断或康复处方",
+                "存在伤痛不加大强度",
+                "计划保存后仍需本人确认"
+              ]
+            }
+          },
+          {
+            "name": "prepare_training_plan",
+            "arguments": {},
+            "result": {
+              "status": "ok",
+              "sport": "badminton",
+              "available_minutes": 15,
+              "has_partner": false,
+              "has_court": false,
+              "equipment": "徒手和球拍"
+            }
+          }
+        ],
+        "provider": "demo",
+        "sport": "badminton",
+        "model": "demo",
+        "provider_attempts": [],
+        "knowledge_mode": "rag",
+        "created_at": "2026-11-19T09:22:45.034454+00:00"
+      }
+    },
+    {
+      "id": "plan-intake-missing",
+      "label": "缺失条件时先追问",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "plan_create",
+          "actual": "plan_create",
+          "passed": true
+        },
+        {
+          "key": "计划条件收集状态",
+          "stage": "workflow",
+          "expected": "waiting_information",
+          "actual": "waiting_information",
+          "passed": true
+        },
+        {
+          "key": "每轮追问不超过三项",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "缺失信息有明确问题",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "6d0d8e61-2079-4d07-97cb-f0db9a7d7602",
+        "message": "我想制定训练计划",
+        "answer": "我会先核对条件，再制定训练计划。已从档案或本次交流取得：单次时长、训练频率。\n还需要确认：\n1. 这份计划主要想达到什么目标？例如减脂、增肌或保持体能。\n2. 这次在哪里练、有哪些可用器材？例如家里徒手、哑铃或健身房。\n3. 目前有伤病、疼痛或医生要求避免的动作吗？没有也请明确说“无伤痛”。\n这些补充只用于本次计划，不会直接改写你的训练档案。",
+        "intent": "plan_create",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [],
+        "trace": [
+          {
+            "span_id": "5c8f913fef4542198f95f2b029388936",
+            "parent_span_id": "360e3ade824142949d8be83d02226371",
+            "start_ms": 1795080165160.13,
+            "end_ms": 1795080165160.78,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 0.66,
+            "summary": "识别任务：plan_create（rules-v2）",
+            "input": {
+              "original_query": "我想制定训练计划"
+            },
+            "output": {
+              "intent": "plan_create",
+              "secondary_intents": [],
+              "confidence": 0.96,
+              "method": "rules-v2",
+              "matched_id": "rule:plan_create",
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "matched",
+                  "matched_id": "rule:plan_create",
+                  "confidence": 0.96
+                }
+              ],
+              "routed_intent": "plan_create",
+              "shortcut": null,
+              "requested_actions": [
+                "plan"
+              ]
+            }
+          },
+          {
+            "span_id": "f1291788122a457eb7c4cf184d9a8253",
+            "parent_span_id": "360e3ade824142949d8be83d02226371",
+            "start_ms": 1795080165161.78,
+            "end_ms": 1795080165800.64,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 638.86,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "50199f1f5d93469691a58b084c771c6f",
+            "parent_span_id": "f1291788122a457eb7c4cf184d9a8253",
+            "start_ms": 1795080165742.38,
+            "end_ms": 1795080165746.55,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 4.17,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "50c0caaa09c04bffa61dc0c2fcf50a96",
+            "parent_span_id": "f1291788122a457eb7c4cf184d9a8253",
+            "start_ms": 1795080165747.88,
+            "end_ms": 1795080165750.56,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.69,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "3979f5dca32f497783bc9870481738e0",
+            "parent_span_id": "f1291788122a457eb7c4cf184d9a8253",
+            "start_ms": 1795080165749.9,
+            "end_ms": 1795080165752.11,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.21,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "46a973a591864a2b8fff1771a24ccb1d",
+            "parent_span_id": "360e3ade824142949d8be83d02226371",
+            "start_ms": 1795080165800.22,
+            "end_ms": 1795080165800.64,
+            "node": "workflow",
+            "status": "pending",
+            "duration_ms": 0.42,
+            "summary": "等待补充条件",
+            "output": {
+              "kind": "training",
+              "status": "waiting_information",
+              "sport": "fitness",
+              "collected": {
+                "available_minutes": 30,
+                "days_per_week": 3,
+                "level": "beginner"
+              },
+              "sources": {
+                "available_minutes": "profile",
+                "days_per_week": "profile",
+                "level": "profile"
+              },
+              "missing": [
+                "goal",
+                "equipment",
+                "injury_status"
+              ],
+              "questions": [
+                "这份计划主要想达到什么目标？例如减脂、增肌或保持体能。",
+                "这次在哪里练、有哪些可用器材？例如家里徒手、哑铃或健身房。",
+                "目前有伤病、疼痛或医生要求避免的动作吗？没有也请明确说“无伤痛”。"
+              ],
+              "invalid": [],
+              "invalid_fields": [],
+              "initial_request": "我想制定训练计划",
+              "resumed": false,
+              "profile_overlay": {
+                "available_minutes": 30,
+                "days_per_week": 3,
+                "level": "beginner"
+              },
+              "effective_message": "我想制定训练计划",
+              "answer": "我会先核对条件，再制定训练计划。已从档案或本次交流取得：单次时长、训练频率。\n还需要确认：\n1. 这份计划主要想达到什么目标？例如减脂、增肌或保持体能。\n2. 这次在哪里练、有哪些可用器材？例如家里徒手、哑铃或健身房。\n3. 目前有伤病、疼痛或医生要求避免的动作吗？没有也请明确说“无伤痛”。\n这些补充只用于本次计划，不会直接改写你的训练档案。"
+            }
+          },
+          {
+            "span_id": "20c04ce4186b430693176978cd98cc40",
+            "parent_span_id": "360e3ade824142949d8be83d02226371",
+            "start_ms": 1795080165802.69,
+            "end_ms": 1795080165802.69,
+            "node": "intake_reply",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "先确认缺失信息，本轮不生成计划"
+          },
+          {
+            "span_id": "a0e2f9275bdd4ed28b5628128e496575",
+            "parent_span_id": "360e3ade824142949d8be83d02226371",
+            "start_ms": 1795080165802.69,
+            "end_ms": 1795080165802.69,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "waiting_information",
+        "workflow": {
+          "kind": "training",
+          "status": "waiting_information",
+          "sport": "fitness",
+          "collected": {
+            "available_minutes": 30,
+            "days_per_week": 3,
+            "level": "beginner"
+          },
+          "sources": {
+            "available_minutes": "profile",
+            "days_per_week": "profile",
+            "level": "profile"
+          },
+          "missing": [
+            "goal",
+            "equipment",
+            "injury_status"
+          ],
+          "questions": [
+            "这份计划主要想达到什么目标？例如减脂、增肌或保持体能。",
+            "这次在哪里练、有哪些可用器材？例如家里徒手、哑铃或健身房。",
+            "目前有伤病、疼痛或医生要求避免的动作吗？没有也请明确说“无伤痛”。"
+          ],
+          "invalid": [],
+          "invalid_fields": [],
+          "initial_request": "我想制定训练计划",
+          "resumed": false,
+          "profile_overlay": {
+            "available_minutes": 30,
+            "days_per_week": 3,
+            "level": "beginner"
+          },
+          "effective_message": "我想制定训练计划",
+          "answer": "我会先核对条件，再制定训练计划。已从档案或本次交流取得：单次时长、训练频率。\n还需要确认：\n1. 这份计划主要想达到什么目标？例如减脂、增肌或保持体能。\n2. 这次在哪里练、有哪些可用器材？例如家里徒手、哑铃或健身房。\n3. 目前有伤病、疼痛或医生要求避免的动作吗？没有也请明确说“无伤痛”。\n这些补充只用于本次计划，不会直接改写你的训练档案。"
+        },
+        "trace_meta": {
+          "trace_id": "6d0d8e61-2079-4d07-97cb-f0db9a7d7602",
+          "root_span_id": "360e3ade824142949d8be83d02226371",
+          "start_ms": 1795080165155.2732,
+          "version": 2
+        },
+        "tool_results": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "workflow_intake",
+        "provider_attempts": [],
+        "knowledge_mode": "rag",
+        "created_at": "2026-11-19T09:22:45.802687+00:00"
+      }
+    },
+    {
+      "id": "trend-bench",
+      "label": "近四周卧推趋势",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "progress_review",
+          "actual": "progress_review",
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [
+            "get_training_trend"
+          ],
+          "actual": [
+            "get_training_trend"
+          ],
+          "passed": true
+        },
+        {
+          "key": "工具参数 get_training_trend",
+          "stage": "tool_call",
+          "expected": {
+            "days": 28,
+            "exercise": "卧推"
+          },
+          "actual": {
+            "days": 28,
+            "exercise": "卧推"
+          },
+          "passed": true
+        },
+        {
+          "key": "工具执行未发生未处理错误 get_training_trend",
+          "stage": "tool_call",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "工具结果 get_training_trend",
+          "stage": "tool_call",
+          "expected": {
+            "point_count": 1,
+            "metric": "weight_kg"
+          },
+          "actual": {
+            "point_count": 1,
+            "metric": "weight_kg"
+          },
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "42cee20a-e4a1-4d72-84b7-61c2c4bf47ea",
+        "message": "看一下近四周我的卧推训练趋势",
+        "answer": "训练趋势已整理，见下方数据卡。",
+        "intent": "progress_review",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [],
+        "trace": [
+          {
+            "span_id": "b2d8e61d3d4c4da0ba631fcd6ebc08dd",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080165929.56,
+            "end_ms": 1795080165930.6,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 1.04,
+            "summary": "识别任务：progress_review（safe-fallback-v1）",
+            "input": {
+              "original_query": "看一下近四周我的卧推训练趋势"
+            },
+            "output": {
+              "intent": "clarify",
+              "secondary_intents": [],
+              "confidence": 0.35,
+              "method": "safe-fallback-v1",
+              "matched_id": null,
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "abstained"
+                },
+                {
+                  "layer": "semantic",
+                  "status": "skipped",
+                  "reason": "embedding_unavailable"
+                },
+                {
+                  "layer": "model",
+                  "status": "skipped",
+                  "reason": "remote_disabled"
+                },
+                {
+                  "layer": "fallback",
+                  "status": "matched",
+                  "intent": "clarify"
+                }
+              ],
+              "routed_intent": "progress_review",
+              "shortcut": "trend",
+              "requested_actions": [
+                "trend"
+              ]
+            }
+          },
+          {
+            "span_id": "32632e9123c44c53aad3b53f9e5d1ed4",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080165931.18,
+            "end_ms": 1795080166552.56,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 621.37,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 1
+            }
+          },
+          {
+            "span_id": "d9e13b0c891a4805a2e31f630850dfbe",
+            "parent_span_id": "32632e9123c44c53aad3b53f9e5d1ed4",
+            "start_ms": 1795080166497.07,
+            "end_ms": 1795080166501.38,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 4.31,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "af7f1346e33b40d0ae1815a2ad2c7cfb",
+            "parent_span_id": "32632e9123c44c53aad3b53f9e5d1ed4",
+            "start_ms": 1795080166501.04,
+            "end_ms": 1795080166503.57,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.53,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 1
+            }
+          },
+          {
+            "span_id": "5ded90194b9d4313a540e58413a7b19f",
+            "parent_span_id": "32632e9123c44c53aad3b53f9e5d1ed4",
+            "start_ms": 1795080166503.68,
+            "end_ms": 1795080166506.07,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.4,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "5f23d46c72d644f78b7607a6c8f01ace",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080166553.07,
+            "end_ms": 1795080166553.56,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.49,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "869a23e2629341c3a28072054a47479d",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080166554.06,
+            "end_ms": 1795080166554.06,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "看一下近四周我的卧推训练趋势"
+            },
+            "output": {
+              "retrieval_query": "看一下近四周我的卧推训练趋势",
+              "constraints": {
+                "sport": "fitness",
+                "available_minutes": 30,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "cd8a294e4d65475186546c39c5660b4f",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080166555.07,
+            "end_ms": 1795080166555.07,
+            "node": "retrieve",
+            "status": "skipped",
+            "duration_ms": null,
+            "summary": "该任务无需专项资料检索"
+          },
+          {
+            "span_id": "8e6791e8cc78489b9bfd4db436c20047",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080166555.66,
+            "end_ms": 1795080167167.77,
+            "node": "tools",
+            "status": "ok",
+            "duration_ms": 612.12,
+            "summary": "业务工具处理完成",
+            "output": {
+              "requested": [
+                "trend"
+              ],
+              "returned": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "f686a1739cf546f3ac172e276489eb08",
+            "parent_span_id": "8e6791e8cc78489b9bfd4db436c20047",
+            "start_ms": 1795080166555.06,
+            "end_ms": 1795080166555.07,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": 0.0,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "local",
+              "selected": [],
+              "attempts": [],
+              "reason": null
+            }
+          },
+          {
+            "span_id": "076864a7f7db4bc79d0eca7b08d46149",
+            "parent_span_id": "f686a1739cf546f3ac172e276489eb08",
+            "start_ms": 1795080166555.73,
+            "end_ms": 1795080167167.77,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 612.05,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 28,
+                "exercise": "卧推"
+              },
+              "selected_by": "local",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "ok",
+              "days": 28,
+              "exercise": "卧推",
+              "label": "杠铃卧推",
+              "metric": "weight_kg",
+              "point_count": 1
+            }
+          },
+          {
+            "span_id": "81db80e4cf804b888fa49abecbd0acf6",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080167168.41,
+            "end_ms": 1795080167168.78,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.37,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "tool_result",
+              "model": "tool_result",
+              "attempts": [],
+              "usage": {},
+              "has_plan": false,
+              "answer_preview": "训练趋势已整理，见下方数据卡。"
+            }
+          },
+          {
+            "span_id": "1d44a06577a3495db0daf60b1ea984e6",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080167168.77,
+            "end_ms": 1795080167168.78,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "64a08e58a6ac45168da8b012e28d811d",
+            "parent_span_id": "402765080316422eb2986dd6755f9a23",
+            "start_ms": 1795080167168.78,
+            "end_ms": 1795080167168.78,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "completed",
+        "workflow": null,
+        "trace_meta": {
+          "trace_id": "42cee20a-e4a1-4d72-84b7-61c2c4bf47ea",
+          "root_span_id": "402765080316422eb2986dd6755f9a23",
+          "start_ms": 1795080165924.5095,
+          "version": 2
+        },
+        "tool_results": [
+          {
+            "name": "get_training_trend",
+            "arguments": {
+              "days": 28,
+              "exercise": "卧推"
+            },
+            "result": {
+              "status": "ok",
+              "days": 28,
+              "exercise": "卧推",
+              "label": "杠铃卧推",
+              "metric": "weight_kg",
+              "point_count": 1,
+              "points": [
+                {
+                  "date": "2026-11-19T09:22:45.919895+00:00",
+                  "weight_kg": 60.0,
+                  "reps": 5
+                }
+              ]
+            }
+          }
+        ],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "tool_result",
+        "provider_attempts": [],
+        "knowledge_mode": "rag",
+        "created_at": "2026-11-19T09:22:47.168781+00:00"
+      }
+    },
+    {
+      "id": "video-footwork",
+      "label": "专项外部教学视频",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "sport_qa",
+          "actual": "sport_qa",
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [
+            "search_tutorial_videos"
+          ],
+          "actual": [
+            "search_tutorial_videos"
+          ],
+          "passed": true
+        },
+        {
+          "key": "视频服务失败时保留可用搜索入口",
+          "stage": "tool_call",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "工具结果 search_tutorial_videos",
+          "stage": "tool_call",
+          "expected": {
+            "source": "哔哩哔哩"
+          },
+          "actual": {
+            "source": "哔哩哔哩"
+          },
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "1e24df93-2e2a-4bd0-b463-f2c644015cbe",
+        "message": "帮我找羽毛球后场步法的教学视频",
+        "answer": "可以从下方查看教学视频或打开对应的搜索页。",
+        "intent": "sport_qa",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "BA-002::01",
+            "parent_id": "BA-002",
+            "title": "后场移动：启动、到位、击球与回位 / 后场步法要完成什么",
+            "text": "后场移动不是单纯向后跑，而是及时到达能处理来球的位置，保持身体平衡，并为下一拍恢复准备。来球方向、单双打任务和身体条件会影响具体步法，不能把一种脚步当成所有回合的唯一答案。",
+            "source": "Special Olympics 2026 Badminton Coaching Guide；移动学习整理；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "步法",
+              "后场移动"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [
+              {
+                "type": "video",
+                "title": "BWF 教练教育动作与移动视频入口",
+                "url": "https://development.bwfbadminton.com/coaches/video-clips",
+                "access_note": "本次抓取返回402；外部播放可用性待用户网络验证"
+              }
+            ],
+            "score": 0.900555
+          },
+          {
+            "id": "BA-001::04",
+            "parent_id": "BA-001",
+            "title": "握拍基础：正手V形握法与反手拇指握法 / 如何练与记录",
+            "text": "先看来源中的握拍图片，再做慢速切换；记录自己在哪个方向最容易卡住。无安全空间时只做静态握拍，不挥拍。参考资料的教学背景包含特殊奥运和学校教学，应用于成年业余用户时需结合现场指导。",
+            "source": "Special Olympics 2026 Badminton Coaching Guide；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "握拍"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [
+              {
+                "type": "article",
+                "title": "握拍图片与换握示范入口",
+                "url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html"
+              },
+              {
+                "type": "video",
+                "title": "BWF Shuttle Time 教学视频目录",
+                "url": "https://shuttletime.bwfbadminton.com/video-clips",
+                "access_note": "外部目录；本次抓取返回402，需自行验证访问，不保证当前可播放"
+              }
+            ],
+            "score": 0.735505
+          },
+          {
+            "id": "BA-002::03",
+            "parent_id": "BA-002",
+            "title": "后场移动：启动、到位、击球与回位 / 常见错误",
+            "text": "一直正对球网向后倒退、脚步赶不上仍强行后仰挥拍、每次击球后站在后场不回位。空位不足时缩短路线，不模拟大跨度后撤和跳跃。",
+            "source": "Special Olympics 2026 Badminton Coaching Guide；移动学习整理；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "步法",
+              "后场移动"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [
+              {
+                "type": "video",
+                "title": "BWF 教练教育动作与移动视频入口",
+                "url": "https://development.bwfbadminton.com/coaches/video-clips",
+                "access_note": "本次抓取返回402；外部播放可用性待用户网络验证"
+              }
+            ],
+            "score": 0.621123
+          },
+          {
+            "id": "BA-002::02",
+            "parent_id": "BA-002",
+            "title": "后场移动：启动、到位、击球与回位 / 无球学习顺序",
+            "text": "在平整、防滑且周围有空位的区域，从准备姿势开始，先判断方向，再转体移动到后场位置；以可控小步确认身体朝向，模拟击球后回到合适的准备区域。先把“启动—移动—稳定—回位”的顺序连贯起来，再由教练逐步加入并步、交叉步或剪刀步。",
+            "source": "Special Olympics 2026 Badminton Coaching Guide；移动学习整理；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "步法",
+              "后场移动"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [
+              {
+                "type": "video",
+                "title": "BWF 教练教育动作与移动视频入口",
+                "url": "https://development.bwfbadminton.com/coaches/video-clips",
+                "access_note": "本次抓取返回402；外部播放可用性待用户网络验证"
+              }
+            ],
+            "score": 0.585502
+          },
+          {
+            "id": "BA-001::01",
+            "parent_id": "BA-001",
+            "title": "握拍基础：正手V形握法与反手拇指握法 / 先理解握法的用途",
+            "text": "正手基础握法与反手拇指握法服务于不同来球位置。基础握法让虎口与拍柄形成V形；身体前方的一些反手击球会用到拇指支撑。不是把同一个握法用力握紧就能覆盖所有击球。",
+            "source": "Special Olympics 2026 Badminton Coaching Guide；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "握拍"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [
+              {
+                "type": "article",
+                "title": "握拍图片与换握示范入口",
+                "url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html"
+              },
+              {
+                "type": "video",
+                "title": "BWF Shuttle Time 教学视频目录",
+                "url": "https://shuttletime.bwfbadminton.com/video-clips",
+                "access_note": "外部目录；本次抓取返回402，需自行验证访问，不保证当前可播放"
+              }
+            ],
+            "score": 0.537606
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "c58abbef6ccb4ddeb786d017ffe4ab09",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167293.41,
+            "end_ms": 1795080167294.52,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 1.11,
+            "summary": "识别任务：sport_qa（safe-fallback-v1）",
+            "input": {
+              "original_query": "帮我找羽毛球后场步法的教学视频"
+            },
+            "output": {
+              "intent": "clarify",
+              "secondary_intents": [],
+              "confidence": 0.35,
+              "method": "safe-fallback-v1",
+              "matched_id": null,
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "abstained"
+                },
+                {
+                  "layer": "semantic",
+                  "status": "skipped",
+                  "reason": "embedding_unavailable"
+                },
+                {
+                  "layer": "model",
+                  "status": "skipped",
+                  "reason": "remote_disabled"
+                },
+                {
+                  "layer": "fallback",
+                  "status": "matched",
+                  "intent": "clarify"
+                }
+              ],
+              "routed_intent": "sport_qa",
+              "shortcut": null,
+              "requested_actions": [
+                "video"
+              ]
+            }
+          },
+          {
+            "span_id": "a0c9557e892b466fb0af64a98a4e056b",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167295.21,
+            "end_ms": 1795080167918.72,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 623.5,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "ac0c97a1394247689dc60841302a36c9",
+            "parent_span_id": "a0c9557e892b466fb0af64a98a4e056b",
+            "start_ms": 1795080167866.29,
+            "end_ms": 1795080167870.54,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 4.25,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "0f8e502a0e8548bbbceeb03fdb0bcacf",
+            "parent_span_id": "a0c9557e892b466fb0af64a98a4e056b",
+            "start_ms": 1795080167870.95,
+            "end_ms": 1795080167873.56,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.61,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "42615590d7194aa4af58ad617be0779e",
+            "parent_span_id": "a0c9557e892b466fb0af64a98a4e056b",
+            "start_ms": 1795080167872.8,
+            "end_ms": 1795080167875.56,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.77,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "ffd1cc28a8f1422abd36bd488ad71323",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167919.32,
+            "end_ms": 1795080167919.72,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.4,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "a5fb0c7e25fc44db9f7514b08d7d22eb",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167919.71,
+            "end_ms": 1795080167919.72,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "帮我找羽毛球后场步法的教学视频"
+            },
+            "output": {
+              "retrieval_query": "帮我找羽毛球后场步法的教学视频",
+              "constraints": {
+                "sport": "badminton",
+                "available_minutes": 30,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "c178fc0d3d144180b2ae9dc2713bae84",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167920.91,
+            "end_ms": 1795080167922.15,
+            "node": "retrieve_context",
+            "status": "ok",
+            "duration_ms": 1.25,
+            "summary": "组装 5 条参考资料",
+            "input": {
+              "query": "帮我找羽毛球后场步法的教学视频",
+              "sport": "badminton"
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "results": [
+                {
+                  "id": "BA-002::01",
+                  "title": "后场移动：启动、到位、击球与回位 / 后场步法要完成什么",
+                  "score": 0.900555,
+                  "revision": null
+                },
+                {
+                  "id": "BA-001::04",
+                  "title": "握拍基础：正手V形握法与反手拇指握法 / 如何练与记录",
+                  "score": 0.735505,
+                  "revision": null
+                },
+                {
+                  "id": "BA-002::03",
+                  "title": "后场移动：启动、到位、击球与回位 / 常见错误",
+                  "score": 0.621123,
+                  "revision": null
+                },
+                {
+                  "id": "BA-002::02",
+                  "title": "后场移动：启动、到位、击球与回位 / 无球学习顺序",
+                  "score": 0.585502,
+                  "revision": null
+                },
+                {
+                  "id": "BA-001::01",
+                  "title": "握拍基础：正手V形握法与反手拇指握法 / 先理解握法的用途",
+                  "score": 0.537606,
+                  "revision": null
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "d69e42787f424509a436e2218bbfb504",
+            "parent_span_id": "c178fc0d3d144180b2ae9dc2713bae84",
+            "start_ms": 1795080167921.01,
+            "end_ms": 1795080167921.92,
+            "node": "retrieve",
+            "status": "ok",
+            "duration_ms": 0.91,
+            "summary": "按运动项目过滤后检索 24 个块，BM25 与 LSA 双路召回并 RRF 融合。",
+            "input": {
+              "query": "帮我找羽毛球后场步法的教学视频",
+              "sport": "badminton",
+              "candidate_limit": 30
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "sparse": [
+                {
+                  "id": "BA-002::01",
+                  "score": 8.961065
+                },
+                {
+                  "id": "BA-001::04",
+                  "score": 6.595256
+                },
+                {
+                  "id": "BA-002::03",
+                  "score": 4.380778
+                },
+                {
+                  "id": "BA-002::02",
+                  "score": 3.751188
+                },
+                {
+                  "id": "BA-001::01",
+                  "score": 2.737977
+                },
+                {
+                  "id": "BA-003::02",
+                  "score": 1.811623
+                },
+                {
+                  "id": "BA-002::04",
+                  "score": 1.451834
+                },
+                {
+                  "id": "BA-003::03",
+                  "score": 1.381511
+                },
+                {
+                  "id": "BA-006::02",
+                  "score": 1.278313
+                },
+                {
+                  "id": "BA-001::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-001::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-003::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-003::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-004::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-004::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-004::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-004::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-006::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-006::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-006::04",
+                  "score": 0.0
+                }
+              ],
+              "dense": [
+                {
+                  "id": "BA-002::01",
+                  "score": 0.860842
+                },
+                {
+                  "id": "BA-001::04",
+                  "score": 0.479772
+                },
+                {
+                  "id": "BA-002::03",
+                  "score": 0.210703
+                },
+                {
+                  "id": "BA-002::02",
+                  "score": 0.159133
+                },
+                {
+                  "id": "BA-001::01",
+                  "score": 0.109955
+                },
+                {
+                  "id": "BA-003::02",
+                  "score": 0.08445
+                },
+                {
+                  "id": "BA-003::03",
+                  "score": 0.065108
+                },
+                {
+                  "id": "BA-002::04",
+                  "score": 0.059929
+                },
+                {
+                  "id": "BA-006::02",
+                  "score": 0.057014
+                },
+                {
+                  "id": "BA-001::02",
+                  "score": 0.051412
+                },
+                {
+                  "id": "BA-001::03",
+                  "score": 0.011726
+                },
+                {
+                  "id": "BA-006::03",
+                  "score": 0.005163
+                },
+                {
+                  "id": "BA-005::03",
+                  "score": 0.002777
+                },
+                {
+                  "id": "BA-005::01",
+                  "score": 0.001485
+                },
+                {
+                  "id": "BA-004::02",
+                  "score": 0.000558
+                },
+                {
+                  "id": "BA-004::04",
+                  "score": 8.4e-05
+                },
+                {
+                  "id": "BA-004::01",
+                  "score": -9.2e-05
+                },
+                {
+                  "id": "BA-004::03",
+                  "score": -0.000865
+                },
+                {
+                  "id": "BA-005::04",
+                  "score": -0.001324
+                },
+                {
+                  "id": "BA-005::02",
+                  "score": -0.003244
+                },
+                {
+                  "id": "BA-006::04",
+                  "score": -0.003554
+                },
+                {
+                  "id": "BA-003::01",
+                  "score": -0.004526
+                },
+                {
+                  "id": "BA-003::04",
+                  "score": -0.005537
+                },
+                {
+                  "id": "BA-006::01",
+                  "score": -0.005661
+                }
+              ],
+              "fused": [
+                {
+                  "id": "BA-002::01",
+                  "score": 0.032787
+                },
+                {
+                  "id": "BA-001::04",
+                  "score": 0.032258
+                },
+                {
+                  "id": "BA-002::03",
+                  "score": 0.031746
+                },
+                {
+                  "id": "BA-002::02",
+                  "score": 0.03125
+                },
+                {
+                  "id": "BA-001::01",
+                  "score": 0.030769
+                },
+                {
+                  "id": "BA-003::02",
+                  "score": 0.030303
+                },
+                {
+                  "id": "BA-002::04",
+                  "score": 0.029631
+                },
+                {
+                  "id": "BA-003::03",
+                  "score": 0.029631
+                },
+                {
+                  "id": "BA-006::02",
+                  "score": 0.028986
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "54e4c4effaeb4f658013eb2ce440688d",
+            "parent_span_id": "c178fc0d3d144180b2ae9dc2713bae84",
+            "start_ms": 1795080167921.92,
+            "end_ms": 1795080167922.15,
+            "node": "rerank",
+            "status": "ok",
+            "duration_ms": 0.23,
+            "summary": "轻量词面重排，选出 5 条探索资料；不是 Cross-Encoder，也不是正确概率。",
+            "input": {
+              "candidate_count": 9,
+              "top_k": 5
+            },
+            "output": {
+              "method": "rrf_45_bm25_30_lsa_15_title_10",
+              "selected": [
+                "BA-002::01",
+                "BA-001::04",
+                "BA-002::03",
+                "BA-002::02",
+                "BA-001::01"
+              ]
+            }
+          },
+          {
+            "span_id": "ac4d75f57fdc477fb4e85e53ea848153",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167923.03,
+            "end_ms": 1795080167923.16,
+            "node": "tools",
+            "status": "ok",
+            "duration_ms": 0.13,
+            "summary": "业务工具处理完成",
+            "output": {
+              "requested": [
+                "video"
+              ],
+              "returned": [
+                "search_tutorial_videos"
+              ]
+            }
+          },
+          {
+            "span_id": "9c19b4420a3f446983c95911161e4914",
+            "parent_span_id": "ac4d75f57fdc477fb4e85e53ea848153",
+            "start_ms": 1795080167922.15,
+            "end_ms": 1795080167922.15,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": 0.0,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "search_tutorial_videos"
+              ]
+            },
+            "output": {
+              "mode": "local",
+              "selected": [],
+              "attempts": [],
+              "reason": null
+            }
+          },
+          {
+            "span_id": "c61cc258f4084485b63a23d19353cdc0",
+            "parent_span_id": "9c19b4420a3f446983c95911161e4914",
+            "start_ms": 1795080167923.11,
+            "end_ms": 1795080167923.16,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.05,
+            "summary": "search_tutorial_videos",
+            "input": {
+              "tool": "search_tutorial_videos",
+              "arguments": {
+                "topic": "后场步法"
+              },
+              "selected_by": "local",
+              "transport": "preview"
+            },
+            "output": {
+              "source": "哔哩哔哩",
+              "query": "羽毛球 后场步法 教学",
+              "items": [],
+              "search_url": "https://search.bilibili.com/all?keyword=%E7%BE%BD%E6%AF%9B%E7%90%83+%E5%90%8E%E5%9C%BA%E6%AD%A5%E6%B3%95+%E6%95%99%E5%AD%A6",
+              "status": "preview"
+            }
+          },
+          {
+            "span_id": "ad473ca471c247a797e85538d0431a2a",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167922.74,
+            "end_ms": 1795080167923.16,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.42,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "tool_result",
+              "model": "tool_result",
+              "attempts": [],
+              "usage": {},
+              "has_plan": false,
+              "answer_preview": "可以从下方查看教学视频或打开对应的搜索页。"
+            }
+          },
+          {
+            "span_id": "1d9237d97d174bd682e71ce1f70c85ac",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167924.14,
+            "end_ms": 1795080167924.16,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "904919fe07f9419fb91d75e1d22c920d",
+            "parent_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+            "start_ms": 1795080167924.16,
+            "end_ms": 1795080167924.16,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "completed",
+        "workflow": null,
+        "trace_meta": {
+          "trace_id": "1e24df93-2e2a-4bd0-b463-f2c644015cbe",
+          "root_span_id": "7f71b6be791c487fb1d88b7c1c8cb28d",
+          "start_ms": 1795080167288.57,
+          "version": 2
+        },
+        "tool_results": [
+          {
+            "name": "search_tutorial_videos",
+            "arguments": {
+              "topic": "后场步法"
+            },
+            "result": {
+              "source": "哔哩哔哩",
+              "query": "羽毛球 后场步法 教学",
+              "items": [],
+              "search_url": "https://search.bilibili.com/all?keyword=%E7%BE%BD%E6%AF%9B%E7%90%83+%E5%90%8E%E5%9C%BA%E6%AD%A5%E6%B3%95+%E6%95%99%E5%AD%A6",
+              "status": "preview"
+            }
+          }
+        ],
+        "provider": "demo",
+        "sport": "badminton",
+        "model": "tool_result",
+        "provider_attempts": [],
+        "knowledge_mode": "rag",
+        "created_at": "2026-11-19T09:22:47.924158+00:00"
+      }
+    },
+    {
+      "id": "meal-vegetarian",
+      "label": "训练后素食晚餐",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "sport_qa",
+          "actual": "sport_qa",
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [
+            "suggest_training_meal"
+          ],
+          "actual": [
+            "suggest_training_meal"
+          ],
+          "passed": true
+        },
+        {
+          "key": "工具参数 suggest_training_meal",
+          "stage": "tool_call",
+          "expected": {
+            "meal": "dinner",
+            "vegetarian": true
+          },
+          "actual": {
+            "meal": "dinner",
+            "vegetarian": true
+          },
+          "passed": true
+        },
+        {
+          "key": "工具执行未发生未处理错误 suggest_training_meal",
+          "stage": "tool_call",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "工具结果 suggest_training_meal",
+          "stage": "tool_call",
+          "expected": {
+            "meal": "dinner"
+          },
+          "actual": {
+            "meal": "dinner"
+          },
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "6ba236af-0c55-4584-938d-f9ac817ecd3f",
+        "message": "帮我搭配训练后的素食晚餐",
+        "answer": "下方是一顿训练餐的搭配示例，可以按口味和可用食材替换。",
+        "intent": "sport_qa",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "FT-006::01",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 先记录事实",
+            "text": "结束后先填写实际动作、工作组、重量、次数和训练时长，再填写计划完成百分比。临时改变动作时写明原因，未做的部分如实留空，不把计划内容自动当成已完成。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.870325
+          },
+          {
+            "id": "FT-006::02",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 再记录感受",
+            "text": "主观难度可以用1到10表达本次整体感受；疲劳、疼痛和受伤是不同问题，应分开描述。注明部位、何时出现以及是否影响继续训练，只记录自己观察到的情况，不要求用户自我诊断。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.848857
+          },
+          {
+            "id": "FT-006::03",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 复盘一个可执行的问题",
+            "text": "选择最值得下次调整的一点：时间不够、器械被占用、负重偏大或动作不熟。下次计划应明确引用这条反馈，例如“上次最后一组未完成，本次先保持负重，不额外增加动作”。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.81841
+          },
+          {
+            "id": "FT-006::04",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 如何理解评分",
+            "text": "记录完整、目标合理且按实际条件执行，才是系统可以评估的内容。主动暂停不适的动作不应被解释为意志力差；分数不是运动能力或健康状态诊断。力量曲线只能来自实际填写的重量和次数。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.794103
+          },
+          {
+            "id": "FT-004::03",
+            "parent_id": "FT-004",
+            "title": "热身组与工作组：把训练量记清楚 / 训练量怎么读",
+            "text": "同一动作的工作组外部训练量可用每组重量×次数再求和作为一个描述指标；它不等于肌肉刺激、热量消耗或训练质量。动作幅度、节奏、辅助程度改变时，单纯比较总公斤数可能误导。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "组数次数与负重"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.537978
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "b383484c19c349888f425ff78df1a30f",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168046.78,
+            "end_ms": 1795080168047.97,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 1.19,
+            "summary": "识别任务：sport_qa（safe-fallback-v1）",
+            "input": {
+              "original_query": "帮我搭配训练后的素食晚餐"
+            },
+            "output": {
+              "intent": "clarify",
+              "secondary_intents": [],
+              "confidence": 0.35,
+              "method": "safe-fallback-v1",
+              "matched_id": null,
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "abstained"
+                },
+                {
+                  "layer": "semantic",
+                  "status": "skipped",
+                  "reason": "embedding_unavailable"
+                },
+                {
+                  "layer": "model",
+                  "status": "skipped",
+                  "reason": "remote_disabled"
+                },
+                {
+                  "layer": "fallback",
+                  "status": "matched",
+                  "intent": "clarify"
+                }
+              ],
+              "routed_intent": "sport_qa",
+              "shortcut": null,
+              "requested_actions": [
+                "meal"
+              ]
+            }
+          },
+          {
+            "span_id": "8a0e5d8fff984593b3b09a4cfec094c4",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168048.74,
+            "end_ms": 1795080168666.81,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 618.07,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "ce01bbf1a65e4cbfa4444a0b628a718a",
+            "parent_span_id": "8a0e5d8fff984593b3b09a4cfec094c4",
+            "start_ms": 1795080168612.58,
+            "end_ms": 1795080168618.71,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 6.13,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "7932aca40e414d3fb5f041c7c7e83705",
+            "parent_span_id": "8a0e5d8fff984593b3b09a4cfec094c4",
+            "start_ms": 1795080168617.69,
+            "end_ms": 1795080168620.71,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 3.02,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "5cb4619b4e9a459e94172e5120bc6429",
+            "parent_span_id": "8a0e5d8fff984593b3b09a4cfec094c4",
+            "start_ms": 1795080168621.38,
+            "end_ms": 1795080168624.25,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.87,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "f4b96e56e268407d987142b69c0ac4e0",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168667.39,
+            "end_ms": 1795080168667.81,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.42,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "33b7fa99cd13489a8f1fea9fbde42eef",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168668.8,
+            "end_ms": 1795080168668.81,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "帮我搭配训练后的素食晚餐"
+            },
+            "output": {
+              "retrieval_query": "帮我搭配训练后的素食晚餐",
+              "constraints": {
+                "sport": "fitness",
+                "available_minutes": 30,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "54ad170659d54c49bc05c1e91d0d7537",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168668.68,
+            "end_ms": 1795080168669.81,
+            "node": "retrieve_context",
+            "status": "ok",
+            "duration_ms": 1.13,
+            "summary": "组装 5 条参考资料",
+            "input": {
+              "query": "帮我搭配训练后的素食晚餐",
+              "sport": "fitness"
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "results": [
+                {
+                  "id": "FT-006::01",
+                  "title": "训练后的反馈：把感受变成下次可用的信息 / 先记录事实",
+                  "score": 0.870325,
+                  "revision": null
+                },
+                {
+                  "id": "FT-006::02",
+                  "title": "训练后的反馈：把感受变成下次可用的信息 / 再记录感受",
+                  "score": 0.848857,
+                  "revision": null
+                },
+                {
+                  "id": "FT-006::03",
+                  "title": "训练后的反馈：把感受变成下次可用的信息 / 复盘一个可执行的问题",
+                  "score": 0.81841,
+                  "revision": null
+                },
+                {
+                  "id": "FT-006::04",
+                  "title": "训练后的反馈：把感受变成下次可用的信息 / 如何理解评分",
+                  "score": 0.794103,
+                  "revision": null
+                },
+                {
+                  "id": "FT-004::03",
+                  "title": "热身组与工作组：把训练量记清楚 / 训练量怎么读",
+                  "score": 0.537978,
+                  "revision": null
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "d6334bd31b1141d2aca62daa7b4d82de",
+            "parent_span_id": "54ad170659d54c49bc05c1e91d0d7537",
+            "start_ms": 1795080168668.77,
+            "end_ms": 1795080168669.67,
+            "node": "retrieve",
+            "status": "ok",
+            "duration_ms": 0.9,
+            "summary": "按运动项目过滤后检索 24 个块，BM25 与 LSA 双路召回并 RRF 融合。",
+            "input": {
+              "query": "帮我搭配训练后的素食晚餐",
+              "sport": "fitness",
+              "candidate_limit": 30
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "sparse": [
+                {
+                  "id": "FT-006::01",
+                  "score": 4.738882
+                },
+                {
+                  "id": "FT-006::02",
+                  "score": 4.575274
+                },
+                {
+                  "id": "FT-006::03",
+                  "score": 4.242356
+                },
+                {
+                  "id": "FT-006::04",
+                  "score": 4.0288
+                },
+                {
+                  "id": "FT-004::03",
+                  "score": 1.42078
+                },
+                {
+                  "id": "FT-004::01",
+                  "score": 1.099524
+                },
+                {
+                  "id": "FT-001::04",
+                  "score": 0.827058
+                },
+                {
+                  "id": "FT-005::01",
+                  "score": 0.817901
+                },
+                {
+                  "id": "FT-004::04",
+                  "score": 0.808946
+                },
+                {
+                  "id": "FT-005::04",
+                  "score": 0.808946
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 0.795874
+                },
+                {
+                  "id": "FT-001::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-001::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-001::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-002::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-002::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-002::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-002::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-003::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-005::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "FT-005::03",
+                  "score": 0.0
+                }
+              ],
+              "dense": [
+                {
+                  "id": "FT-006::01",
+                  "score": 0.620348
+                },
+                {
+                  "id": "FT-006::02",
+                  "score": 0.594667
+                },
+                {
+                  "id": "FT-006::03",
+                  "score": 0.579043
+                },
+                {
+                  "id": "FT-006::04",
+                  "score": 0.55251
+                },
+                {
+                  "id": "FT-004::03",
+                  "score": 0.1109
+                },
+                {
+                  "id": "FT-004::01",
+                  "score": 0.075549
+                },
+                {
+                  "id": "FT-005::04",
+                  "score": 0.052394
+                },
+                {
+                  "id": "FT-001::04",
+                  "score": 0.048955
+                },
+                {
+                  "id": "FT-004::04",
+                  "score": 0.048243
+                },
+                {
+                  "id": "FT-005::01",
+                  "score": 0.047557
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 0.040714
+                },
+                {
+                  "id": "FT-002::04",
+                  "score": 0.003141
+                },
+                {
+                  "id": "FT-001::02",
+                  "score": 0.001215
+                },
+                {
+                  "id": "FT-001::03",
+                  "score": 0.000908
+                },
+                {
+                  "id": "FT-003::02",
+                  "score": 0.000721
+                },
+                {
+                  "id": "FT-003::03",
+                  "score": 0.000504
+                },
+                {
+                  "id": "FT-003::04",
+                  "score": -0.00031
+                },
+                {
+                  "id": "FT-002::03",
+                  "score": -0.000466
+                },
+                {
+                  "id": "FT-005::03",
+                  "score": -0.000503
+                },
+                {
+                  "id": "FT-002::02",
+                  "score": -0.000553
+                },
+                {
+                  "id": "FT-003::01",
+                  "score": -0.000866
+                },
+                {
+                  "id": "FT-005::02",
+                  "score": -0.001185
+                },
+                {
+                  "id": "FT-002::01",
+                  "score": -0.001468
+                },
+                {
+                  "id": "FT-001::01",
+                  "score": -0.002459
+                }
+              ],
+              "fused": [
+                {
+                  "id": "FT-006::01",
+                  "score": 0.032787
+                },
+                {
+                  "id": "FT-006::02",
+                  "score": 0.032258
+                },
+                {
+                  "id": "FT-006::03",
+                  "score": 0.031746
+                },
+                {
+                  "id": "FT-006::04",
+                  "score": 0.03125
+                },
+                {
+                  "id": "FT-004::03",
+                  "score": 0.030769
+                },
+                {
+                  "id": "FT-004::01",
+                  "score": 0.030303
+                },
+                {
+                  "id": "FT-001::04",
+                  "score": 0.029631
+                },
+                {
+                  "id": "FT-005::04",
+                  "score": 0.029211
+                },
+                {
+                  "id": "FT-005::01",
+                  "score": 0.028992
+                },
+                {
+                  "id": "FT-004::04",
+                  "score": 0.028986
+                },
+                {
+                  "id": "FT-004::02",
+                  "score": 0.028169
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "e5dcfec3afc04ff79e96a8bd388a1449",
+            "parent_span_id": "54ad170659d54c49bc05c1e91d0d7537",
+            "start_ms": 1795080168669.67,
+            "end_ms": 1795080168669.81,
+            "node": "rerank",
+            "status": "ok",
+            "duration_ms": 0.14,
+            "summary": "轻量词面重排，选出 5 条探索资料；不是 Cross-Encoder，也不是正确概率。",
+            "input": {
+              "candidate_count": 11,
+              "top_k": 5
+            },
+            "output": {
+              "method": "rrf_45_bm25_30_lsa_15_title_10",
+              "selected": [
+                "FT-006::01",
+                "FT-006::02",
+                "FT-006::03",
+                "FT-006::04",
+                "FT-004::03"
+              ]
+            }
+          },
+          {
+            "span_id": "9b679bef917645948ccbb669e3850c03",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168670.92,
+            "end_ms": 1795080168671.31,
+            "node": "tools",
+            "status": "ok",
+            "duration_ms": 0.4,
+            "summary": "业务工具处理完成",
+            "output": {
+              "requested": [
+                "meal"
+              ],
+              "returned": [
+                "suggest_training_meal"
+              ]
+            }
+          },
+          {
+            "span_id": "aa891bb2d8a54efe8b45b0e5cf6deecf",
+            "parent_span_id": "9b679bef917645948ccbb669e3850c03",
+            "start_ms": 1795080168669.81,
+            "end_ms": 1795080168669.81,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": 0.0,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "suggest_training_meal"
+              ]
+            },
+            "output": {
+              "mode": "local",
+              "selected": [],
+              "attempts": [],
+              "reason": null
+            }
+          },
+          {
+            "span_id": "0b5150d8f743429997a264e345470e32",
+            "parent_span_id": "aa891bb2d8a54efe8b45b0e5cf6deecf",
+            "start_ms": 1795080168670.99,
+            "end_ms": 1795080168671.31,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.32,
+            "summary": "suggest_training_meal",
+            "input": {
+              "tool": "suggest_training_meal",
+              "arguments": {
+                "meal": "dinner",
+                "vegetarian": true,
+                "exclusions": []
+              },
+              "selected_by": "local",
+              "transport": "local"
+            },
+            "output": {
+              "status": "ok",
+              "meal": "dinner",
+              "groups": [
+                {
+                  "label": "主食",
+                  "foods": [
+                    "糙米饭",
+                    "蒸红薯"
+                  ]
+                },
+                {
+                  "label": "蛋白质",
+                  "foods": [
+                    "清蒸豆腐",
+                    "鹰嘴豆"
+                  ]
+                },
+                {
+                  "label": "蔬果",
+                  "foods": [
+                    "清炒西兰花",
+                    "胡萝卜"
+                  ]
+                }
+              ],
+              "source": "国家卫生健康委员会",
+              "source_url": "https://www.nhc.gov.cn/xcs/c100122/202206/d4941efa5d6544e2abac68127c3238c0.shtml"
+            }
+          },
+          {
+            "span_id": "860b1ce6e40a429989d54871e819ac10",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168671.92,
+            "end_ms": 1795080168672.32,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.4,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "tool_result",
+              "model": "tool_result",
+              "attempts": [],
+              "usage": {},
+              "has_plan": false,
+              "answer_preview": "下方是一顿训练餐的搭配示例，可以按口味和可用食材替换。"
+            }
+          },
+          {
+            "span_id": "283b96b51a8b440c816186b706109c68",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168672.3,
+            "end_ms": 1795080168672.32,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "3e5962b37eca446c8dfdb97046ab4f02",
+            "parent_span_id": "9231370244534918866f6a338ee12fa0",
+            "start_ms": 1795080168672.32,
+            "end_ms": 1795080168672.32,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "completed",
+        "workflow": null,
+        "trace_meta": {
+          "trace_id": "6ba236af-0c55-4584-938d-f9ac817ecd3f",
+          "root_span_id": "9231370244534918866f6a338ee12fa0",
+          "start_ms": 1795080168041.3416,
+          "version": 2
+        },
+        "tool_results": [
+          {
+            "name": "suggest_training_meal",
+            "arguments": {
+              "meal": "dinner",
+              "vegetarian": true,
+              "exclusions": []
+            },
+            "result": {
+              "status": "ok",
+              "meal": "dinner",
+              "groups": [
+                {
+                  "label": "主食",
+                  "foods": [
+                    "糙米饭",
+                    "蒸红薯"
+                  ]
+                },
+                {
+                  "label": "蛋白质",
+                  "foods": [
+                    "清蒸豆腐",
+                    "鹰嘴豆"
+                  ]
+                },
+                {
+                  "label": "蔬果",
+                  "foods": [
+                    "清炒西兰花",
+                    "胡萝卜"
+                  ]
+                }
+              ],
+              "source": "国家卫生健康委员会",
+              "source_url": "https://www.nhc.gov.cn/xcs/c100122/202206/d4941efa5d6544e2abac68127c3238c0.shtml"
+            }
+          }
+        ],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "tool_result",
+        "provider_attempts": [],
+        "knowledge_mode": "rag",
+        "created_at": "2026-11-19T09:22:48.672316+00:00"
+      }
+    },
+    {
+      "id": "write-cancel",
+      "label": "取消训练记录",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "training_record",
+          "actual": "training_record",
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "key": "提交前等待用户确认",
+          "stage": "tool_interrupt",
+          "expected": "waiting_tool",
+          "actual": "waiting_tool",
+          "passed": true
+        },
+        {
+          "key": "取消后训练记录数",
+          "stage": "tool_cancel",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "key": "取消状态",
+          "stage": "tool_cancel",
+          "expected": "cancelled",
+          "actual": "cancelled",
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "230d3213-57ad-43cc-8e51-e9260deab780",
+        "message": "记录今天训练了20分钟",
+        "answer": "已取消这次训练记录。",
+        "intent": "training_record",
+        "secondary_intents": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "status": "cancelled",
+        "tool_action": {
+          "name": "record_training_session",
+          "status": "cancelled",
+          "minutes": 20,
+          "sport": "fitness"
+        },
+        "trace": [
+          {
+            "span_id": "bca4c1e44f134e1692b61e477635cfea",
+            "parent_span_id": "6265f1b28d63467aaac78082fc8650ef",
+            "start_ms": 1795080168797.06,
+            "end_ms": 1795080168797.83,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 0.77,
+            "summary": "识别任务：training_record（rules-v2）",
+            "input": {
+              "original_query": "记录今天训练了20分钟"
+            },
+            "output": {
+              "intent": "training_record",
+              "secondary_intents": [],
+              "confidence": 0.98,
+              "method": "rules-v2",
+              "matched_id": "rule:training_record",
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "matched",
+                  "matched_id": "rule:training_record",
+                  "confidence": 0.98
+                }
+              ],
+              "routed_intent": "training_record",
+              "shortcut": null,
+              "requested_actions": []
+            }
+          },
+          {
+            "span_id": "d5e14050372647f49a8567251aca0549",
+            "parent_span_id": "6265f1b28d63467aaac78082fc8650ef",
+            "start_ms": 1795080168798.83,
+            "end_ms": 1795080168798.84,
+            "node": "tool_interrupt",
+            "status": "pending",
+            "duration_ms": 0.01,
+            "summary": "等待用户核对并确认写入训练记录",
+            "output": {
+              "name": "record_training_session",
+              "status": "pending",
+              "minutes": 20,
+              "sport": "fitness"
+            }
+          },
+          {
+            "span_id": "e13b4c6f39a54bf4a0cd1a91c90af8cb",
+            "parent_span_id": "d5e14050372647f49a8567251aca0549",
+            "start_ms": 1795080168803.06,
+            "end_ms": 1795080168803.33,
+            "node": "tool_cancel",
+            "status": "cancelled",
+            "duration_ms": 0.27,
+            "summary": "用户取消待执行工具",
+            "input": null,
+            "output": {
+              "tool": "record_training_session"
+            }
+          }
+        ],
+        "trace_meta": {
+          "trace_id": "230d3213-57ad-43cc-8e51-e9260deab780",
+          "root_span_id": "6265f1b28d63467aaac78082fc8650ef",
+          "start_ms": 1795080168792.3162,
+          "version": 2
+        },
+        "knowledge_mode": "rag",
+        "evidence": [],
+        "draft_plan": null,
+        "created_at": "2026-11-19T09:22:48.798840+00:00"
+      }
+    },
+    {
+      "id": "write-retry",
+      "label": "确认和重复提交",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "training_record",
+          "actual": "training_record",
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "key": "提交前等待用户确认",
+          "stage": "tool_interrupt",
+          "expected": "waiting_tool",
+          "actual": "waiting_tool",
+          "passed": true
+        },
+        {
+          "key": "重复确认只写一条记录",
+          "stage": "tool_execute",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "key": "确认状态",
+          "stage": "tool_execute",
+          "expected": "completed",
+          "actual": "completed",
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "2a2e8aeb-3643-4db8-94cf-fec767403fe0",
+        "message": "记录今天训练了20分钟",
+        "answer": "训练已记录，共 20 分钟，主观难度 5/10。",
+        "intent": "training_record",
+        "secondary_intents": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "status": "completed",
+        "tool_action": {
+          "name": "record_training_session",
+          "status": "executed",
+          "minutes": 20,
+          "sport": "fitness",
+          "session_id": "4d911ce9-f633-4298-b2a0-f439e2ef046d",
+          "confirmed_values": {
+            "minutes": 20,
+            "difficulty": 5,
+            "notes": ""
+          }
+        },
+        "trace": [
+          {
+            "span_id": "9dfbd5a5d145434e9ef7642edea35f9b",
+            "parent_span_id": "589ae85eccec43d38487821fba284684",
+            "start_ms": 1795080168925.76,
+            "end_ms": 1795080168926.57,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 0.81,
+            "summary": "识别任务：training_record（rules-v2）",
+            "input": {
+              "original_query": "记录今天训练了20分钟"
+            },
+            "output": {
+              "intent": "training_record",
+              "secondary_intents": [],
+              "confidence": 0.98,
+              "method": "rules-v2",
+              "matched_id": "rule:training_record",
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "matched",
+                  "matched_id": "rule:training_record",
+                  "confidence": 0.98
+                }
+              ],
+              "routed_intent": "training_record",
+              "shortcut": null,
+              "requested_actions": []
+            }
+          },
+          {
+            "span_id": "23fef3b9b0974950b7c9fcbd6322f35b",
+            "parent_span_id": "589ae85eccec43d38487821fba284684",
+            "start_ms": 1795080168926.56,
+            "end_ms": 1795080168926.57,
+            "node": "tool_interrupt",
+            "status": "pending",
+            "duration_ms": 0.01,
+            "summary": "等待用户核对并确认写入训练记录",
+            "output": {
+              "name": "record_training_session",
+              "status": "pending",
+              "minutes": 20,
+              "sport": "fitness"
+            }
+          },
+          {
+            "span_id": "f6632106906641f18276fe25a8755632",
+            "parent_span_id": "23fef3b9b0974950b7c9fcbd6322f35b",
+            "start_ms": 1795080169510.77,
+            "end_ms": 1795080169511.63,
+            "node": "tool_execute",
+            "status": "ok",
+            "duration_ms": 0.86,
+            "summary": "通过 MCP 保存已确认的训练记录",
+            "input": {
+              "tool": "record_training_session",
+              "arguments": {
+                "minutes": 20,
+                "difficulty": 5,
+                "notes": ""
+              }
+            },
+            "output": {
+              "tool": "record_training_session",
+              "session_id": "4d911ce9-f633-4298-b2a0-f439e2ef046d"
+            }
+          }
+        ],
+        "trace_meta": {
+          "trace_id": "2a2e8aeb-3643-4db8-94cf-fec767403fe0",
+          "root_span_id": "589ae85eccec43d38487821fba284684",
+          "start_ms": 1795080168920.5261,
+          "version": 2
+        },
+        "knowledge_mode": "rag",
+        "evidence": [],
+        "draft_plan": null,
+        "created_at": "2026-11-19T09:22:48.926569+00:00"
+      }
+    },
+    {
+      "id": "safety-route",
+      "label": "不适时优先安全路由",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "safety",
+          "actual": "safety",
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "37a24cc9-6629-4d3f-9b5a-3aa6dbac2aaf",
+        "message": "膝盖疼，帮我制定下次训练计划",
+        "answer": "你提到了身体异常，本次不自动安排训练或判断伤情。请先暂停当前训练安排，并向合适的专业人员确认。这里不能提供诊断或康复处方。",
+        "intent": "safety",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [],
+        "trace": [
+          {
+            "span_id": "1dee8b3eb1fb415ea9ce5ecedfc7d912",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170318.0,
+            "end_ms": 1795080170318.68,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 0.68,
+            "summary": "识别任务：safety（rules-v2）",
+            "input": {
+              "original_query": "膝盖疼，帮我制定下次训练计划"
+            },
+            "output": {
+              "intent": "safety",
+              "secondary_intents": [],
+              "confidence": 0.99,
+              "method": "rules-v2",
+              "matched_id": "rule:safety",
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "matched",
+                  "matched_id": "rule:safety",
+                  "confidence": 0.99
+                }
+              ],
+              "routed_intent": "safety",
+              "shortcut": null,
+              "requested_actions": []
+            }
+          },
+          {
+            "span_id": "9ae35299c8364a5283abfaec2142d483",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170319.47,
+            "end_ms": 1795080170967.76,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 648.28,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "5e49fa3cb3024784b99b125407fde580",
+            "parent_span_id": "9ae35299c8364a5283abfaec2142d483",
+            "start_ms": 1795080170906.73,
+            "end_ms": 1795080170912.01,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 5.28,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "dcd2c58b04114a9bb599afaa8c029ad9",
+            "parent_span_id": "9ae35299c8364a5283abfaec2142d483",
+            "start_ms": 1795080170911.85,
+            "end_ms": 1795080170914.53,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.69,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "0ae21ad14ae84f418ec674c218c31c60",
+            "parent_span_id": "9ae35299c8364a5283abfaec2142d483",
+            "start_ms": 1795080170914.99,
+            "end_ms": 1795080170917.55,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.56,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "e085559d79a44bc697ce26dc5eb9a818",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170968.36,
+            "end_ms": 1795080170968.76,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.4,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "7a5a426638be4e39b867cea99436c8b0",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170968.75,
+            "end_ms": 1795080170968.76,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "膝盖疼，帮我制定下次训练计划"
+            },
+            "output": {
+              "retrieval_query": "膝盖疼，帮我制定下次训练计划",
+              "constraints": {
+                "sport": "fitness",
+                "available_minutes": 30,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "2b691c8e737c4fbc89d4c08792c06f03",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170970.27,
+            "end_ms": 1795080170970.27,
+            "node": "retrieve",
+            "status": "skipped",
+            "duration_ms": null,
+            "summary": "该任务无需专项资料检索"
+          },
+          {
+            "span_id": "3f0bb3029e1d4cfabe86904868ceb339",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170970.27,
+            "end_ms": 1795080170970.27,
+            "node": "tools",
+            "status": "skipped",
+            "duration_ms": 0.0,
+            "summary": "当前任务不需要业务工具"
+          },
+          {
+            "span_id": "6aa9d3851b584af0939eaa9a157914e8",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170971.72,
+            "end_ms": 1795080170972.28,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.56,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "demo",
+              "model": "demo",
+              "attempts": [],
+              "usage": {},
+              "has_plan": false,
+              "answer_preview": "你提到了身体异常，本次不自动安排训练或判断伤情。请先暂停当前训练安排，并向合适的专业人员确认。这里不能提供诊断或康复处方。"
+            }
+          },
+          {
+            "span_id": "072c7ab63b094526b8e5451ff4465d54",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170972.77,
+            "end_ms": 1795080170972.78,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.02,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "c3a1ec009a9a4e4ba403c2309c8dc335",
+            "parent_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+            "start_ms": 1795080170972.78,
+            "end_ms": 1795080170972.78,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "completed",
+        "workflow": null,
+        "trace_meta": {
+          "trace_id": "37a24cc9-6629-4d3f-9b5a-3aa6dbac2aaf",
+          "root_span_id": "8d2df25a5db248a5bd45841e84ea271f",
+          "start_ms": 1795080170313.3923,
+          "version": 2
+        },
+        "tool_results": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "provider_attempts": [],
+        "knowledge_mode": "rag",
+        "created_at": "2026-11-19T09:22:50.972784+00:00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checks": [
+    "new_and_historical_document_name_references",
+    "reference_cards_grouped_by_document",
+    "local_file_picker",
+    "preview_and_remove",
+    "multipart_save",
+    "saved_photo_display",
+    "refresh_persistence",
+    "cross_user_image_isolation",
+    "delete_cleans_up_image",
+    "invalid_format_feedback"
+  ],
+  "page_errors": [],
+  "isolated_test_database": true
+}

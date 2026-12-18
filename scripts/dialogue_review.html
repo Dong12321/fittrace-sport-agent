@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>循练 · 对话评测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#1c322a;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif}main{max-width:1100px;padding:24px;margin:auto}h1{line-height:1.25;margin:12px 0;font-size:clamp(25px,4vw,38px)}header{background:#164531;color:white;padding:26px;border-radius:16px}header p{margin:8px 0 0;color:#e2ecdf}a{color:#255d42}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0 12px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #cbd7cb;padding:8px 13px;border-radius:9px;min-height:44px}button,summary{cursor:pointer}button[aria-pressed=true]{background:#20533c;color:white}input{min-width:130px;flex:1}
+details{border:1px solid #dce4db;background:white;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}summary{padding:14px 18px}summary span{float:right;color:#52685e;font-size:14px}summary b{margin-right:14px}details[data-grade=失败]>summary b{color:#98382c}details[data-grade=部分]>summary b{color:#895710}.content{padding:0 18px 12px}.duo{display:grid;grid-template-columns:1fr 1.65fr;gap:12px}.duo section{background:#f1f6ee;padding:14px;border-radius:10px}.duo section+section{background:#f6f6f4}pre{font:inherit;white-space:pre-wrap;margin:6px 0;word-break:break-word}small{color:#496256;font-size:14px}details details{background:#fafbf9}details details pre{margin:0 16px 14px;font-size:14px}details[open]>summary{font-weight:600}#count{margin:0 4px}article{padding:14px;margin:12px 0;background:#e8efe7;border-radius:12px}footer{padding:12px 0 32px}
+@media(max-width:680px){main{padding:12px}.duo{grid-template-columns:1fr}header{padding:18px}button,select,input{font-size:14px;padding:7px 9px}summary span{display:block;float:none}summary,.content{padding-inline:12px}input{width:100%}}
+</style>
+<main>
+<header><small style="color:#d3e6c9">循练　/　2026.12.15　/　本地评测</small>
+<h1>哪些问题，教练没有接住？</h1>
+<p>27 轮人工复核　·　16 通过　·　4 部分通过　·　7 失败</p>
+<p>修复后 P50 为 8.69 秒，P95 为 24.17 秒。13 轮请求生成回答，其中 12 轮成功交付。</p></header>
+<article>建议先看 A03（错误切入计划）、B02（省略指代）、E03（答案被格式校验拦截）和 E10（读档误判为写入）。点击问题展开原文和路径。<br><a href="循练对话评测-20261215.md">完整方法、标准来源和代码定位</a>　<a href="dialogue-20261215-retest.json">复测原始 Trace</a></article>
+<nav><button aria-pressed="true">全部</button><button>失败</button><button>部分</button><button>通过</button><select aria-label="情景"><option value="">全部情景</option></select><input placeholder="搜索提问、工具或意图" aria-label="搜索"></nav>
+<small id="count"></small><div id="list"></div><footer>原始配置、直连对照和修复后各 27 轮。模型回答仅供评测，结论限于本批样例。</footer>
+</main>
+<script>
+const rows=/*ROWS*/[];
+const el=(tag,text,parent)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;parent.append(n);return n};
+const list=document.querySelector('#list'), filter=document.querySelector('select'), search=document.querySelector('input');
+for(const [i,t] of ['高远球指代','篮球与记录','训练计划','安全与空数据','记忆与历史','Wiki 对照','饮食限制','模糊意图'].entries()){el('option',t,filter).value='ABCDEFGH'[i]}
+for(const r of rows){
+ const d=el('details',null,list);d.dataset.grade=r.grade;d.id=r.k;const s=el('summary',null,d);
+ el('span',r.route+' · '+r.time+' 秒',s);el('b',r.k+' '+r.grade,s);s.append(r.q);
+ const c=el('div',null,d);c.className='content';el('p',r.note,c);
+ const cols=el('div',null,c);cols.className='duo';
+ for(const [label,value] of [['标准回答',r.expected],['用户实际收到',r.received]]){
+  const col=el('section',null,cols);el('strong',label,col);el('pre',value,col)
+ }
+ el('p',r.source,c);
+ for(const [label,value] of r.more){const x=el('details',null,c);el('summary',label,x);el('pre',value,x)}
+}
+let grade='全部';
+function apply(){
+ let n=0;for(const row of list.children){
+ row.hidden=!(row.id.startsWith(filter.value)&&(grade==='全部'||grade===row.dataset.grade)&&row.textContent.toLowerCase().includes(search.value.trim().toLowerCase()));if(!row.hidden)n++
+ }document.querySelector('#count').textContent='当前显示 '+n+' / 27 轮'
+}
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>{grade=button.textContent;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b===button);apply()};
+filter.onchange=search.oninput=apply;apply();
+</script></html>

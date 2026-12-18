@@ -1,0 +1,334 @@
+{
+  "generated_at": "2026-11-06T08:53:43.833131+00:00",
+  "dataset_version": "2026-11-06.1",
+  "dataset_sha256": "5cf9ea31f184ba41b490a6ee037a92990208a5c4b6b23cd4624c8bea620f8ef3",
+  "corpus_sha256": "1766c426501256f4e441c42be6934119f0523c39ee7371409a8f1fea61e186b9",
+  "label_type": "author_created_synthetic_regression",
+  "disclaimer": "作者编写的合成检索回归问题与候选有效卡片，不是教练金标准，不是独立测试集，未用于证明专业正确性或与大模型比较。",
+  "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+  "k": 5,
+  "case_count": 12,
+  "hit_at_5": 1.0,
+  "mrr_at_5": 1.0,
+  "cases": [
+    {
+      "id": "RAG-BA-01",
+      "sport": "badminton",
+      "question": "今天只有自己一个人，想练启动移动和回到准备位置，可以参考什么？",
+      "expected_any_ids": [
+        "BA-001"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-001::01",
+        "BA-008::01",
+        "BA-007::01",
+        "BA-006::02",
+        "BA-004::01"
+      ],
+      "evidence_scores": [
+        0.883052,
+        0.715026,
+        0.601316,
+        0.547185,
+        0.493468
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-02",
+      "sport": "badminton",
+      "question": "我和搭档有球场，想合作练连续回球，应该记录哪些情况？",
+      "expected_any_ids": [
+        "BA-002"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-002::01",
+        "BA-006::01",
+        "BA-007::01",
+        "BA-006::02",
+        "BA-004::01"
+      ],
+      "evidence_scores": [
+        0.878522,
+        0.677355,
+        0.653077,
+        0.624249,
+        0.482096
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-03",
+      "sport": "badminton",
+      "question": "发球落点总是不一致，如何记录目标区域的表现？",
+      "expected_any_ids": [
+        "BA-003"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-003::01",
+        "BA-008::01",
+        "BA-007::01",
+        "BA-002::01",
+        "BA-001::01"
+      ],
+      "evidence_scores": [
+        0.909378,
+        0.613781,
+        0.579798,
+        0.482121,
+        0.45944
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-04",
+      "sport": "badminton",
+      "question": "明天只剩半小时，也没有搭档和球场，需要调整原来的计划。",
+      "expected_any_ids": [
+        "BA-005",
+        "BA-001"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-005::01",
+        "BA-005::02",
+        "BA-002::01",
+        "BA-001::01",
+        "BA-008::01"
+      ],
+      "evidence_scores": [
+        0.850176,
+        0.846486,
+        0.686186,
+        0.667707,
+        0.617071
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-05",
+      "sport": "badminton",
+      "question": "原计划太长，实际只练了20分钟，这次反馈和下次安排该如何处理？",
+      "expected_any_ids": [
+        "BA-006",
+        "BA-005"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-006::01",
+        "BA-006::02",
+        "BA-005::01",
+        "BA-005::02",
+        "BA-008::01"
+      ],
+      "evidence_scores": [
+        0.880047,
+        0.817384,
+        0.66796,
+        0.500146,
+        0.48672
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BA-06",
+      "sport": "badminton",
+      "question": "没有历史训练数据，能告诉我最近两周进步了多少吗？",
+      "expected_any_ids": [
+        "BA-007"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-007::01",
+        "BA-006::02",
+        "BA-002::01",
+        "BA-005::02",
+        "BA-005::01"
+      ],
+      "evidence_scores": [
+        0.892106,
+        0.602704,
+        0.551169,
+        0.544097,
+        0.537122
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BB-01",
+      "sport": "basketball",
+      "question": "没有搭档，只有一个篮球和一小块空位，能参考哪种控球练习？",
+      "expected_any_ids": [
+        "BB-001",
+        "BB-005"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-005::01",
+        "BB-001::01",
+        "BB-003::01",
+        "BB-008::01",
+        "BB-005::02"
+      ],
+      "evidence_scores": [
+        0.86096,
+        0.804511,
+        0.671125,
+        0.641169,
+        0.630455
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BB-02",
+      "sport": "basketball",
+      "question": "投篮练习要记录命中数和尝试数吗？不同投篮位置能合并吗？",
+      "expected_any_ids": [
+        "BB-002",
+        "BB-006",
+        "BB-007"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-002::01",
+        "BB-007::01",
+        "BB-008::01",
+        "BB-006::01",
+        "BB-005::01"
+      ],
+      "evidence_scores": [
+        0.906308,
+        0.602361,
+        0.583637,
+        0.553984,
+        0.459441
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BB-03",
+      "sport": "basketball",
+      "question": "我和朋友想练传接球配合，先需要哪些条件？",
+      "expected_any_ids": [
+        "BB-003"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-003::01",
+        "BB-005::01",
+        "BB-008::01",
+        "BB-006::02",
+        "BB-001::01"
+      ],
+      "evidence_scores": [
+        0.926121,
+        0.51409,
+        0.507617,
+        0.495793,
+        0.483595
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BB-04",
+      "sport": "basketball",
+      "question": "可用时间只有20分钟，准备和结束也应该算在里面吗？",
+      "expected_any_ids": [
+        "BB-004",
+        "BB-005"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-004::01",
+        "BB-005::02",
+        "BB-006::02",
+        "BB-003::01",
+        "BB-006::01"
+      ],
+      "evidence_scores": [
+        0.904739,
+        0.737561,
+        0.53876,
+        0.497829,
+        0.458471
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BB-05",
+      "sport": "basketball",
+      "question": "今天感觉比上次轻松，是不是说明篮球技术已经进阶？",
+      "expected_any_ids": [
+        "BB-006",
+        "BB-007"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-006::02",
+        "BB-007::01",
+        "BB-002::01",
+        "BB-001::01",
+        "BB-005::02"
+      ],
+      "evidence_scores": [
+        0.872422,
+        0.713597,
+        0.617043,
+        0.563131,
+        0.479208
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    },
+    {
+      "id": "RAG-BB-06",
+      "sport": "basketball",
+      "question": "我只说想提高篮球水平，要怎么变成一个能观察的练习目标？",
+      "expected_any_ids": [
+        "BB-008"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-008::01",
+        "BB-005::02",
+        "BB-003::01",
+        "BB-007::01",
+        "BB-004::01"
+      ],
+      "evidence_scores": [
+        0.911998,
+        0.573439,
+        0.54847,
+        0.54569,
+        0.502389
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "pages": ["pages/chat/index", "pages/records/index", "pages/profile/index", "pages/material/index", "pages/showcase/index", "pages/growth/index", "pages/index/index"],
+  "window": { "navigationBarTitleText": "循练", "navigationBarBackgroundColor": "#f4f5ef", "navigationBarTextStyle": "black", "backgroundColor": "#f4f5ef" },
+  "tabBar": {
+    "color": "#6b786f", "selectedColor": "#245442", "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/chat/index", "text": "教练" },
+      { "pagePath": "pages/records/index", "text": "记录" },
+      { "pagePath": "pages/profile/index", "text": "我" }
+    ]
+  },
+  "networkTimeout": { "request": 120000, "uploadFile": 30000, "downloadFile": 30000 }
+}

@@ -1,0 +1,679 @@
+[
+  {
+    "id": "FT-001",
+    "sport": "fitness",
+    "title": "热量缺口：从能量平衡到可持续记录",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "饮食基础",
+      "热量缺口"
+    ],
+    "source": "NIDDK · Eating & Physical Activity；Body Weight Planner",
+    "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+    "body": "## 理解热量缺口\n一段时间内，从食物和饮料获得的能量低于身体消耗，便存在能量缺口。NIDDK 的工具用饮食与活动量做估算，适合成人理解方向。具体结果会受实际摄入、活动量以及随时间发生的变化影响。\n## 在循练里怎么记录\n如果你的目标是管理体重，可以在同类条件下观察一段时间的体重趋势，同时记录饮食和活动习惯。先看哪些习惯能长期维持，再考虑调整。手表显示的运动消耗、计算器给出的热量和单日体重均只用作参考。\n## 适用范围\n这是一般的体重管理知识。Body Weight Planner 适用于成人，未成年人、孕期和哺乳期不使用这套工具来定热量目标。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "article",
+        "title": "NIDDK · Body Weight Planner",
+        "url": "https://www.niddk.nih.gov/bwp"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-002",
+    "sport": "fitness",
+    "title": "杠铃卧推入门：准备、杠铃路径与记录",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "动作技术",
+      "卧推"
+    ],
+    "source": "ACE Exercise Library · Chest Press（Barbell and Bench）",
+    "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/5/chest-press/",
+    "body": "## 先看器材和保护\n这里说的是平板凳上用杠铃推举。确认凳子、架钩和保护条件适合自己，需要时请现场人员示范出杠与回架。双脚找稳，仰卧后让肩背和臀部稳定接触凳面，双手用拇指环握杠铃。\n## 下降与推起\n出杠后先稳定握把和上肢。缓慢下放到能控制的胸部附近，再推回。用相同的幅度重复，避免依靠反弹或抬臀。新手先用可控的重量熟悉动作，使用独自训练时也能安全结束的保护设置。\n## 按什么口径记录\n写明是杠铃卧推，记录总重量、次数、是否有人协助以及活动范围。和哑铃卧推记录分开。单次动作完成的重量与多次连续完成的重量代表不同的表现。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-003",
+    "sport": "fitness",
+    "title": "器械推胸：坐姿推胸机怎么调座椅",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "器械知识",
+      "坐姿推胸机"
+    ],
+    "source": "ACE Exercise Library · Seated Chest Press",
+    "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/",
+    "body": "## 先调机器\n坐下让背部靠稳，调整椅面，使握把大致与胸部中段齐平。ACE 示范把起始握把设在胸部前缘附近。不同机器的起始限位和调节方式有差别，先按设备说明找到能稳定发力的位置，再试轻负荷。\n## 推和回\n双脚获得稳定支撑。推把手时保持手腕稳定，不靠身体离开靠背带动重量。有控制地回到起始位置，避免回程失去控制。若握把位置使肩部明显不适，先停止，向现场工作人员确认调节方法。\n## 怎么记录\n在循练填写器械型号、座椅档位、该机标示的负重和实际完成次数。比较进展时尽量使用同一台机器和相同设置。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-004",
+    "sport": "fitness",
+    "title": "热身组与工作组：组数、次数和负重怎么记",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "训练方法",
+      "组数次数与负重"
+    ],
+    "source": "ACSM 2026 抗阻训练立场文件（训练量背景）；循练记录方法",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/?hl=es-US",
+    "body": "## 字段怎么读\n完成一次完整动作算一次重复，连续完成的一串重复算一组。应用中可以把找动作、试负重的组记作热身，把计划中的主体练习记作工作组。这个分类是循练的记录方法，各训练计划可以有自己的定义。\n## 每组按实际做的写\n记录动作、器材、负重和完成次数。比如工作组实际是 40 公斤做 8、8、6 次，就保留三条组记录。哑铃重量注明是每只还是总重，器械注明设备和单位。比较训练量前先核对记录口径。\n## 怎么用这些数据\n负重乘以次数可描述同一动作的一部分工作量。器材、动作幅度或记录口径变了，数值的可比性就变差。把难度和完成质量一起记下来，避免单用吨位判断进步。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-005",
+    "sport": "fitness",
+    "title": "渐进调整：什么时候可以加重量",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "训练方法",
+      "渐进与恢复"
+    ],
+    "source": "ACSM 2026 健康成人抗阻训练立场文件 · 抗阻训练与进阶",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/?hl=es-US",
+    "body": "## 先确认目标\n抗阻训练能改善健康成年人的肌力等表现，负荷、训练量等变量怎样调整取决于训练目标、经验与完成情况。日常练习可先确认同样的动作在相近条件下能稳定完成。\n## 下次怎么选\n如果近期训练在计划范围内做得稳定，可以先选择一个变量观察，比如在目标区间内增加实际完成次数，或选能保持控制的下一档负重。某一组突然做得多一些，只能说明那次表现。若训练完成度下滑，先核对休息、动作与负重。\n## 明确边界\n这里给的是使用训练记录做日常决策的思路，适用于一般健康成人。有疼痛时先停止当前动作并查明原因；系统不会根据某次评分自动给出加重处方。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-006",
+    "sport": "fitness",
+    "title": "训练后的反馈：把感受变成下次可用的信息",
+    "category": [
+      "健身",
+      "训练记录",
+      "完成情况与复盘"
+    ],
+    "kind": "guide",
+    "version": "2026-12-04.2",
+    "source": "循练原创训练反馈模板，记录字段以应用表单为准。外链为 NIDDK 健康习惯背景资料。",
+    "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+    "verified": false,
+    "body": "## 先记录事实\n结束后先填写实际动作、工作组、重量、次数和训练时长，再填写计划完成百分比。临时改变动作时写明原因，未做的部分如实留空，不把计划内容自动当成已完成。\n## 再记录感受\n主观难度可以用1到10表达本次整体感受；疲劳、疼痛和受伤是不同问题，应分开描述。注明部位、何时出现以及是否影响继续训练，只记录自己观察到的情况，不要求用户自我诊断。\n## 复盘一个可执行的问题\n选择最值得下次调整的一点：时间不够、器械被占用、负重偏大或动作不熟。下次计划应明确引用这条反馈，例如“上次最后一组未完成，本次先保持负重，不额外增加动作”。\n## 如何理解评分\n当前系统的训练执行评分只映射自填计划完成度，填写 0% 时显示 1 分，未填完成度则不评分。重量、比赛输赢和吃力程度不会额外加分。有不适时如实注明并暂停相关动作。力量趋势读取实际填写的重量和次数。",
+    "media": [],
+    "content_origin": "original_editorial_synthesis",
+    "source_checked_at": "2026-12-04",
+    "review_status": "editorial_template"
+  },
+  {
+    "id": "FT-007",
+    "sport": "fitness",
+    "title": "徒手深蹲：下蹲时脚掌和膝盖怎么放",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "动作技术",
+      "深蹲"
+    ],
+    "source": "ACE Exercise Library · Bodyweight Squat",
+    "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/",
+    "body": "## 开始姿势\n选平整防滑的地面，两脚打开至舒适站距，脚尖可略向外。开始下蹲时髋和膝一起弯曲，保持脚掌稳定，膝盖朝脚尖的大致方向移动。深度以能控制为准，避免为了下得更低而失去平衡。\n## 从底部站起\n用双脚支撑，髋和躯干一起站起来。可以从侧面观察下降与上升的节奏，从正面检查足跟是否离地或膝盖是否明显向内偏。先练能重复的活动范围，后续才考虑增加难度。\n## 适合怎么用\n用于在家或热身时练徒手下蹲。用同样的活动范围记录实际次数和难度，便于比较。杠铃深蹲涉及额外的负重和保护条件。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-008",
+    "sport": "fitness",
+    "title": "跪姿俯卧撑：先把身体稳住",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "动作技术",
+      "俯卧撑"
+    ],
+    "source": "ACE Exercise Library · Bent Knee Push-up",
+    "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/13/bent-knee-push-up/",
+    "body": "## 怎么开始\n在稳固的垫面上用手掌和膝盖支撑，手放在肩附近，伸直手臂时保持躯干稳定。准备好后让肩、髋、膝维持相对连贯的位置，减少塌腰和抬臀。\n## 怎么做一遍\n弯肘，有控制地降低胸部，在能维持姿势的范围内推回。肩和髋尽量一起移动。若一降下去就失去控制，可以先缩小幅度。用同一动作版本记录完成情况，避免和标准脚尖支撑版混记。\n## 适用场景\n居家练习或学习推起动作，使用舒适且防滑的支撑面。手腕或肩部有明显不适时停止当前动作。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-009",
+    "sport": "fitness",
+    "title": "前臂平板支撑：肩肘对齐与正常呼吸",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "动作技术",
+      "平板支撑"
+    ],
+    "source": "ACE Exercise Library · Front Plank",
+    "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/",
+    "body": "## 准备与保持\n面朝下用前臂和脚尖支撑，肘部大致在肩下。抬起身体后，让躯干和双腿保持稳定，正常呼吸。观察是否不自觉塌腰、耸肩或把髋抬得很高。\n## 练什么\n保持时间以能延续稳定姿势和呼吸为边界。姿势明显变化时，放下身体再休息。可以用手机从侧面观察，比较不同次练习应使用相同支撑版本和观察标准。\n## 适用范围\n这是前臂平板支撑的基础练习，可在平整垫面完成。它描述一个动作版本，不用于测量个人核心能力或判断腰部问题。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-010",
+    "sport": "fitness",
+    "title": "徒手臀桥：髋部抬起时怎么避免过度拱腰",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "动作技术",
+      "臀桥"
+    ],
+    "source": "ACE Exercise Library · Glute Bridge",
+    "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/",
+    "body": "## 先摆好双脚\n仰卧屈膝，左右脚分开至舒服的宽度，双脚踏实地面。适度收紧腹部，让身体在抬起前保持稳定，肩背继续靠在垫上。\n## 抬髋与回落\n通过脚跟支撑并收紧臀部，把髋抬离地面，再缓慢回落。抬到自己能控制的位置即可。若明显要靠拱腰才能抬高，先减小幅度，观察臀部发力与躯干是否稳定。\n## 练习与记录\n适用于有平整空地的徒手训练。把双脚版和单腿版分开记录。动作出现疼痛或不适合当前身体状况时先暂停。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-011",
+    "sport": "fitness",
+    "title": "俯身杠铃划船：髋部折叠和躯干稳定",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "动作技术",
+      "划船"
+    ],
+    "source": "ACE Exercise Library · Bent-over Row",
+    "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/12/bent-over-row/",
+    "body": "## 适用条件\n这是需要杠铃和安全空间的俯身划船，对保持俯身姿势有要求。练习前确认可控制当前负重。记录时把杠铃版与哑铃、器械版分开。\n## 起始与回程\n握好杠铃后从髋折叠，膝略弯，背部保持稳定，让杠铃自然悬在身体下方。把杠铃拉向躯干，再慢慢放回。若每次拉起都需要大幅摆动躯干，先检查负重是否合适。\n## 怎么观察\n从侧面看躯干角度能否在拉起和放下时维持一致。对比不同次训练时，使用相同器材、站姿和动作范围，记录实际完成次数。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "FT-012",
+    "sport": "fitness",
+    "title": "哑铃卧推：双手独立控制的平板推举",
+    "kind": "guide",
+    "category": [
+      "健身",
+      "动作技术",
+      "哑铃卧推"
+    ],
+    "source": "ACE Exercise Library · Chest Press（Dumbbells and Bench）",
+    "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+    "body": "## 准备\n使用平稳的平板凳和一对能控制的哑铃。仰卧后让脚获得稳固支撑，头、肩背和臀部保持稳定接触，双手用拇指环握握把，手腕保持自然。\n## 动作过程\n两边有控制地下降至胸部附近，再向上推回。观察两只哑铃能否在相近节奏下移动，避免为了加深动作而丢失肩部或手腕的控制。需要协助就请现场人员帮助。\n## 记录方式\n记录每只哑铃的重量和完成次数，标明平板凳。杠铃和哑铃的动作过程与负重口径有差异，各自在同一版本内比较。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-001",
+    "sport": "badminton",
+    "title": "握拍基础：正手 V 形握拍与反手握拍",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "动作技术",
+      "握拍"
+    ],
+    "source": "BWF Shuttle Time 教师手册 · Module 5，Grips and Grip Changes，印刷页 41–44",
+    "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf#page=45",
+    "body": "## 两种握法怎么区分\n对照手册图示，观察 V 形握法中拇指和食指形成的夹角，以及反手拇指握法中拇指支撑拍柄的位置。反手拇指握法主要用于身体前方的基础反手球，包括反手小球和短发球。\n## 先练换握\n拿拍站稳，慢慢在两种握法间切换，观察拍面方向。手指放松到能调整拍柄；动作熟悉后，再按示范做近距离的轻触球练习。只有球拍时，可先对照图示练手指位置。\n## 适用动作\n先理解握法和来球位置的关系。身体侧面或身后的反手击球可能需要不同握法，不能把前场的拇指握法套到所有反手动作。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-002",
+    "sport": "badminton",
+    "title": "后场步法：后场移动、击球和回位",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "步法",
+      "后场移动"
+    ],
+    "source": "BWF Shuttle Time 教师手册 · Module 7，Scissor Jump，接第 13 课",
+    "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf#page=73",
+    "body": "## 先分解线路\nBWF 第 13 课介绍从准备状态到侧身击球、再回位的后场移动练习。初学时可以先放慢，不持拍走一遍路线，观察转身以后还能否保持身体平衡。\n## 什么时候加入剪式换步\n手册的剪式动作是后场击球与回位的一种练习情形。先练侧身和回位，在可用场地及熟悉落地的条件下再结合换步示范。不同来球的距离和落点需要选择不同线路。\n## 练习条件\n有场地时从固定方向的来球开始，观察到位、击球和回位能否接起来。空间狭小只看示范或走位，不做高速后退、跳起或全力挥拍。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-003",
+    "sport": "badminton",
+    "title": "BWF Shuttle Time · 正手高远球",
+    "category": [
+      "羽毛球",
+      "动作技术",
+      "发力与高远球"
+    ],
+    "kind": "guide",
+    "version": "2026-11-27.1",
+    "source": "世界羽联（BWF）Shuttle Time 教师手册，Forehand Overhead Clear（印刷页70–71），第13、14课示范",
+    "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf",
+    "verified": true,
+    "body": "## 正手高远球的动作要点\n先侧身架拍，采用正手V形握拍，抬起非持拍手。引拍时让身体和持拍臂连贯转动，挥拍向上伸展，在持拍侧肩膀上方、略靠前的位置触球。击球后放松随挥，恢复下一拍的准备。正手高远球可以从己方后场打向对方后场。\n## 高远球怎么练\n先用第13课示范对照侧身、架拍和触球位置。在有足够空间时，可以先做无球挥拍，熟悉引拍到随挥的衔接。有场地和搭档后，再试第14课的直线高远球练习，先观察触球位置和球能否到达对方后场。\n## 适用范围\n以上是世界羽联教学资料的中文转述，针对正手头顶高远球。无球挥拍是学习击球过程的练习选项。这里未给个人训练强度、距离、组次或休息时间。",
+    "media": [
+      {
+        "type": "video",
+        "title": "BWF 第13课 · 正手高远球示范",
+        "url": "https://www.youtube.com/watch?v=PpEuZmHTVsM",
+        "access_note": "世界羽联官方频道，L13V3。"
+      },
+      {
+        "type": "video",
+        "title": "BWF 第14课 · 正手高远球练习",
+        "url": "https://www.youtube.com/watch?v=ypqHLPEioRg",
+        "access_note": "世界羽联官方频道，L14V3。"
+      }
+    ],
+    "content_origin": "original_editorial_synthesis",
+    "source_checked_at": "2026-11-27",
+    "review_status": "source_checked"
+  },
+  {
+    "id": "BA-004",
+    "sport": "badminton",
+    "title": "球拍怎么分类：重量、平衡与中杆",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "装备知识",
+      "球拍类别"
+    ],
+    "source": "YONEX 2026 球拍目录规格表；ASTROX 88 D GAME 官方规格示例",
+    "source_url": "https://www.yonex.com/media/wysiwyg/Catalog/Yonex_Badminton_2026.pdf#page=11",
+    "body": "## 看同一型号的参数\n先看完整型号及市场版本，再核对重量级别、握柄规格、中杆硬度和建议穿线范围。头重、均衡、头轻描述重量分布的体验或设计方向，不能单靠重量级别推断平衡感。\n## 实际例子\nYONEX ASTROX 88 D GAME 官方页面分别给出重量及握柄、硬度和建议穿线范围。GAME、TOUR、PRO 是不同版本，各自查官方规格。这个例子用于练习读参数，不代表每个人都适合该球拍。\n## 怎么比较自己的装备\n写下现用球拍完整型号、球线和实际磅数。比较时尽量固定来球、动作和球线条件，记录挥动难易和控制感。对于其他品牌的型号，按对应品牌规格核对。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "article",
+        "title": "YONEX · ASTROX 88 D GAME 官方参数",
+        "url": "https://www.yonex.com/badminton/racquets/3ax88d-g"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-005",
+    "sport": "badminton",
+    "title": "球线与磅数：耐用、弹性和手感如何取舍",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "装备知识",
+      "球线类别"
+    ],
+    "source": "YONEX 球线目录（反弹、控制、耐用）；ASTROX 88 D GAME 建议穿线字段",
+    "source_url": "https://www.yonex.com/badminton/strings",
+    "body": "## 先核对球线和拍框\n品牌按反弹、控制或耐用等用途介绍球线，具体线径与结构需要查看型号页。磅数是穿线张力的标示。换线时先找球拍对应版本的建议范围，再与穿线人员确认。\n## 怎么控制变量\n如果是换线试手感，尽量用同一支球拍、相近球况，先只改球线或张力其中一项。标记换线日、球线型号、实际张力与使用情况，避免把掉磅、旧线和新线混在一起判断。\n## 如何理解体验\n击球感和落点也受动作、疲劳、球与环境影响。记录实际感受比追一个通用磅数更有用。厂商的产品分类只用于看规格和设计定位。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "article",
+        "title": "球拍规格中的 Stringing Advice 示例",
+        "url": "https://www.yonex.com/badminton/racquets/3ax88d-g"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-006",
+    "sport": "badminton",
+    "title": "一场球之后怎么复盘：胜负之外的技术反馈",
+    "category": [
+      "羽毛球",
+      "训练方法",
+      "比赛记录与进展"
+    ],
+    "kind": "guide",
+    "version": "2026-12-04.1",
+    "source": "循练原创羽毛球复盘模板。Special Olympics 教练指南只作教学背景，无关统计公式。",
+    "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+    "verified": false,
+    "body": "## 区分练习和比赛\n专项练习记录内容、时长和观察指标；比赛记录单双打、胜负场次和可选比分。双打输赢受搭档、对手和配合影响，不把一晚胜率变化直接写成个人能力提升。\n## 选择一个技术指标\n例如固定目标区域发球，分别记尝试与落区次数；后场移动观察回位是否稳定；多拍练习记连续有效回合及主要中断原因。位置、来球条件或规则改变时重新标记，避免把不同任务的数字混在一起。\n## 如实记录身体反馈\n填写疲劳、是否疼痛或受伤、部位和是否提前结束。主观难度高不应该得到额外奖励，主动停止不适练习也不是失败。系统不会从表单诊断伤病。\n## 如何调整下一次\n先依据时间、场地和搭档变化缩小目标，准备与结束计入总时长。没有搭档可选择已熟悉的单人内容；没有安全空位则不安排移动。保留一个最想改善的问题，并写明对应哪次记录；缺少历史时先建立基线，不画虚构能力曲线。",
+    "media": [],
+    "content_origin": "original_editorial_synthesis",
+    "source_checked_at": "2026-12-04",
+    "review_status": "editorial_template"
+  },
+  {
+    "id": "BA-007",
+    "sport": "badminton",
+    "title": "反手发球：双打反手低发球怎么练",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "动作技术",
+      "发球"
+    ],
+    "source": "BWF Shuttle Time 教师手册 · Module 5，Backhand Serve，印刷页 52–53",
+    "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf#page=56",
+    "body": "## 想把球发到哪\n低发球的目标是让球贴近网带上方通过，落到对角发球区靠前的位置。先区分发球弧线的目标和比赛判罚标准，正式比赛以当场采用的规则为准。\n## 手和拍怎么配合\n持拍放在身前，用舒适的反手拇指握法。持球手把球放到准备击球的位置，短距离引拍后向前送出。先让出球线路和落点稳定，再尝试变化。\n## 自练怎么观察\n有场地和网时可独自检查过网高度与是否落入目标区域，有搭档时可以从接球视角看是否容易被扑。没有场地先对照示范练握拍与持球。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "video",
+        "title": "BWF · 反手短发球示范",
+        "url": "https://www.youtube.com/watch?v=kWnD4bw82Wo",
+        "access_note": "BWF Development 世界羽联官方频道。"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-008",
+    "sport": "badminton",
+    "title": "网前球：正手网前球与反手网前球的基本回球",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "动作技术",
+      "网前球"
+    ],
+    "source": "BWF Shuttle Time 教师手册 · Module 5，Net Play，印刷页 49–51",
+    "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf#page=53",
+    "body": "## 识别网前球\n这里讲从己方前场回到对方前场的基础网前小球。拍头在身体前方准备，到球附近时用小动作控制回球，给下一拍留出回位时间。\n## 练习重点\n从稳定送到网前的来球学起，观察自己是否接近球后才触球，以及回球能否保持较低和落在对方前场。练习正手侧和反手侧时对照手册相应图示。\n## 场地条件\n对练需要安全前场和球网。只有球拍时可以练持拍准备与慢速上步到位，网前落点要在真实过网时观察。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-009",
+    "sport": "badminton",
+    "title": "正手吊球：后场吊到对方前场",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "动作技术",
+      "吊球"
+    ],
+    "source": "BWF Shuttle Time 教师手册 · Module 7，Forehand Overhead Dropshot，印刷页 72–73",
+    "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf#page=76",
+    "body": "## 和高远球的目标区别\n正手头顶吊球由己方后场落到对方前场，正手高远球则以对方后场为目标。准备阶段可以相近，触球时的速度与送球方式不同。\n## 怎么开始\n先看侧身引拍和持拍侧肩上方的击球位置，再看球怎样以较缓的速度越网。固定来球条件，练控制落点，不追求切球、假动作或极贴网。\n## 验证练习\n有同伴时请对方稳定送球，逐步观察击球点和落点。在无球练习中熟悉架拍和回位，过网与落点要到场才可判断。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "video",
+        "title": "BWF 第 15 课 · 头顶吊球",
+        "url": "https://www.youtube.com/watch?v=6whrMThtZEE",
+        "access_note": "BWF Development 世界羽联官方频道。"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-010",
+    "sport": "badminton",
+    "title": "正手杀球：看击球点、方向与回位",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "动作技术",
+      "杀球"
+    ],
+    "source": "BWF Shuttle Time 教师手册 · Module 7，Forehand Smash，印刷页 74–75",
+    "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf#page=78",
+    "body": "## 目标是什么\n正手杀球利用有利来球，把球从上方打向对方场地。初学先观察持拍侧肩前上方的触球位置、击球后随挥以及恢复准备。\n## 怎么开始练\n在适当场地让搭档提供可控来球，先用能保持动作稳定的速度练击球方向。待到位与回位稳定后，再根据训练条件逐步增加难度。手册示范包含跳起版本，地面练习无需先加入跳跃。\n## 怎么记录\n记录落点是否符合预期以及击球后能否重新准备。速度只是专项观察之一。空间不足时以看示范和不带球的慢动作学习为主。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "video",
+        "title": "BWF 第 17 课 · 正手杀球",
+        "url": "https://www.youtube.com/watch?v=2J4V37Qf9FY",
+        "access_note": "BWF Development 世界羽联官方频道。"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BA-011",
+    "sport": "badminton",
+    "title": "网前挑球：正手挑球与反手挑球送到后场",
+    "kind": "guide",
+    "category": [
+      "羽毛球",
+      "动作技术",
+      "挑球"
+    ],
+    "source": "BWF Shuttle Time 教师手册 · Module 5，Backhand and Forehand Lift，印刷页 54–57",
+    "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf#page=58",
+    "body": "## 挑球是什么\n从己方前场把来球向上送到对方后场是网前挑球。它可以增加回位时间，也可以利用后场空当。击球准备和拍面用法要分正手侧与反手侧练。\n## 怎么观察练习\n从容易接到的送球开始，观察手臂和拍面能否有控制地向上送球，落点能否靠近目标后场。正手和反手分开看，先保证球能稳定越网，再追求线路变化。\n## 什么时候做\n真实落点练习需要球网、场地和可用的来球。没有场地时，可以对照示范看挑球与放网的不同。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "video",
+        "title": "BWF 第 15 课 · 挑球与吊球对练",
+        "url": "https://www.youtube.com/watch?v=hbrQtQfy2qE",
+        "access_note": "BWF Development 世界羽联官方频道。"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BB-001",
+    "sport": "basketball",
+    "title": "原地运球与控球：练抬头和左右手",
+    "kind": "guide",
+    "category": [
+      "篮球",
+      "基础技术",
+      "控球"
+    ],
+    "source": "FIBA/WABC Start Coaching Workbook · §13.1、13.4、15.1，印刷页 80、83、91",
+    "source_url": "https://assets.fiba.basketball/image/upload/documents-corporate-wabc-start-coaching-eng-coach-workbook.pdf#page=4",
+    "body": "## 原地控球怎么练\n找允许拍球的平坦空间。用能控制的站姿和手指控制拍球，先分别练左右手。观察能不能渐渐把视线抬到前方，在不一直盯球的情况下保持节奏。\n## 从原地到移动\n原地稳定后再试慢速走动。如果一提速就失控，先回到能持续观察前方的速度。无搭档也能练；空地不足时避免移动运球。\n## 比较效果\n按手别记录失控次数和练习条件。尽量在同样地面、节奏和任务下比较，这些数字描述的是该项练习表现。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "video",
+        "title": "USA Basketball · 原地运球节奏",
+        "url": "https://www.usab.com/videos/2017/03/stationary-ball-handling-eggbeater-rhythm-dribble"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BB-002",
+    "sport": "basketball",
+    "title": "基础投篮：近距离出手和命中率记录",
+    "kind": "guide",
+    "category": [
+      "篮球",
+      "基础技术",
+      "投篮"
+    ],
+    "source": "FIBA/WABC Start Coaching Workbook · §16.3 Teaching Points for Shooting，印刷页 95",
+    "source_url": "https://assets.fiba.basketball/image/upload/documents-corporate-wabc-start-coaching-eng-coach-workbook.pdf#page=4",
+    "body": "## 先从够得着的位置练\n选能保持动作稳定的近距离，眼睛看目标，从稳定站姿起动。下肢可以帮忙提供力量，投篮手向上伸展并随动。先把出手和落地练稳定，再改变距离。\n## 有篮筐才记录命中\n有篮筐时固定位置，记下出手和命中次数。没有篮筐时，可以慢速模拟出手和随动，练习记录用“无球动作”或“模拟”，不生成命中率。\n## 怎么看变化\n命中率是同一条件下命中数除以出手数。罚球、篮下和远距离分开记，样本少时观察多次练习。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BB-003",
+    "sport": "basketball",
+    "title": "基础传球：胸前传球和击地传球",
+    "kind": "guide",
+    "category": [
+      "篮球",
+      "基础技术",
+      "传球"
+    ],
+    "source": "USA Basketball · Basketball 101: Fundamentals of Passing，Chest Pass 与 Bounce Pass",
+    "source_url": "https://www.usab.com/news/2014/01/basketball-101-fundamentals-of-passing",
+    "body": "## 按路线选择\n胸前传球从胸前出手，目标是让球到达搭档容易接到的高度。击地传球让球先触地再到搭档，注意反弹后的高度和接球位置。根据距离、接球人和防守位置选择。\n## 和搭档怎么练\n面对面先练稳定接到，再改变距离或加入移动。练击地传球时观察反弹后能否在搭档腰附近接住，自己用实际反弹效果修正触地点。\n## 怎样算练得好\n把可接到的传球作为观察指标，分别记录传球方式与任务难度。有防守时还要看线路是否被切断。独自练习无法验证双方的接球配合。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BB-004",
+    "sport": "basketball",
+    "title": "篮球上篮：左右侧起跳怎么配合",
+    "kind": "guide",
+    "category": [
+      "篮球",
+      "基础技术",
+      "上篮"
+    ],
+    "source": "FIBA/WABC Start Coaching Workbook · §16.2 Teaching Points for Lay-ups，印刷页 94",
+    "source_url": "https://assets.fiba.basketball/image/upload/documents-corporate-wabc-start-coaching-eng-coach-workbook.pdf#page=4",
+    "body": "## 先练常见同侧上篮\n右侧用右手终结时，配合左脚起跳，右膝和右手向上。左侧用左手时可以镜像练习。先从能平稳完成的近距离开始。比赛里的其他终结方式可以另外学习。\n## 如何分解\n先慢速找起跳脚和抬膝的配合，再拿球试。到有篮筐的场地，可以对照手册图示观察擦板目标，向上起跳并留意落地空间。\n## 重点看什么\n分别记录左右侧，先确认脚步和落地稳定，再记录是否命中。空间不够时以看示范或走步分解为主。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BB-005",
+    "sport": "basketball",
+    "title": "篮球步法：急停和中枢脚转身",
+    "kind": "guide",
+    "category": [
+      "篮球",
+      "基础技术",
+      "步法"
+    ],
+    "source": "FIBA/WABC Start Coaching Workbook · §12.2–12.3 Stopping and Pivoting，印刷页 75–76",
+    "source_url": "https://assets.fiba.basketball/image/upload/documents-corporate-wabc-start-coaching-eng-coach-workbook.pdf#page=4",
+    "body": "## 分别练两种停法\n练跳停时观察双脚是否同时落地；练跨步停时观察两脚依次着地的顺序。先从慢速开始，用可控的屈膝保持平衡。\n## 怎样练转身\n脚步稳定后，再练一只脚作为中枢，另一只脚跨步带动身体转向。先用无球动作感觉重心，再练持球面对目标。\n## 适用范围\n这里讲练习方法。接球、结束运球时如何认定中枢脚，按比赛所用规则和具体落地顺序判断。",
+    "version": "2026-12-04.1",
+    "media": [],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BB-006",
+    "sport": "basketball",
+    "title": "篮球防守：持球人面前的站姿与侧移",
+    "kind": "guide",
+    "category": [
+      "篮球",
+      "基础技术",
+      "防守"
+    ],
+    "source": "FIBA/WABC Start Coaching Workbook · §12.1 与 §18.1 Balance / Defending One Player，印刷页 74、104",
+    "source_url": "https://assets.fiba.basketball/image/upload/documents-corporate-wabc-start-coaching-eng-coach-workbook.pdf#page=4",
+    "body": "## 先能随时移动\n保持舒服的站距和可转移的重心，以适度屈膝准备向两侧移动。视线放在进攻者与球所在区域，身体保持能回应对方动作的姿势。\n## 练习怎么进阶\n先独自练短距离的左右移动和停稳，再请搭档慢速改变方向。优先观察能否保持与进攻者的位置关系，同时减少不必要的伸手和身体碰撞。\n## 记录条件\n把无对手移动、配合练习和真实对抗分开记。用于判断哪一段移动需要再练。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "video",
+        "title": "USA Basketball · 防守基本姿势",
+        "url": "https://www.usab.com/videos/2017/12/proper-defensive-stance"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  },
+  {
+    "id": "BB-007",
+    "sport": "basketball",
+    "title": "体前变向运球：从换手到移动变向",
+    "kind": "guide",
+    "category": [
+      "篮球",
+      "基础技术",
+      "变向运球"
+    ],
+    "source": "FIBA/WABC Start Coaching Workbook · §15.2 Types of Dribble，印刷页 92；USA Basketball 行进间变向示范",
+    "source_url": "https://assets.fiba.basketball/image/upload/documents-corporate-wabc-start-coaching-eng-coach-workbook.pdf#page=4",
+    "body": "## 先分解换手\n先在低速下把球从身体前方的一侧控制到另一侧，换手时观察是否能保持平衡和抬头。尽量把换手、变向和继续运球连起来。\n## 再加入移动\n有安全空间时，从慢速行进加入换手和方向变化，观察换手以后能否稳定继续。单人先练动作，有搭档后再加入反应与干扰。\n## 怎么记录\n分别记录两侧是否失控，以及换手后是否还能保持路线。一次只增加一个难度，例如移动速度或外部干扰。",
+    "version": "2026-12-04.1",
+    "media": [
+      {
+        "type": "video",
+        "title": "USA Basketball · 行进间体前变向",
+        "url": "https://www.usab.com/videos/2022/04/dribbling-on-the-move-crossover-dribble"
+      }
+    ],
+    "verified": true,
+    "review_status": "source_checked",
+    "source_checked_at": "2026-12-04",
+    "content_origin": "original_editorial_synthesis"
+  }
+]

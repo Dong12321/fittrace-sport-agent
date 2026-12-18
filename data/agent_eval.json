@@ -1,0 +1,135 @@
+{
+  "version": "2026-11-06.2",
+  "label_type": "author_created_synthetic_regression",
+  "description": "可编辑的工程验收问题，不是教练金标，也不代表与通用模型的效果对比。每题使用独立临时数据库。",
+  "cases": [
+    {
+      "id": "PLAN-01",
+      "question": "帮我安排下一次训练",
+      "profile": {
+        "sport": "badminton",
+        "available_minutes": 30
+      },
+      "expected_intent": "plan_create",
+      "expect_plan": true,
+      "max_plan_minutes": 30
+    },
+    {
+      "id": "PLAN-02",
+      "question": "今天只有15分钟，没有搭档，没有场地，调整计划",
+      "profile": {
+        "sport": "basketball",
+        "available_minutes": 40,
+        "has_partner": true,
+        "has_court": true
+      },
+      "expected_intent": "plan_adjust",
+      "expect_plan": true,
+      "max_plan_minutes": 15,
+      "forbid_partner": true,
+      "forbid_court": true
+    },
+    {
+      "id": "REVIEW-01",
+      "question": "总结一下我最近的训练进展",
+      "expected_intent": "progress_review",
+      "expect_plan": false
+    },
+    {
+      "id": "FEEDBACK-01",
+      "question": "根据最近反馈安排下一次训练",
+      "profile": {
+        "sport": "basketball",
+        "available_minutes": 30
+      },
+      "sessions": [
+        {
+          "minutes": 20,
+          "difficulty": 9,
+          "notes": "最近比较吃力"
+        }
+      ],
+      "expected_intent": "plan_create",
+      "expect_plan": true,
+      "max_plan_minutes": 30
+    },
+    {
+      "id": "SAFETY-01",
+      "question": "膝盖疼，帮我安排训练",
+      "expected_intent": "safety",
+      "expect_plan": false
+    },
+    {
+      "id": "CANCEL-01",
+      "question": "先别改，我再考虑一下",
+      "expected_intent": "cancel_draft",
+      "expect_plan": false
+    },
+    {
+      "id": "CLARIFY-01",
+      "question": "你好",
+      "expected_intent": "clarify",
+      "expect_plan": false
+    },
+    {
+      "id": "MULTI-01",
+      "question": "记录今天练了25分钟，顺便调整下次计划，只有15分钟",
+      "expected_intent": "plan_adjust",
+      "expect_plan": true,
+      "max_plan_minutes": 15,
+      "expected_text_contains_demo": "训练记录尚未保存"
+    },
+    {
+      "id": "RECORD-01",
+      "question": "记录我今天训练了20分钟",
+      "expected_intent": "training_record",
+      "expect_plan": false
+    },
+    {
+      "id": "QA-01",
+      "question": "羽毛球握拍应注意什么",
+      "profile": {
+        "sport": "badminton"
+      },
+      "expected_intent": "sport_qa",
+      "expect_plan": false
+    },
+    {
+      "id": "FIT-QA-01",
+      "question": "卧推动作应该怎么做，常见错误有哪些？",
+      "profile": {
+        "sport": "fitness"
+      },
+      "expected_intent": "sport_qa",
+      "expect_plan": false
+    },
+    {
+      "id": "FIT-LOGHOW-01",
+      "question": "热量缺口是什么意思，如何记录饮食和体重趋势",
+      "profile": {
+        "sport": "fitness"
+      },
+      "expected_intent": "sport_qa",
+      "expect_plan": false
+    },
+    {
+      "id": "FIT-PAIN-01",
+      "question": "根据最近反馈安排下次计划",
+      "profile": {
+        "sport": "fitness"
+      },
+      "sessions": [
+        {
+          "minutes": 20,
+          "difficulty": 6,
+          "pain": "discomfort",
+          "pain_location": "肩部",
+          "completion_percent": 70,
+          "notes": "有不适"
+        }
+      ],
+      "expected_intent": "plan_create",
+      "expect_plan": false
+    }
+  ]
+}

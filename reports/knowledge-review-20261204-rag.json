@@ -1,0 +1,796 @@
+{
+  "generated_at": "2026-12-04T04:55:53.622252+00:00",
+  "dataset_version": "2026-12-04.1",
+  "dataset_sha256": "7fb00c01f8615348b035973ccfc238b5a71049c81073a1f3879ffec27ef4003b",
+  "corpus_sha256": "686a2d295bc6bc18790c11a8f2b7cce441d6c8be09e55c4cf6d5d5e12edd474e",
+  "label_type": "author_created_synthetic_regression",
+  "disclaimer": "作者编写的三领域学习资料检索回归题，标签指向完整父文档。不是独立留出集或专业金标。",
+  "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank",
+  "k": 5,
+  "case_count": 30,
+  "hit_at_5": 1.0,
+  "mrr_at_5": 0.961111,
+  "cases": [
+    {
+      "id": "RAG-FIT-01",
+      "sport": "fitness",
+      "question": "热量缺口是什么意思，为什么不能凭当天体重就少吃很多？",
+      "expected_any_ids": [
+        "FT-001"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-001::03",
+        "FT-001::01",
+        "FT-001::02",
+        "FT-005::03",
+        "FT-009::02"
+      ],
+      "evidence_scores": [
+        0.854447,
+        0.835482,
+        0.824757,
+        0.499639,
+        0.489316
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-FIT-02",
+      "sport": "fitness",
+      "question": "杠铃卧推怎么取杠、下放和回架？应该记录含杠总重吗？",
+      "expected_any_ids": [
+        "FT-002"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-002::03",
+        "FT-002::01",
+        "FT-002::02",
+        "FT-012::03",
+        "FT-012::01"
+      ],
+      "evidence_scores": [
+        0.895036,
+        0.780873,
+        0.748249,
+        0.646083,
+        0.547885
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-FIT-03",
+      "sport": "fitness",
+      "question": "坐姿推胸机上机前怎么调座椅与插销？",
+      "expected_any_ids": [
+        "FT-003"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-003::03",
+        "FT-003::02",
+        "FT-003::01",
+        "FT-007::03",
+        "FT-004::03"
+      ],
+      "evidence_scores": [
+        0.91908,
+        0.827413,
+        0.813184,
+        0.455066,
+        0.446294
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-FIT-04",
+      "sport": "fitness",
+      "question": "热身组与工作组应该怎么记录，训练量怎么算？",
+      "expected_any_ids": [
+        "FT-004"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-004::02",
+        "FT-004::01",
+        "FT-004::03",
+        "FT-005::01",
+        "FT-006::01"
+      ],
+      "evidence_scores": [
+        0.90184,
+        0.849111,
+        0.818529,
+        0.556435,
+        0.533167
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-FIT-05",
+      "sport": "fitness",
+      "question": "我最近几次都没完成工作组，要不要继续加重量？",
+      "expected_any_ids": [
+        "FT-005",
+        "FT-006"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 3,
+      "reciprocal_rank_at_5": 0.333333,
+      "evidence_ids": [
+        "FT-004::02",
+        "FT-004::01",
+        "FT-006::01",
+        "FT-004::03",
+        "FT-006::02"
+      ],
+      "evidence_scores": [
+        0.838467,
+        0.785835,
+        0.754109,
+        0.719168,
+        0.673882
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-FIT-06",
+      "sport": "fitness",
+      "question": "训练之后如何填写反馈和理解执行评分？",
+      "expected_any_ids": [
+        "FT-006"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-006::04",
+        "FT-006::01",
+        "FT-006::03",
+        "FT-001::01",
+        "FT-005::03"
+      ],
+      "evidence_scores": [
+        0.927296,
+        0.591869,
+        0.579522,
+        0.504317,
+        0.499526
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-BA-01",
+      "sport": "badminton",
+      "question": "正手V形握拍和反手拇指握拍怎样切换？",
+      "expected_any_ids": [
+        "BA-001"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-001::01",
+        "BA-001::03",
+        "BA-001::02",
+        "BA-007::02",
+        "BA-003::01"
+      ],
+      "evidence_scores": [
+        0.901468,
+        0.728593,
+        0.666016,
+        0.664,
+        0.597009
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-BA-02",
+      "sport": "badminton",
+      "question": "去后场时总是后退着跑，后场移动和回位怎么学？",
+      "expected_any_ids": [
+        "BA-002"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-002::03",
+        "BA-002::02",
+        "BA-002::01",
+        "BA-006::02",
+        "BA-009::03"
+      ],
+      "evidence_scores": [
+        0.877364,
+        0.832928,
+        0.805229,
+        0.603109,
+        0.558732
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-BA-03",
+      "sport": "badminton",
+      "question": "高远球发力是不是只甩手腕，怎么理解发力顺序？",
+      "expected_any_ids": [
+        "BA-003"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-003::02",
+        "BA-003::01",
+        "BA-009::01",
+        "BA-003::03",
+        "BA-007::01"
+      ],
+      "evidence_scores": [
+        0.855195,
+        0.795609,
+        0.779772,
+        0.769898,
+        0.6201
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-BA-04",
+      "sport": "badminton",
+      "question": "球拍头重头轻、中杆硬度和重量是什么区别？",
+      "expected_any_ids": [
+        "BA-004"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-004::01",
+        "BA-004::02",
+        "BA-004::03",
+        "BA-010::01",
+        "BA-011::01"
+      ],
+      "evidence_scores": [
+        0.91325,
+        0.669996,
+        0.555032,
+        0.535359,
+        0.518715
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-BA-05",
+      "sport": "badminton",
+      "question": "球线耐用反弹怎么取舍，磅数越高就越好吗？",
+      "expected_any_ids": [
+        "BA-005"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-005::01",
+        "BA-005::02",
+        "BA-005::03",
+        "BA-004::03",
+        "BA-007::02"
+      ],
+      "evidence_scores": [
+        0.895086,
+        0.767892,
+        0.742079,
+        0.599747,
+        0.512371
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-BA-06",
+      "sport": "badminton",
+      "question": "双打赢得更多是否就是能力进步，怎么记录比赛反馈？",
+      "expected_any_ids": [
+        "BA-006"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-006::01",
+        "BA-010::03",
+        "BA-006::03",
+        "BA-007::01",
+        "BA-006::04"
+      ],
+      "evidence_scores": [
+        0.845934,
+        0.757645,
+        0.665589,
+        0.619695,
+        0.588635
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-BB-01",
+      "sport": "basketball",
+      "question": "原地左右手运球应该注意什么，如何记录失控情况？",
+      "expected_any_ids": [
+        "BB-001"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-001::03",
+        "BB-001::01",
+        "BB-001::02",
+        "BB-004::03",
+        "BB-007::03"
+      ],
+      "evidence_scores": [
+        0.895709,
+        0.782514,
+        0.755713,
+        0.62973,
+        0.575
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-BB-02",
+      "sport": "basketball",
+      "question": "投篮练习要记录命中和出手总数吗？不同位置能合并吗？",
+      "expected_any_ids": [
+        "BB-002"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-002::02",
+        "BB-002::03",
+        "BB-002::01",
+        "BB-003::01",
+        "BB-004::03"
+      ],
+      "evidence_scores": [
+        0.913916,
+        0.735717,
+        0.707427,
+        0.539691,
+        0.510396
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-FT-007",
+      "sport": "fitness",
+      "question": "徒手深蹲时脚跟老离地，怎么观察下蹲姿势？",
+      "expected_any_ids": [
+        "FT-007"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-007::02",
+        "FT-007::03",
+        "FT-007::01",
+        "FT-010::02",
+        "FT-011::03"
+      ],
+      "evidence_scores": [
+        0.893681,
+        0.848019,
+        0.820247,
+        0.606804,
+        0.581184
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-FT-008",
+      "sport": "fitness",
+      "question": "跪姿俯卧撑推起时怎么不塌腰？",
+      "expected_any_ids": [
+        "FT-008"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-008::03",
+        "FT-008::01",
+        "FT-008::02",
+        "FT-010::01",
+        "FT-010::03"
+      ],
+      "evidence_scores": [
+        0.884063,
+        0.86196,
+        0.755247,
+        0.622064,
+        0.621867
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-FT-009",
+      "sport": "fitness",
+      "question": "前臂平板支撑时肘在肩哪里，能不能正常呼吸？",
+      "expected_any_ids": [
+        "FT-009"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-009::01",
+        "FT-009::03",
+        "FT-009::02",
+        "FT-012::01",
+        "FT-008::01"
+      ],
+      "evidence_scores": [
+        0.900885,
+        0.884704,
+        0.784484,
+        0.487944,
+        0.486964
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-FT-010",
+      "sport": "fitness",
+      "question": "徒手臀桥抬髋太高会不会拱腰？",
+      "expected_any_ids": [
+        "FT-010"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-010::02",
+        "FT-010::03",
+        "FT-010::01",
+        "FT-007::03",
+        "FT-005::03"
+      ],
+      "evidence_scores": [
+        0.898234,
+        0.815529,
+        0.784102,
+        0.51032,
+        0.50357
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-FT-011",
+      "sport": "fitness",
+      "question": "俯身杠铃划船为什么身体不能一直摆动？",
+      "expected_any_ids": [
+        "FT-011"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-011::02",
+        "FT-011::01",
+        "FT-011::03",
+        "FT-002::03",
+        "FT-009::02"
+      ],
+      "evidence_scores": [
+        0.879163,
+        0.860085,
+        0.775534,
+        0.538355,
+        0.498528
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-FT-012",
+      "sport": "fitness",
+      "question": "只有平板凳和哑铃，哑铃卧推怎么记每只的重量？",
+      "expected_any_ids": [
+        "FT-012"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "FT-012::03",
+        "FT-012::01",
+        "FT-002::03",
+        "FT-012::02",
+        "FT-004::02"
+      ],
+      "evidence_scores": [
+        0.895722,
+        0.757908,
+        0.747031,
+        0.592326,
+        0.568298
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BA-007",
+      "sport": "badminton",
+      "question": "双打反手低发球应该落在哪里？",
+      "expected_any_ids": [
+        "BA-007"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-007::01",
+        "BA-007::02",
+        "BA-007::03",
+        "BA-008::02",
+        "BA-001::01"
+      ],
+      "evidence_scores": [
+        0.903385,
+        0.858214,
+        0.849023,
+        0.541592,
+        0.513405
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BA-008",
+      "sport": "badminton",
+      "question": "网前球怎么控，让回球落在对方前场？",
+      "expected_any_ids": [
+        "BA-008"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-008::02",
+        "BA-008::01",
+        "BA-008::03",
+        "BA-009::02",
+        "BA-009::01"
+      ],
+      "evidence_scores": [
+        0.897897,
+        0.797171,
+        0.677003,
+        0.598529,
+        0.58933
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BA-009",
+      "sport": "badminton",
+      "question": "正手后场吊球和高远球的落点有什么区别？",
+      "expected_any_ids": [
+        "BA-009"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-009::01",
+        "BA-003::01",
+        "BA-009::03",
+        "BA-003::02",
+        "BA-009::02"
+      ],
+      "evidence_scores": [
+        0.939694,
+        0.655854,
+        0.616546,
+        0.591461,
+        0.582355
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BA-010",
+      "sport": "badminton",
+      "question": "正手杀球什么时候触球，打完要回位吗？",
+      "expected_any_ids": [
+        "BA-010"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-010::01",
+        "BA-011::03",
+        "BA-002::02",
+        "BA-010::03",
+        "BA-010::02"
+      ],
+      "evidence_scores": [
+        0.894825,
+        0.737597,
+        0.735307,
+        0.667672,
+        0.65205
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BA-011",
+      "sport": "badminton",
+      "question": "反手网前挑球怎么把球送到对方后场？",
+      "expected_any_ids": [
+        "BA-011"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BA-011::01",
+        "BA-011::03",
+        "BA-011::02",
+        "BA-008::01",
+        "BA-008::02"
+      ],
+      "evidence_scores": [
+        0.922976,
+        0.782845,
+        0.739938,
+        0.648461,
+        0.627868
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BB-003",
+      "sport": "basketball",
+      "question": "胸前传球和击地传球怎么练，击地反弹到哪比较好？",
+      "expected_any_ids": [
+        "BB-003"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-003::02",
+        "BB-003::01",
+        "BB-003::03",
+        "BB-001::01",
+        "BB-001::03"
+      ],
+      "evidence_scores": [
+        0.9192,
+        0.857049,
+        0.755414,
+        0.546319,
+        0.494077
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BB-004",
+      "sport": "basketball",
+      "question": "右手上篮用哪一只脚起跳？",
+      "expected_any_ids": [
+        "BB-004"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-004::01",
+        "BB-005::02",
+        "BB-004::02",
+        "BB-004::03",
+        "BB-006::03"
+      ],
+      "evidence_scores": [
+        0.86284,
+        0.81164,
+        0.657724,
+        0.606381,
+        0.547138
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BB-005",
+      "sport": "basketball",
+      "question": "篮球急停之后，如何用中枢脚转身？",
+      "expected_any_ids": [
+        "BB-005"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-005::03",
+        "BB-005::02",
+        "BB-005::01",
+        "BB-004::02",
+        "BB-006::03"
+      ],
+      "evidence_scores": [
+        0.912203,
+        0.834454,
+        0.764462,
+        0.518163,
+        0.453347
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BB-006",
+      "sport": "basketball",
+      "question": "篮球防守的时候怎么练站姿和左右侧移？",
+      "expected_any_ids": [
+        "BB-006"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 2,
+      "reciprocal_rank_at_5": 0.5,
+      "evidence_ids": [
+        "BB-001::01",
+        "BB-006::02",
+        "BB-006::03",
+        "BB-006::01",
+        "BB-004::03"
+      ],
+      "evidence_scores": [
+        0.859096,
+        0.812141,
+        0.801385,
+        0.766685,
+        0.694644
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    },
+    {
+      "id": "RAG-20261204-BB-007",
+      "sport": "basketball",
+      "question": "体前变向运球换手后怎样继续移动？",
+      "expected_any_ids": [
+        "BB-007"
+      ],
+      "hit_at_5": true,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_5": 1.0,
+      "evidence_ids": [
+        "BB-007::03",
+        "BB-007::01",
+        "BB-007::02",
+        "BB-001::02",
+        "BB-005::02"
+      ],
+      "evidence_scores": [
+        0.900925,
+        0.899946,
+        0.862738,
+        0.506939,
+        0.480621
+      ],
+      "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank"
+    }
+  ]
+}

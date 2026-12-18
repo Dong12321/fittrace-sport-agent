@@ -1,0 +1,375 @@
+{
+  "status": "passed",
+  "checks": {
+    "http_ok": true,
+    "has_plan": true,
+    "budget": true,
+    "conditions": true,
+    "not_auto_confirmed": true,
+    "confirmation": true
+  },
+  "http_status": 200,
+  "provider": "codex",
+  "result": {
+    "run_id": "810de9b8-7c4b-432d-82fd-410395f84c3a",
+    "message": "帮我安排下一次羽毛球训练，只有15分钟，没有球场，也没有搭档和器材。我确认有平整防滑、周围没有障碍的安全空位，可以小范围移动；只安排无需器材的熟悉基础练习。",
+    "answer": "以下是15分钟训练草稿，全程无需器材、球场或搭档，重点练习小范围移动后稳定回位。所参考资料均为未核实的探索卡；草稿尚未确认或保存。",
+    "intent": "plan_adjust",
+    "draft_plan": {
+      "title": "15分钟羽毛球徒手基础练习",
+      "rationale": "根据已确认的安全空位，仅安排熟悉、低难度的小范围活动，准备和结束均计入15分钟。以稳定回到准备位置为本次观察目标。",
+      "sport": "badminton",
+      "blocks": [
+        {
+          "name": "准备活动",
+          "minutes": 3,
+          "instructions": "再次检查地面与周围空间，以舒适速度原地踏步，轻柔活动肩、髋、膝和踝；只做自己熟悉的动作，逐步进入练习。",
+          "requires_partner": false,
+          "requires_court": false
+        },
+        {
+          "name": "小范围启动与回位",
+          "minutes": 5,
+          "instructions": "从熟悉的准备姿势开始，缓慢向前或侧方迈一小步，再回到原位站稳。每次站稳后再开始下一次，移动范围以空位为限，不跳跃、不做大跨度扑救；按需停下休息，休息计入本段。",
+          "requires_partner": false,
+          "requires_court": false
+        },
+        {
+          "name": "稳定回位练习",
+          "minutes": 4,
+          "instructions": "继续使用刚才熟悉的小步移动，自主选择方向，每次回位后稍停，观察身体是否稳定、是否需要额外挪步。保持可控速度，不追求次数；疲劳时缩小范围或休息。",
+          "requires_partner": false,
+          "requires_court": false
+        },
+        {
+          "name": "放缓与记录",
+          "minutes": 3,
+          "instructions": "逐渐放慢踏步直至平稳结束，记录实际练习时间、完成感受及回位时最不稳定的一个环节。若出现疼痛、头晕或其他不适，停止练习。",
+          "requires_partner": false,
+          "requires_court": false
+        }
+      ],
+      "source_ids": [
+        "BA-005::02",
+        "BA-001::01",
+        "BA-008::01",
+        "BA-004::01"
+      ],
+      "total_minutes": 15,
+      "id": "5cd541f0-29fd-44cb-9f37-ea749e51ac6e",
+      "version": 1,
+      "status": "draft",
+      "base_version": 0,
+      "constraints": {
+        "name": "球友",
+        "sport": "badminton",
+        "level": "beginner",
+        "goal": "建立稳定训练习惯，改善基本技术",
+        "available_minutes": 15,
+        "days_per_week": 3,
+        "has_partner": false,
+        "has_court": false,
+        "equipment": ""
+      }
+    },
+    "evidence": [
+      {
+        "id": "BA-005::02",
+        "title": "羽毛球：时间缩短或没有场地时调整计划 / 场地与搭档变化",
+        "text": "没有搭档时只选单人可完成的内容；没有场地时，不安排必须球场或大范围移动的练习。先确认是否有安全空位和所需器材，再提供替代。不能把未确认的球拍、发球机、健身房或训练搭档写成已有条件。",
+        "source": "本项目原创探索卡 BA-005 · 未核实",
+        "verified": false,
+        "score": 0.860698
+      },
+      {
+        "id": "BA-001::01",
+        "title": "羽毛球：没有搭档时的步法练习",
+        "text": "目的：为没有搭档的羽毛球爱好者提供一次可记录的步法练习思路。条件：需要平整、防滑且周围有足够空位的区域；完整场地不是必要条件。步骤：先确认周围安全，再以可控速度进行小范围启动、移动和回到准备位置，专注稳定与顺序；空间不足就缩小移动范围，不模拟大跨度扑救。记录：写下练习时间、完成感受与最不稳定的一个环节。限制：本卡不规定组数、强度或进阶速度，不根据文字记录判断动作已经正确。",
+        "source": "本项目原创探索卡 BA-001 · 未核实",
+        "verified": false,
+        "score": 0.804093
+      },
+      {
+        "id": "BA-008::01",
+        "title": "羽毛球：从模糊目标变成一次练习目标",
+        "text": "用户说想提高羽毛球水平时，先把目标具体到一个可观察的练习，例如移动后回到准备位置更稳定、发球目标区表现更一致。结合已确认的水平、可用时间、场地、搭档和器材选内容；重要条件未知就少量澄清。一次练习不堆满所有技术，也不承诺一个月提高一级。可保存目标和反馈，用于下次调整。",
+        "source": "本项目原创探索卡 BA-008 · 未核实",
+        "verified": false,
+        "score": 0.668472
+      },
+      {
+        "id": "BA-004::01",
+        "title": "羽毛球：一次训练的准备与结束",
+        "text": "目的：让一次羽毛球训练的准备、主体和结束都被纳入可用时间。条件：根据当天场地、器材和个人情况选择熟悉的低难度活动；本卡不依赖搭档。步骤：开始前检查环境与器材，逐步进入已熟悉的活动；主体练习只选少量明确目标；结束时降低活动强度并记下完成情况。记录：分别记录准备、主体、结束花费的时间。限制：可用时间减少时，不能仍把全部时间分给主体后额外追加准备与结束；本卡不提供个体运动安全许可。",
+        "source": "本项目原创探索卡 BA-004 · 未核实",
+        "verified": false,
+        "score": 0.657213
+      },
+      {
+        "id": "BA-005::01",
+        "title": "羽毛球：时间缩短或没有场地时调整计划 / 时间缩短",
+        "text": "先读取用户确认的可用总时长，再减少主体目标或删去次要环节。准备和结束同样计入总时长。半小时即30分钟；如果只有20分钟，不能保留30分钟主体内容。保存新安排前向用户展示变化，旧计划作为历史版本保留。",
+        "source": "本项目原创探索卡 BA-005 · 未核实",
+        "verified": false,
+        "score": 0.632096
+      }
+    ],
+    "trace": [
+      {
+        "node": "intent",
+        "status": "ok",
+        "duration_ms": 0.67,
+        "summary": "识别任务：plan_adjust（本地规则路由）",
+        "input": {
+          "original_query": "帮我安排下一次羽毛球训练，只有15分钟，没有球场，也没有搭档和器材。我确认有平整防滑、周围没有障碍的安全空位，可以小范围移动；只安排无需器材的熟悉基础练习。"
+        },
+        "output": {
+          "intent": "plan_adjust",
+          "method": "rules-v1"
+        }
+      },
+      {
+        "node": "mcp_context",
+        "status": "ok",
+        "duration_ms": 1058.89,
+        "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+        "output": {
+          "transport": "stdio",
+          "tools": [
+            "get_profile",
+            "get_training_history",
+            "get_current_plan"
+          ],
+          "session_count": 0
+        }
+      },
+      {
+        "node": "rewrite",
+        "status": "ok",
+        "duration_ms": 0.38,
+        "summary": "保留原问题，仅补充已知档案；本次条件不自动覆盖长期档案",
+        "input": {
+          "original_query": "帮我安排下一次羽毛球训练，只有15分钟，没有球场，也没有搭档和器材。我确认有平整防滑、周围没有障碍的安全空位，可以小范围移动；只安排无需器材的熟悉基础练习。"
+        },
+        "output": {
+          "retrieval_query": "羽毛球 beginner 建立稳定训练习惯，改善基本技术 用户原问：帮我安排下一次羽毛球训练，只有15分钟，没有球场，也没有搭档和器材。我确认有平整防滑、周围没有障碍的安全空位，可以小范围移动；只安排无需器材的熟悉基础练习。",
+          "constraints": {
+            "name": "球友",
+            "sport": "badminton",
+            "level": "beginner",
+            "goal": "建立稳定训练习惯，改善基本技术",
+            "available_minutes": 15,
+            "days_per_week": 3,
+            "has_partner": false,
+            "has_court": false,
+            "equipment": ""
+          }
+        }
+      },
+      {
+        "node": "retrieve",
+        "status": "ok",
+        "duration_ms": 42.16,
+        "summary": "按运动项目过滤后检索 10 个块，BM25 与 LSA 双路召回并 RRF 融合。",
+        "input": {
+          "query": "羽毛球 beginner 建立稳定训练习惯，改善基本技术 用户原问：帮我安排下一次羽毛球训练，只有15分钟，没有球场，也没有搭档和器材。我确认有平整防滑、周围没有障碍的安全空位，可以小范围移动；只安排无需器材的熟悉基础练习。",
+          "sport": "badminton",
+          "candidate_limit": 30
+        },
+        "output": {
+          "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+          "sparse": [
+            {
+              "id": "BA-005::02",
+              "score": 21.460341
+            },
+            {
+              "id": "BA-001::01",
+              "score": 19.960794
+            },
+            {
+              "id": "BA-008::01",
+              "score": 12.557592
+            },
+            {
+              "id": "BA-004::01",
+              "score": 11.288428
+            },
+            {
+              "id": "BA-005::01",
+              "score": 9.115143
+            },
+            {
+              "id": "BA-006::02",
+              "score": 8.703861
+            },
+            {
+              "id": "BA-007::01",
+              "score": 5.722106
+            },
+            {
+              "id": "BA-002::01",
+              "score": 4.831122
+            },
+            {
+              "id": "BA-006::01",
+              "score": 4.388724
+            },
+            {
+              "id": "BA-003::01",
+              "score": 0.658827
+            }
+          ],
+          "dense": [
+            {
+              "id": "BA-005::02",
+              "score": 0.699889
+            },
+            {
+              "id": "BA-001::01",
+              "score": 0.491612
+            },
+            {
+              "id": "BA-005::01",
+              "score": 0.475842
+            },
+            {
+              "id": "BA-004::01",
+              "score": 0.431924
+            },
+            {
+              "id": "BA-008::01",
+              "score": 0.388004
+            },
+            {
+              "id": "BA-006::02",
+              "score": 0.277503
+            },
+            {
+              "id": "BA-002::01",
+              "score": 0.172163
+            },
+            {
+              "id": "BA-007::01",
+              "score": 0.155323
+            },
+            {
+              "id": "BA-003::01",
+              "score": 0.080245
+            },
+            {
+              "id": "BA-006::01",
+              "score": 0.072397
+            }
+          ],
+          "fused": [
+            {
+              "id": "BA-005::02",
+              "score": 0.032787
+            },
+            {
+              "id": "BA-001::01",
+              "score": 0.032258
+            },
+            {
+              "id": "BA-005::01",
+              "score": 0.031258
+            },
+            {
+              "id": "BA-008::01",
+              "score": 0.031258
+            },
+            {
+              "id": "BA-004::01",
+              "score": 0.03125
+            },
+            {
+              "id": "BA-006::02",
+              "score": 0.030303
+            },
+            {
+              "id": "BA-002::01",
+              "score": 0.029631
+            },
+            {
+              "id": "BA-007::01",
+              "score": 0.029631
+            },
+            {
+              "id": "BA-003::01",
+              "score": 0.028778
+            },
+            {
+              "id": "BA-006::01",
+              "score": 0.028778
+            }
+          ]
+        }
+      },
+      {
+        "node": "rerank",
+        "status": "ok",
+        "duration_ms": 0.29,
+        "summary": "轻量词面重排，选出 5 条探索资料；不是 Cross-Encoder，也不是正确概率。",
+        "input": {
+          "candidate_count": 10,
+          "top_k": 5
+        },
+        "output": {
+          "method": "rrf_45_bm25_30_lsa_15_title_10",
+          "selected": [
+            "BA-005::02",
+            "BA-001::01",
+            "BA-008::01",
+            "BA-004::01",
+            "BA-005::01"
+          ]
+        }
+      },
+      {
+        "node": "retrieve_context",
+        "status": "ok",
+        "duration_ms": 1033.66,
+        "summary": "组装 5 条探索资料",
+        "output": {
+          "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+          "evidence_ids": [
+            "BA-005::02",
+            "BA-001::01",
+            "BA-008::01",
+            "BA-004::01",
+            "BA-005::01"
+          ]
+        }
+      },
+      {
+        "node": "generate",
+        "status": "ok",
+        "duration_ms": 144160.51,
+        "summary": "生成结果；尚未生效或写入训练记录",
+        "output": {
+          "method": "codex",
+          "has_plan": true
+        }
+      },
+      {
+        "node": "validate",
+        "status": "ok",
+        "duration_ms": 2.93,
+        "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+        "output": {
+          "valid": true,
+          "draft_id": "5cd541f0-29fd-44cb-9f37-ea749e51ac6e"
+        }
+      },
+      {
+        "node": "persist",
+        "status": "ok",
+        "duration_ms": 0,
+        "summary": "保存本次执行记录；没有自动确认计划"
+      }
+    ],
+    "provider": "codex",
+    "created_at": "2026-11-06T09:02:52.537919+00:00"
+  }
+}

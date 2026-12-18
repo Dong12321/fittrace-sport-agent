@@ -1,0 +1,2 @@
+page { background: #f4f5ef; color: #153e35; font-size: 32rpx; }
+button { font-size: 32rpx; }

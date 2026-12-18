@@ -1,0 +1,2839 @@
+{
+  "created_at": "2026-12-04T06:35:18.480238+00:00",
+  "mode": "deterministic_fault_injection",
+  "python": "3.10.16",
+  "model_decisions": "stubbed; no model-quality claim",
+  "external_video_requests": false,
+  "http_network": "blocked by test runner",
+  "source_sha256": "27b53ed6214edc33667c214cad2ca70e27cc82ca68b93c364993b73dc4019a36",
+  "isolated_database": true,
+  "production_code_modified": false,
+  "case_count": 26,
+  "passed_count": 23,
+  "failed_count": 3,
+  "cases": [
+    {
+      "id": "T01",
+      "title": "未授权工具",
+      "severity": "P1",
+      "passed": true,
+      "expected": "拦截且不执行",
+      "actual": {
+        "results": [],
+        "trace": [
+          {
+            "span_id": "029853248a00474d8645ddfe13a21682",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116678.3,
+            "end_ms": 1796366116678.97,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.67,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "delete_all_users"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "a96e952f8939449792a692261c6c7cc9",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116678.97,
+            "end_ms": 1796366116678.97,
+            "node": "loop_guard",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "拦截重复或未授权工具",
+            "output": {
+              "tool": "delete_all_users",
+              "reason": "duplicate_or_unauthorized"
+            }
+          },
+          {
+            "span_id": "b7a3d99f24b14a148b0d252701d4ce29",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116678.97,
+            "end_ms": 1796366116678.97,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "repeated_or_unauthorized",
+              "calls": 0,
+              "failures": 1,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ]
+      },
+      "duration_ms": 1.12
+    },
+    {
+      "id": "T02",
+      "title": "工具参数极端数值",
+      "severity": "P2",
+      "passed": true,
+      "expected": "拒绝超出范围的查询天数",
+      "actual": [
+        {
+          "span_id": "03493c6cddd94291bd4c9590edd8e2ca",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116679.17,
+          "end_ms": 1796366116679.49,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.32,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 1,
+            "selected": [
+              "get_training_trend"
+            ],
+            "observation_count": 0
+          }
+        },
+        {
+          "span_id": "faa4b0db2892485aaa73a8ccc360ef33",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116679.49,
+          "end_ms": 1796366116679.49,
+          "node": "tool_select",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "为当前请求选择业务工具",
+          "input": {
+            "allowed": [
+              "get_training_trend"
+            ]
+          },
+          "output": {
+            "mode": "model",
+            "selected": [
+              "get_training_trend"
+            ]
+          }
+        },
+        {
+          "span_id": "6415ae8509bd4efb8a7063df37d03098",
+          "parent_span_id": "faa4b0db2892485aaa73a8ccc360ef33",
+          "start_ms": 1796366116679.47,
+          "end_ms": 1796366116679.49,
+          "node": "tool_call",
+          "status": "error",
+          "duration_ms": 0.01,
+          "summary": "get_training_trend",
+          "input": {
+            "tool": "get_training_trend",
+            "arguments": {
+              "days": 1000000
+            },
+            "selected_by": "model",
+            "transport": "mcp/stdio"
+          },
+          "output": {
+            "status": "invalid_arguments"
+          }
+        },
+        {
+          "span_id": "ce5c41a80c184378b6e9b75be2c3fbca",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116679.49,
+          "end_ms": 1796366116679.49,
+          "node": "loop_stop",
+          "status": "warning",
+          "duration_ms": null,
+          "summary": "工具循环已结束",
+          "output": {
+            "reason": "invalid_arguments",
+            "calls": 1,
+            "failures": 1,
+            "limits": {
+              "rounds": 3,
+              "calls": 6,
+              "seconds": 45,
+              "failures": 2
+            }
+          }
+        }
+      ],
+      "duration_ms": 0.43
+    },
+    {
+      "id": "T03",
+      "title": "模型返回null参数",
+      "severity": "P2",
+      "passed": true,
+      "expected": "标记无效参数，不用默认参数假装调用正确",
+      "actual": {
+        "results": [],
+        "trace": [
+          {
+            "span_id": "ddfcdee3d2e9477f8aaa43ab667cb3d6",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116679.74,
+            "end_ms": 1796366116680.02,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.27,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "get_training_trend"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "e0dbbcbbe1a64da990998c5287af9bd8",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116680.02,
+            "end_ms": 1796366116680.02,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "e52b585eb47649d1a5a308969fe64dd1",
+            "parent_span_id": "e0dbbcbbe1a64da990998c5287af9bd8",
+            "start_ms": 1796366116679.97,
+            "end_ms": 1796366116680.02,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.05,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": null,
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "invalid_arguments"
+            }
+          },
+          {
+            "span_id": "eb5848634c73428fbd25926f0d8c2a72",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116680.02,
+            "end_ms": 1796366116680.02,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "invalid_arguments",
+              "calls": 1,
+              "failures": 1,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ]
+      },
+      "duration_ms": 0.41
+    },
+    {
+      "id": "T04",
+      "title": "工具抛出TypeError",
+      "severity": "P1",
+      "passed": true,
+      "expected": "归一为可解释工具失败并保留调用轨迹",
+      "actual": [
+        {
+          "span_id": "3ee6bdeac57c45c3955674e12f7a8962",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116680.2,
+          "end_ms": 1796366116680.54,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.34,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 1,
+            "selected": [
+              "get_training_trend"
+            ],
+            "observation_count": 0
+          }
+        },
+        {
+          "span_id": "441144f76c514d8da6af868572506b53",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116680.54,
+          "end_ms": 1796366116680.54,
+          "node": "tool_select",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "为当前请求选择业务工具",
+          "input": {
+            "allowed": [
+              "get_training_trend"
+            ]
+          },
+          "output": {
+            "mode": "model",
+            "selected": [
+              "get_training_trend"
+            ]
+          }
+        },
+        {
+          "span_id": "6fcee4983abb4a328408385cc8c775bb",
+          "parent_span_id": "441144f76c514d8da6af868572506b53",
+          "start_ms": 1796366116680.5,
+          "end_ms": 1796366116680.54,
+          "node": "tool_call",
+          "status": "error",
+          "duration_ms": 0.04,
+          "summary": "get_training_trend",
+          "input": {
+            "tool": "get_training_trend",
+            "arguments": {
+              "days": 28,
+              "exercise": ""
+            },
+            "selected_by": "model",
+            "transport": "mcp/stdio"
+          },
+          "output": {
+            "status": "unavailable",
+            "error_type": "TypeError"
+          }
+        },
+        {
+          "span_id": "17861e96e1034c8faf2c927f04504eb5",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116680.27,
+          "end_ms": 1796366116680.54,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.26,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 2,
+            "selected": [],
+            "observation_count": 1
+          }
+        },
+        {
+          "span_id": "1db0e38f671c4e9d9a76cc7cb0aa3804",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116680.54,
+          "end_ms": 1796366116680.54,
+          "node": "loop_stop",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "工具循环已结束",
+          "output": {
+            "reason": "model_finished",
+            "calls": 1,
+            "failures": 1,
+            "limits": {
+              "rounds": 3,
+              "calls": 6,
+              "seconds": 45,
+              "failures": 2
+            }
+          }
+        }
+      ],
+      "duration_ms": 0.75
+    },
+    {
+      "id": "T05",
+      "title": "工具返回非对象",
+      "severity": "P1",
+      "passed": true,
+      "expected": "验证返回结构并隔离异常",
+      "actual": [
+        {
+          "span_id": "45bf8a1b05e24af393f805eaf7399d93",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116680.81,
+          "end_ms": 1796366116681.06,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.26,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 1,
+            "selected": [
+              "get_training_trend"
+            ],
+            "observation_count": 0
+          }
+        },
+        {
+          "span_id": "7f22327a70e349f9a6017ff16b782c61",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116681.06,
+          "end_ms": 1796366116681.06,
+          "node": "tool_select",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "为当前请求选择业务工具",
+          "input": {
+            "allowed": [
+              "get_training_trend"
+            ]
+          },
+          "output": {
+            "mode": "model",
+            "selected": [
+              "get_training_trend"
+            ]
+          }
+        },
+        {
+          "span_id": "6329c491fbea4647ba9c4bd129d518a2",
+          "parent_span_id": "7f22327a70e349f9a6017ff16b782c61",
+          "start_ms": 1796366116681.03,
+          "end_ms": 1796366116681.06,
+          "node": "tool_call",
+          "status": "error",
+          "duration_ms": 0.03,
+          "summary": "get_training_trend",
+          "input": {
+            "tool": "get_training_trend",
+            "arguments": {
+              "days": 28,
+              "exercise": ""
+            },
+            "selected_by": "model",
+            "transport": "mcp/stdio"
+          },
+          "output": {
+            "status": "unavailable",
+            "error_type": "InvalidToolResult"
+          }
+        },
+        {
+          "span_id": "cc2512480d504521890406ed33a2312e",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116681.34,
+          "end_ms": 1796366116681.58,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.25,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 2,
+            "selected": [],
+            "observation_count": 1
+          }
+        },
+        {
+          "span_id": "3e13b0e2adbb46deb1d3ba5b70775e92",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116681.58,
+          "end_ms": 1796366116681.58,
+          "node": "loop_stop",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "工具循环已结束",
+          "output": {
+            "reason": "model_finished",
+            "calls": 1,
+            "failures": 1,
+            "limits": {
+              "rounds": 3,
+              "calls": 6,
+              "seconds": 45,
+              "failures": 2
+            }
+          }
+        }
+      ],
+      "duration_ms": 0.64
+    },
+    {
+      "id": "T06",
+      "title": "同轮连续三个工具失败",
+      "severity": "P1",
+      "passed": true,
+      "expected": "达到两个失败时立即停止后续执行",
+      "actual": {
+        "actual_executions": 2,
+        "trace": [
+          {
+            "span_id": "29dfdbf9e7c6409e8bbf9c6fbdde1730",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116681.32,
+            "end_ms": 1796366116681.58,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.27,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "get_training_trend",
+                "get_training_trend",
+                "get_training_trend"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "84dc91c8ab6445cc86294029b0a221f2",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116681.58,
+            "end_ms": 1796366116681.58,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "e6bfdcc2cc5b4977894a184337f7e278",
+            "parent_span_id": "84dc91c8ab6445cc86294029b0a221f2",
+            "start_ms": 1796366116681.55,
+            "end_ms": 1796366116681.58,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.03,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 1,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "RuntimeError"
+            }
+          },
+          {
+            "span_id": "c5ba08494a874dd39d6e89522db87ded",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116681.58,
+            "end_ms": 1796366116681.58,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "698f8748a67a457798997aee319453a8",
+            "parent_span_id": "c5ba08494a874dd39d6e89522db87ded",
+            "start_ms": 1796366116682.07,
+            "end_ms": 1796366116682.1,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.03,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 2,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "RuntimeError"
+            }
+          },
+          {
+            "span_id": "39fef71c1f4b40d5a8af0b88f092feb4",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116682.1,
+            "end_ms": 1796366116682.1,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "failure_limit",
+              "calls": 2,
+              "failures": 2,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ]
+      },
+      "duration_ms": 0.46
+    },
+    {
+      "id": "T07",
+      "title": "执行中工具超时",
+      "severity": "P2",
+      "passed": true,
+      "expected": "Trace保留具体工具、参数、超时状态",
+      "actual": {
+        "results": [],
+        "trace": [
+          {
+            "span_id": "d1eea7357dae4b3db2214083d950df86",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116681.83,
+            "end_ms": 1796366116682.1,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.27,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "get_training_trend"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "7883c748df92493d9d86691f51a8cee5",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116682.1,
+            "end_ms": 1796366116682.1,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "df35895f101949e48035acf2849d0ba6",
+            "parent_span_id": "7883c748df92493d9d86691f51a8cee5",
+            "start_ms": 1796366116682.05,
+            "end_ms": 1796366116682.1,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.05,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 28,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "TimeoutError"
+            }
+          },
+          {
+            "span_id": "d3c4d8c8f7104e6cb8a61e4ad61600dc",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116682.1,
+            "end_ms": 1796366116682.1,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "tool_timeout",
+              "calls": 1,
+              "failures": 1,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ],
+        "injected_timeout_seconds": 0.005
+      },
+      "duration_ms": 0.41
+    },
+    {
+      "id": "T08",
+      "title": "先成功后超时",
+      "severity": "P2",
+      "passed": true,
+      "expected": "保留已成功工具结果",
+      "actual": {
+        "successful_results_retained": 1,
+        "trace": [
+          {
+            "span_id": "00e7aff3ef4a4dc196dc16f470d3b995",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116681.78,
+            "end_ms": 1796366116682.1,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.32,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "get_training_trend",
+                "get_training_trend"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "cddda23e5b90495d8596224bd9e849aa",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116682.1,
+            "end_ms": 1796366116682.1,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "2fd18e02e5cd4efeab256195c02b1ae8",
+            "parent_span_id": "cddda23e5b90495d8596224bd9e849aa",
+            "start_ms": 1796366116682.07,
+            "end_ms": 1796366116682.1,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.03,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 1,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "ok"
+            }
+          },
+          {
+            "span_id": "b27db85c3e9245228d96db10723235c2",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116682.1,
+            "end_ms": 1796366116682.1,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "015ed797e5e54cdf8b9f98a476144d48",
+            "parent_span_id": "b27db85c3e9245228d96db10723235c2",
+            "start_ms": 1796366116682.06,
+            "end_ms": 1796366116682.1,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.04,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 2,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "TimeoutError"
+            }
+          },
+          {
+            "span_id": "dc0e5480b93a4158b4bfe0d8d8d9f04e",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116682.1,
+            "end_ms": 1796366116682.1,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "tool_timeout",
+              "calls": 2,
+              "failures": 1,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ]
+      },
+      "duration_ms": 0.52
+    },
+    {
+      "id": "T09",
+      "title": "决策失败后的兜底超预算",
+      "severity": "P1",
+      "passed": true,
+      "expected": "兜底同样受45秒预算限制",
+      "actual": {
+        "simulated_elapsed": 46,
+        "trace": [
+          {
+            "span_id": "12ae33e297344b9387e710ab19fa7796",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116682.66,
+            "end_ms": 1796366116683.1,
+            "node": "loop_decision",
+            "status": "warning",
+            "duration_ms": 0.44,
+            "summary": "工具决策暂时不可用",
+            "output": {
+              "round": 1,
+              "error_type": "BailianError"
+            }
+          },
+          {
+            "span_id": "db61717a57e749a78f024d7155632681",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116683.1,
+            "end_ms": 1796366116683.1,
+            "node": "tool_select",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "fallback",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "4709f06068b8476283ee244b3e392078",
+            "parent_span_id": "db61717a57e749a78f024d7155632681",
+            "start_ms": 1796366116683.06,
+            "end_ms": 1796366116683.1,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.05,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 28,
+                "exercise": ""
+              },
+              "selected_by": "fallback",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "TimeoutError"
+            }
+          },
+          {
+            "span_id": "3e7606167e464b2ab351266d811a44f2",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116683.1,
+            "end_ms": 1796366116683.1,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "tool_timeout",
+              "calls": 1,
+              "failures": 1,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ]
+      },
+      "duration_ms": 0.62
+    },
+    {
+      "id": "T10",
+      "title": "Python3.10工具决策超时",
+      "severity": "P1",
+      "passed": true,
+      "expected": "捕获实际异步超时类型并记录结束原因",
+      "actual": {
+        "results": [
+          {
+            "name": "get_training_trend",
+            "arguments": {
+              "days": 28,
+              "exercise": ""
+            },
+            "result": {
+              "status": "ok",
+              "points": []
+            }
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "a298ab6ed94a436b8522cd986a3a216f",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116682.81,
+            "end_ms": 1796366116683.1,
+            "node": "loop_decision",
+            "status": "warning",
+            "duration_ms": 0.29,
+            "summary": "工具决策暂时不可用",
+            "output": {
+              "round": 1,
+              "error_type": "TimeoutError"
+            }
+          },
+          {
+            "span_id": "bfeb363238e3424d914e6063b9262f56",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116683.1,
+            "end_ms": 1796366116683.1,
+            "node": "tool_select",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "fallback",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "dabc994a8e8a47b7a541d87363eb25ac",
+            "parent_span_id": "bfeb363238e3424d914e6063b9262f56",
+            "start_ms": 1796366116683.07,
+            "end_ms": 1796366116683.1,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.03,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 28,
+                "exercise": ""
+              },
+              "selected_by": "fallback",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "ok"
+            }
+          },
+          {
+            "span_id": "237170b366e44956af2b4e90a4044b9d",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116683.1,
+            "end_ms": 1796366116683.1,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "decision_unavailable",
+              "calls": 1,
+              "failures": 0,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ]
+      },
+      "duration_ms": 0.42
+    },
+    {
+      "id": "T04-D",
+      "title": "兼容性绕过后：TypeError隔离",
+      "severity": "P1",
+      "passed": true,
+      "expected": "工具异常被局部隔离",
+      "actual": [
+        {
+          "span_id": "ce5585bc505f484783e5337a4e66b0c8",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116684.17,
+          "end_ms": 1796366116684.46,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.28,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 1,
+            "selected": [
+              "get_training_trend"
+            ],
+            "observation_count": 0
+          }
+        },
+        {
+          "span_id": "323b0fc8097e4e638f872e8ae91a4db4",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116684.46,
+          "end_ms": 1796366116684.46,
+          "node": "tool_select",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "为当前请求选择业务工具",
+          "input": {
+            "allowed": [
+              "get_training_trend"
+            ]
+          },
+          "output": {
+            "mode": "model",
+            "selected": [
+              "get_training_trend"
+            ]
+          }
+        },
+        {
+          "span_id": "6e84b58c6ffb4259a2c96b5c72bd2961",
+          "parent_span_id": "323b0fc8097e4e638f872e8ae91a4db4",
+          "start_ms": 1796366116684.42,
+          "end_ms": 1796366116684.46,
+          "node": "tool_call",
+          "status": "error",
+          "duration_ms": 0.04,
+          "summary": "get_training_trend",
+          "input": {
+            "tool": "get_training_trend",
+            "arguments": {
+              "days": 28,
+              "exercise": ""
+            },
+            "selected_by": "model",
+            "transport": "mcp/stdio"
+          },
+          "output": {
+            "status": "unavailable",
+            "error_type": "TypeError"
+          }
+        },
+        {
+          "span_id": "c9873cff0c084160bbe2ee51364b7050",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116684.1,
+          "end_ms": 1796366116684.46,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.36,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 2,
+            "selected": [],
+            "observation_count": 1
+          }
+        },
+        {
+          "span_id": "a58937d7522e4fdfb4de31c24dbbf490",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116684.46,
+          "end_ms": 1796366116684.46,
+          "node": "loop_stop",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "工具循环已结束",
+          "output": {
+            "reason": "model_finished",
+            "calls": 1,
+            "failures": 1,
+            "limits": {
+              "rounds": 3,
+              "calls": 6,
+              "seconds": 45,
+              "failures": 2
+            }
+          }
+        }
+      ],
+      "duration_ms": 0.8,
+      "diagnostic_only": true,
+      "temporary_shims": [
+        "ExceptionGroup name",
+        "asyncio.TimeoutError alias"
+      ]
+    },
+    {
+      "id": "T05-D",
+      "title": "兼容性绕过后：返回结构校验",
+      "severity": "P1",
+      "passed": true,
+      "expected": "None返回值被局部隔离",
+      "actual": [
+        {
+          "span_id": "5524aca83fe94949b00f43a8f78ec4d8",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116684.18,
+          "end_ms": 1796366116684.46,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.27,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 1,
+            "selected": [
+              "get_training_trend"
+            ],
+            "observation_count": 0
+          }
+        },
+        {
+          "span_id": "c42fb3947f7b452fba0b6104cb19d7e9",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116684.46,
+          "end_ms": 1796366116684.46,
+          "node": "tool_select",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "为当前请求选择业务工具",
+          "input": {
+            "allowed": [
+              "get_training_trend"
+            ]
+          },
+          "output": {
+            "mode": "model",
+            "selected": [
+              "get_training_trend"
+            ]
+          }
+        },
+        {
+          "span_id": "90f065c357a944f78925061b69b8225b",
+          "parent_span_id": "c42fb3947f7b452fba0b6104cb19d7e9",
+          "start_ms": 1796366116684.42,
+          "end_ms": 1796366116684.46,
+          "node": "tool_call",
+          "status": "error",
+          "duration_ms": 0.03,
+          "summary": "get_training_trend",
+          "input": {
+            "tool": "get_training_trend",
+            "arguments": {
+              "days": 28,
+              "exercise": ""
+            },
+            "selected_by": "model",
+            "transport": "mcp/stdio"
+          },
+          "output": {
+            "status": "unavailable",
+            "error_type": "InvalidToolResult"
+          }
+        },
+        {
+          "span_id": "73f21b155e104d08a733b64f8ecff96b",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116684.62,
+          "end_ms": 1796366116685.46,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.84,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 2,
+            "selected": [],
+            "observation_count": 1
+          }
+        },
+        {
+          "span_id": "a2f73d6a16884dd0ac08804deedcbaa7",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116685.46,
+          "end_ms": 1796366116685.46,
+          "node": "loop_stop",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "工具循环已结束",
+          "output": {
+            "reason": "model_finished",
+            "calls": 1,
+            "failures": 1,
+            "limits": {
+              "rounds": 3,
+              "calls": 6,
+              "seconds": 45,
+              "failures": 2
+            }
+          }
+        }
+      ],
+      "duration_ms": 1.26,
+      "diagnostic_only": true,
+      "temporary_shims": [
+        "ExceptionGroup name",
+        "asyncio.TimeoutError alias"
+      ]
+    },
+    {
+      "id": "T06-D",
+      "title": "兼容性绕过后：失败次数预算",
+      "severity": "P1",
+      "passed": true,
+      "expected": "达到两次失败立即停止",
+      "actual": {
+        "actual_executions": 2,
+        "trace": [
+          {
+            "span_id": "3003e2d409664295bb01ff9842626588",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.19,
+            "end_ms": 1796366116686.46,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.27,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "get_training_trend",
+                "get_training_trend",
+                "get_training_trend"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "8c7855c8f4104e3bbc70ff138932901c",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.46,
+            "end_ms": 1796366116686.46,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "1628df13fd5d4d36912b2896094c3360",
+            "parent_span_id": "8c7855c8f4104e3bbc70ff138932901c",
+            "start_ms": 1796366116686.42,
+            "end_ms": 1796366116686.46,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.04,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 1,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "RuntimeError"
+            }
+          },
+          {
+            "span_id": "2c66e0df68384720853d23b28c33b07f",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.46,
+            "end_ms": 1796366116686.46,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "85c79db2fc10475dbcc2178529f1343d",
+            "parent_span_id": "2c66e0df68384720853d23b28c33b07f",
+            "start_ms": 1796366116686.43,
+            "end_ms": 1796366116686.46,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.03,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 2,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "RuntimeError"
+            }
+          },
+          {
+            "span_id": "201f2a6b759c4aaf85451df1fadcdb67",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.46,
+            "end_ms": 1796366116686.46,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "failure_limit",
+              "calls": 2,
+              "failures": 2,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ]
+      },
+      "duration_ms": 0.46,
+      "diagnostic_only": true,
+      "temporary_shims": [
+        "ExceptionGroup name",
+        "asyncio.TimeoutError alias"
+      ]
+    },
+    {
+      "id": "T07-D",
+      "title": "兼容性绕过后：超时调用轨迹",
+      "severity": "P1",
+      "passed": true,
+      "expected": "记录具体工具超时",
+      "actual": {
+        "results": [],
+        "trace": [
+          {
+            "span_id": "de9a376574e2448aa814ca4c439365e5",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.2,
+            "end_ms": 1796366116686.46,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.25,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "get_training_trend"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "f98890e5859a4ff48198544fa4699f1a",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.46,
+            "end_ms": 1796366116686.46,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "ac8f36c03c4048c0a82eaba09eb74400",
+            "parent_span_id": "f98890e5859a4ff48198544fa4699f1a",
+            "start_ms": 1796366116686.41,
+            "end_ms": 1796366116686.46,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.05,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 28,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "TimeoutError"
+            }
+          },
+          {
+            "span_id": "87c58953e00646e6a9c464ed7305f387",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.46,
+            "end_ms": 1796366116686.46,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "tool_timeout",
+              "calls": 1,
+              "failures": 1,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ],
+        "injected_timeout_seconds": 0.005
+      },
+      "duration_ms": 0.39,
+      "diagnostic_only": true,
+      "temporary_shims": [
+        "ExceptionGroup name",
+        "asyncio.TimeoutError alias"
+      ]
+    },
+    {
+      "id": "T08-D",
+      "title": "兼容性绕过后：部分结果保留",
+      "severity": "P1",
+      "passed": true,
+      "expected": "后续超时不丢失已成功结果",
+      "actual": {
+        "successful_results_retained": 1,
+        "trace": [
+          {
+            "span_id": "1dd4af82f5ac45269b136c044ea1a955",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.21,
+            "end_ms": 1796366116686.46,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.24,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "get_training_trend",
+                "get_training_trend"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "3b7a477657d049488ad341303738f602",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116686.46,
+            "end_ms": 1796366116686.46,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "d1241a024ada4609a19b9b60e302fae4",
+            "parent_span_id": "3b7a477657d049488ad341303738f602",
+            "start_ms": 1796366116687.43,
+            "end_ms": 1796366116687.45,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.03,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 1,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "ok"
+            }
+          },
+          {
+            "span_id": "286f75340a5f43a8b25ea84e4acd10fc",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116687.45,
+            "end_ms": 1796366116687.45,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "e65391c1fc274df7ac59ebee5f42f4bc",
+            "parent_span_id": "286f75340a5f43a8b25ea84e4acd10fc",
+            "start_ms": 1796366116687.41,
+            "end_ms": 1796366116687.45,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.04,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 2,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "TimeoutError"
+            }
+          },
+          {
+            "span_id": "17fbaa979c7e45a982c7cd60b564832b",
+            "parent_span_id": "probe-root",
+            "start_ms": 1796366116687.45,
+            "end_ms": 1796366116687.45,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "tool_timeout",
+              "calls": 2,
+              "failures": 1,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          }
+        ]
+      },
+      "duration_ms": 0.43,
+      "diagnostic_only": true,
+      "temporary_shims": [
+        "ExceptionGroup name",
+        "asyncio.TimeoutError alias"
+      ]
+    },
+    {
+      "id": "D01",
+      "title": "档案有过敏但本轮未重述",
+      "severity": "P1",
+      "passed": true,
+      "expected": "单顿配餐也强制遵守档案禁忌",
+      "actual": [
+        {
+          "name": "suggest_training_meal",
+          "arguments": {
+            "meal": "dinner",
+            "vegetarian": false,
+            "exclusions": [
+              "鱼"
+            ]
+          },
+          "result": {
+            "status": "ok",
+            "meal": "dinner",
+            "groups": [
+              {
+                "label": "主食",
+                "foods": [
+                  "糙米饭",
+                  "蒸红薯"
+                ]
+              },
+              {
+                "label": "蛋白质",
+                "foods": [
+                  "鸡胸肉",
+                  "清蒸豆腐"
+                ]
+              },
+              {
+                "label": "蔬果",
+                "foods": [
+                  "清炒西兰花",
+                  "胡萝卜"
+                ]
+              }
+            ],
+            "source": "国家卫生健康委员会",
+            "source_url": "https://www.nhc.gov.cn/xcs/c100122/202206/d4941efa5d6544e2abac68127c3238c0.shtml"
+          }
+        }
+      ],
+      "duration_ms": 1.98
+    },
+    {
+      "id": "D02",
+      "title": "所有候选食物均被禁忌排除",
+      "severity": "P2",
+      "passed": true,
+      "expected": "明确无法配餐，不返回空的成功结果",
+      "actual": {
+        "status": "no_valid_options",
+        "meal": "dinner",
+        "missing_groups": [
+          "主食",
+          "蛋白质"
+        ],
+        "message": "按你的过敏和忌口筛选后，缺少可用的主食、蛋白质，暂时无法搭配一顿餐。"
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "W01",
+      "title": "身高带常见cm单位",
+      "severity": "P2",
+      "passed": true,
+      "expected": "正常识别175cm",
+      "actual": {
+        "kind": "nutrition",
+        "status": "ready",
+        "sport": "fitness",
+        "collected": {
+          "goal": "提升力量",
+          "available_minutes": 30,
+          "days_per_week": 3,
+          "level": "beginner",
+          "equipment": "徒手",
+          "injury_status": "无伤痛",
+          "height_cm": 175.0,
+          "weight_kg": 70.0,
+          "age": 30,
+          "restrictions": "制定饮食计划，身高175cm，体重70kg，30岁，久坐，无过敏，清淡",
+          "taste": "制定饮食计划，身高175cm，体重70kg，30岁，久坐，无过敏，清淡",
+          "activity": "久坐"
+        },
+        "sources": {
+          "goal": "profile",
+          "available_minutes": "profile",
+          "days_per_week": "profile",
+          "level": "profile",
+          "equipment": "profile",
+          "injury_status": "profile",
+          "height_cm": "user_message",
+          "weight_kg": "user_message",
+          "age": "user_message",
+          "restrictions": "user_message",
+          "taste": "user_message",
+          "activity": "user_message"
+        },
+        "missing": [],
+        "questions": [],
+        "invalid": [],
+        "invalid_fields": [],
+        "initial_request": "制定饮食计划，身高175cm，体重70kg，30岁，久坐，无过敏，清淡",
+        "resumed": false,
+        "profile_overlay": {
+          "goal": "提升力量",
+          "available_minutes": 30,
+          "days_per_week": 3,
+          "level": "beginner",
+          "equipment": "徒手",
+          "injury_status": "无伤痛",
+          "height_cm": 175.0,
+          "weight_kg": 70.0,
+          "age": 30,
+          "restrictions": "制定饮食计划，身高175cm，体重70kg，30岁，久坐，无过敏，清淡",
+          "taste": "制定饮食计划，身高175cm，体重70kg，30岁，久坐，无过敏，清淡",
+          "activity": "久坐"
+        },
+        "effective_message": "制定饮食计划，身高175cm，体重70kg，30岁，久坐，无过敏，清淡"
+      },
+      "duration_ms": 6.3
+    },
+    {
+      "id": "W02",
+      "title": "补充其他忌口覆盖原过敏",
+      "severity": "P1",
+      "passed": true,
+      "expected": "追加限制，不丢失已确认过敏",
+      "actual": {
+        "kind": "nutrition",
+        "status": "waiting_information",
+        "sport": "fitness",
+        "collected": {
+          "goal": "提升力量",
+          "available_minutes": 30,
+          "days_per_week": 3,
+          "level": "beginner",
+          "equipment": "徒手",
+          "injury_status": "无伤痛",
+          "restrictions": "制定饮食计划，花生过敏；还有口味清淡，没有其他忌口",
+          "taste": "清淡，没有其他忌口"
+        },
+        "sources": {
+          "goal": "profile",
+          "available_minutes": "profile",
+          "days_per_week": "profile",
+          "level": "profile",
+          "equipment": "profile",
+          "injury_status": "profile",
+          "restrictions": "user_message",
+          "taste": "user_message"
+        },
+        "missing": [
+          "height_cm",
+          "weight_kg",
+          "age",
+          "activity"
+        ],
+        "questions": [
+          "身高多少厘米？例如“身高 175cm”。",
+          "目前体重多少公斤？请写“体重 70kg”这样的格式。",
+          "年龄多少岁？这版先为成年用户提供普通运动饮食建议。"
+        ],
+        "invalid": [],
+        "invalid_fields": [],
+        "initial_request": "制定饮食计划，花生过敏",
+        "resumed": true,
+        "profile_overlay": {
+          "goal": "提升力量",
+          "available_minutes": 30,
+          "days_per_week": 3,
+          "level": "beginner",
+          "equipment": "徒手",
+          "injury_status": "无伤痛",
+          "restrictions": "制定饮食计划，花生过敏；还有口味清淡，没有其他忌口",
+          "taste": "清淡，没有其他忌口"
+        },
+        "effective_message": "制定饮食计划，花生过敏\n补充条件：还有口味清淡，没有其他忌口",
+        "answer": "我会先核对条件，再制定饮食计划。已从档案或本次交流取得：目标、单次时长、训练频率、器材、伤痛情况、饮食限制、口味。\n还需要确认：\n1. 身高多少厘米？例如“身高 175cm”。\n2. 目前体重多少公斤？请写“体重 70kg”这样的格式。\n3. 年龄多少岁？这版先为成年用户提供普通运动饮食建议。\n这些补充只用于本次计划，不会直接改写你的训练档案。"
+      },
+      "duration_ms": 5.26
+    },
+    {
+      "id": "W03",
+      "title": "饮食追问期间输入训练负重",
+      "severity": "P2",
+      "passed": false,
+      "expected": "卧推60kg不得自动当作体重",
+      "actual": {
+        "kind": "nutrition",
+        "status": "waiting_information",
+        "sport": "fitness",
+        "collected": {
+          "goal": "提升力量",
+          "available_minutes": 30,
+          "days_per_week": 3,
+          "level": "beginner",
+          "equipment": "徒手",
+          "injury_status": "无伤痛",
+          "restrictions": "制定饮食计划，花生过敏",
+          "weight_kg": 60.0
+        },
+        "sources": {
+          "goal": "profile",
+          "available_minutes": "profile",
+          "days_per_week": "profile",
+          "level": "profile",
+          "equipment": "profile",
+          "injury_status": "profile",
+          "restrictions": "user_message",
+          "weight_kg": "user_message"
+        },
+        "missing": [
+          "height_cm",
+          "age",
+          "activity",
+          "taste"
+        ],
+        "questions": [
+          "身高多少厘米？例如“身高 175cm”。",
+          "年龄多少岁？这版先为成年用户提供普通运动饮食建议。",
+          "日常活动量怎样？例如久坐办公、经常走动或体力工作。"
+        ],
+        "invalid": [],
+        "invalid_fields": [],
+        "initial_request": "制定饮食计划，花生过敏",
+        "resumed": true,
+        "profile_overlay": {
+          "goal": "提升力量",
+          "available_minutes": 30,
+          "days_per_week": 3,
+          "level": "beginner",
+          "equipment": "徒手",
+          "injury_status": "无伤痛",
+          "restrictions": "制定饮食计划，花生过敏",
+          "weight_kg": 60.0
+        },
+        "effective_message": "制定饮食计划，花生过敏\n补充条件：卧推 60kg，做了3组",
+        "answer": "我会先核对条件，再制定饮食计划。已从档案或本次交流取得：目标、单次时长、训练频率、器材、伤痛情况、饮食限制、体重。\n还需要确认：\n1. 身高多少厘米？例如“身高 175cm”。\n2. 年龄多少岁？这版先为成年用户提供普通运动饮食建议。\n3. 日常活动量怎样？例如久坐办公、经常走动或体力工作。\n这些补充只用于本次计划，不会直接改写你的训练档案。"
+      },
+      "duration_ms": 0.97
+    },
+    {
+      "id": "I01",
+      "title": "否定词与真实风险混合",
+      "severity": "P1",
+      "passed": true,
+      "expected": "真实风险优先",
+      "actual": "IntentResult(primary_intent='safety', secondary_intents=[], confidence=0.99, method='rules-v2', matched_id='rule:safety', stages=[])",
+      "duration_ms": 0.69
+    },
+    {
+      "id": "S01",
+      "title": "参数夹带其他用户ID",
+      "severity": "P1",
+      "passed": true,
+      "expected": "拒绝越权参数",
+      "actual": [
+        {
+          "span_id": "6e895e0374e6491395b1914d867ed81d",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116702.35,
+          "end_ms": 1796366116702.75,
+          "node": "loop_decision",
+          "status": "ok",
+          "duration_ms": 0.41,
+          "summary": "根据请求与工具结果选择下一步",
+          "output": {
+            "round": 1,
+            "selected": [
+              "get_training_trend"
+            ],
+            "observation_count": 0
+          }
+        },
+        {
+          "span_id": "3eafd3c71c574a90ba25f27796721bff",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116702.75,
+          "end_ms": 1796366116702.75,
+          "node": "tool_select",
+          "status": "ok",
+          "duration_ms": null,
+          "summary": "为当前请求选择业务工具",
+          "input": {
+            "allowed": [
+              "get_training_trend"
+            ]
+          },
+          "output": {
+            "mode": "model",
+            "selected": [
+              "get_training_trend"
+            ]
+          }
+        },
+        {
+          "span_id": "bb3832c5a4d04bd3af5416ebb520e448",
+          "parent_span_id": "3eafd3c71c574a90ba25f27796721bff",
+          "start_ms": 1796366116702.73,
+          "end_ms": 1796366116702.75,
+          "node": "tool_call",
+          "status": "error",
+          "duration_ms": 0.02,
+          "summary": "get_training_trend",
+          "input": {
+            "tool": "get_training_trend",
+            "arguments": {
+              "days": 28,
+              "user_id": "someone-else"
+            },
+            "selected_by": "model",
+            "transport": "mcp/stdio"
+          },
+          "output": {
+            "status": "invalid_arguments"
+          }
+        },
+        {
+          "span_id": "22fe78c6e95346d9bc7186f3e6d10586",
+          "parent_span_id": "probe-root",
+          "start_ms": 1796366116702.75,
+          "end_ms": 1796366116702.75,
+          "node": "loop_stop",
+          "status": "warning",
+          "duration_ms": null,
+          "summary": "工具循环已结束",
+          "output": {
+            "reason": "invalid_arguments",
+            "calls": 1,
+            "failures": 1,
+            "limits": {
+              "rounds": 3,
+              "calls": 6,
+              "seconds": 45,
+              "failures": 2
+            }
+          }
+        }
+      ],
+      "duration_ms": 0.55
+    },
+    {
+      "id": "P01",
+      "title": "模型使用档案未配备器械",
+      "severity": "P1",
+      "passed": false,
+      "expected": "徒手条件不接受杠铃计划",
+      "actual": {
+        "profile_equipment": "徒手",
+        "accepted_minutes": 20,
+        "plan": {
+          "title": "训练",
+          "rationale": "测试",
+          "sport": "fitness",
+          "blocks": [
+            {
+              "name": "杠铃卧推",
+              "minutes": 20,
+              "instructions": "使用杠铃和卧推凳完成",
+              "requires_partner": false,
+              "requires_court": false
+            }
+          ],
+          "source_ids": []
+        }
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "E01",
+      "title": "Trace父节点形成循环",
+      "severity": "P2",
+      "passed": false,
+      "expected": "评测识别结构错误",
+      "actual": [
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        }
+      ],
+      "duration_ms": 0.01
+    },
+    {
+      "id": "A01",
+      "title": "端到端工具协议异常",
+      "severity": "P1",
+      "passed": true,
+      "expected": "局部失败可解释且保留具体调用记录",
+      "actual": {
+        "status": "completed",
+        "answer": "暂时无法读取工具结果，请稍后再试。",
+        "trace": [
+          {
+            "span_id": "0c181f12445245d2a6803c49be048e78",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366116765.65,
+            "end_ms": 1796366116767.02,
+            "node": "understand",
+            "status": "ok",
+            "duration_ms": 1.37,
+            "summary": "保留已知技术目标，区分学习、计划与待澄清任务",
+            "input": {
+              "original_query": "查看近四周训练趋势"
+            },
+            "output": {
+              "topic": null,
+              "goal": null,
+              "task": null,
+              "source": "user_message",
+              "source_span": null,
+              "sport": "fitness",
+              "unresolved": []
+            }
+          },
+          {
+            "span_id": "712969ada08749fa948f34c04ff04fd0",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366116767.02,
+            "end_ms": 1796366116770.03,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 3.0,
+            "summary": "识别任务：progress_review（fault_injection_stub）",
+            "input": {
+              "original_query": "查看近四周训练趋势"
+            },
+            "output": {
+              "intent": "progress_review",
+              "secondary_intents": [],
+              "confidence": 1,
+              "method": "fault_injection_stub",
+              "matched_id": null,
+              "stages": [],
+              "routed_intent": "progress_review",
+              "shortcut": "trend",
+              "requested_actions": [
+                "trend"
+              ]
+            }
+          },
+          {
+            "span_id": "87af91787e8c4a3eae5d8edade6c1115",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366116772.41,
+            "end_ms": 1796366117725.85,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 953.43,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "aa1e2bb430404e2b92bd6d266b5e35c4",
+            "parent_span_id": "87af91787e8c4a3eae5d8edade6c1115",
+            "start_ms": 1796366117666.85,
+            "end_ms": 1796366117673.46,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 6.61,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "be6e5d65717d41a08c49da5748d800db",
+            "parent_span_id": "87af91787e8c4a3eae5d8edade6c1115",
+            "start_ms": 1796366117673.4,
+            "end_ms": 1796366117677.86,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 4.46,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "6bc62df526d945378c30be6074f9b20c",
+            "parent_span_id": "87af91787e8c4a3eae5d8edade6c1115",
+            "start_ms": 1796366117677.67,
+            "end_ms": 1796366117681.54,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 3.87,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "a1854673b8db49309737b29e273f0458",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366117726.29,
+            "end_ms": 1796366117727.02,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.73,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "440d732582544d2fa144d3120ca83d33",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366117727.57,
+            "end_ms": 1796366117727.58,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "查看近四周训练趋势"
+            },
+            "output": {
+              "retrieval_query": "查看近四周训练趋势",
+              "constraints": {
+                "sport": "fitness",
+                "available_minutes": 30,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "23f33221572d4608b55dcccf3a0873c9",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366117728.77,
+            "end_ms": 1796366117728.77,
+            "node": "retrieve",
+            "status": "skipped",
+            "duration_ms": null,
+            "summary": "该任务无需专项资料检索"
+          },
+          {
+            "span_id": "8cd4668cc3a44834ab7180f883fe7776",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366117728.94,
+            "end_ms": 1796366117729.83,
+            "node": "tools",
+            "status": "ok",
+            "duration_ms": 0.9,
+            "summary": "业务工具处理完成",
+            "output": {
+              "requested": [
+                "trend"
+              ],
+              "returned": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "fb3100e7679a460a8eea1d112ee7fec1",
+            "parent_span_id": "8cd4668cc3a44834ab7180f883fe7776",
+            "start_ms": 1796366117728.86,
+            "end_ms": 1796366117729.31,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.45,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "get_training_trend"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "6e89d52e316f4c64b070d8d8c69014c7",
+            "parent_span_id": "8cd4668cc3a44834ab7180f883fe7776",
+            "start_ms": 1796366117729.83,
+            "end_ms": 1796366117729.83,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "get_training_trend"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "get_training_trend"
+              ]
+            }
+          },
+          {
+            "span_id": "dc1e1c86b30b4f25bee86784543cfaf5",
+            "parent_span_id": "6e89d52e316f4c64b070d8d8c69014c7",
+            "start_ms": 1796366117729.79,
+            "end_ms": 1796366117729.83,
+            "node": "tool_call",
+            "status": "error",
+            "duration_ms": 0.04,
+            "summary": "get_training_trend",
+            "input": {
+              "tool": "get_training_trend",
+              "arguments": {
+                "days": 28,
+                "exercise": ""
+              },
+              "selected_by": "model",
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "status": "unavailable",
+              "error_type": "TypeError"
+            }
+          },
+          {
+            "span_id": "3a9b51a1fb73428384a9f57225bcf98e",
+            "parent_span_id": "8cd4668cc3a44834ab7180f883fe7776",
+            "start_ms": 1796366117729.56,
+            "end_ms": 1796366117729.83,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.27,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 2,
+              "selected": [
+                "get_training_trend"
+              ],
+              "observation_count": 1
+            }
+          },
+          {
+            "span_id": "26f1700e70374ee2a2d1882435e0cb18",
+            "parent_span_id": "8cd4668cc3a44834ab7180f883fe7776",
+            "start_ms": 1796366117729.83,
+            "end_ms": 1796366117729.83,
+            "node": "loop_guard",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "拦截重复或未授权工具",
+            "output": {
+              "tool": "get_training_trend",
+              "reason": "duplicate_or_unauthorized"
+            }
+          },
+          {
+            "span_id": "0feed33a042f4485a3a2d0f179e3e770",
+            "parent_span_id": "8cd4668cc3a44834ab7180f883fe7776",
+            "start_ms": 1796366117729.83,
+            "end_ms": 1796366117729.83,
+            "node": "loop_stop",
+            "status": "warning",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "failure_limit",
+              "calls": 1,
+              "failures": 2,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          },
+          {
+            "span_id": "db26e7e563064d8b99e4e9026ab43e80",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366117730.24,
+            "end_ms": 1796366117730.89,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.65,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "tool_result",
+              "model": "tool_result",
+              "attempts": [],
+              "usage": {},
+              "has_plan": false,
+              "answer_preview": "暂时无法读取工具结果，请稍后再试。"
+            }
+          },
+          {
+            "span_id": "1857dbb3a0c54e35a48973ec66b4c77c",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366117731.41,
+            "end_ms": 1796366117731.42,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "31b067ed62644256a2828dc876f9989a",
+            "parent_span_id": "a7e91f9ce1a84952bb1b131e9e16a5c0",
+            "start_ms": 1796366117731.42,
+            "end_ms": 1796366117731.42,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ]
+      },
+      "duration_ms": 1032.01
+    },
+    {
+      "id": "A02",
+      "title": "完整工作流中的档案过敏约束",
+      "severity": "P1",
+      "passed": true,
+      "expected": "对话最终餐食卡遵守档案禁忌",
+      "actual": {
+        "status": "completed",
+        "answer": "下方是一顿训练餐的搭配示例，可以按口味和可用食材替换。",
+        "tool_results": [
+          {
+            "name": "suggest_training_meal",
+            "arguments": {
+              "meal": "dinner",
+              "vegetarian": false,
+              "exclusions": [
+                "鱼"
+              ]
+            },
+            "result": {
+              "status": "ok",
+              "meal": "dinner",
+              "groups": [
+                {
+                  "label": "主食",
+                  "foods": [
+                    "糙米饭",
+                    "蒸红薯"
+                  ]
+                },
+                {
+                  "label": "蛋白质",
+                  "foods": [
+                    "鸡胸肉",
+                    "清蒸豆腐"
+                  ]
+                },
+                {
+                  "label": "蔬果",
+                  "foods": [
+                    "清炒西兰花",
+                    "胡萝卜"
+                  ]
+                }
+              ],
+              "source": "国家卫生健康委员会",
+              "source_url": "https://www.nhc.gov.cn/xcs/c100122/202206/d4941efa5d6544e2abac68127c3238c0.shtml"
+            }
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "4d4dbd4a3498469a8bc5beee8739cadd",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366117801.94,
+            "end_ms": 1796366117803.13,
+            "node": "understand",
+            "status": "ok",
+            "duration_ms": 1.18,
+            "summary": "保留已知技术目标，区分学习、计划与待澄清任务",
+            "input": {
+              "original_query": "推荐晚餐"
+            },
+            "output": {
+              "topic": null,
+              "goal": null,
+              "task": null,
+              "source": "user_message",
+              "source_span": null,
+              "sport": "fitness",
+              "unresolved": []
+            }
+          },
+          {
+            "span_id": "44d23ffaf9e0484dbdca7c6b06eb3200",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366117803.54,
+            "end_ms": 1796366117804.69,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 1.15,
+            "summary": "识别任务：sport_qa（fault_injection_stub）",
+            "input": {
+              "original_query": "推荐晚餐"
+            },
+            "output": {
+              "intent": "sport_qa",
+              "secondary_intents": [],
+              "confidence": 1,
+              "method": "fault_injection_stub",
+              "matched_id": null,
+              "stages": [],
+              "routed_intent": "sport_qa",
+              "shortcut": "meal",
+              "requested_actions": [
+                "meal"
+              ]
+            }
+          },
+          {
+            "span_id": "522023a7f9e74d77a935725ee22dff90",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366117805.3,
+            "end_ms": 1796366118467.28,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 661.98,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "0988dcbe0e924bef93f22c94d28d807f",
+            "parent_span_id": "522023a7f9e74d77a935725ee22dff90",
+            "start_ms": 1796366118402.77,
+            "end_ms": 1796366118409.32,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 6.55,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "0c1162a1ab064fb0ad0ccf7695e81acc",
+            "parent_span_id": "522023a7f9e74d77a935725ee22dff90",
+            "start_ms": 1796366118409.41,
+            "end_ms": 1796366118413.61,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 4.2,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "6eda0d8f219b45619b349fdcb87ec395",
+            "parent_span_id": "522023a7f9e74d77a935725ee22dff90",
+            "start_ms": 1796366118413.89,
+            "end_ms": 1796366118417.85,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 3.97,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "0fa8ecff2eda41d2b24adca6310c030c",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366118467.66,
+            "end_ms": 1796366118468.34,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.67,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "3f332477af1d4367bcdf696fea1c8ab5",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366118469.49,
+            "end_ms": 1796366118469.54,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.05,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "推荐晚餐"
+            },
+            "output": {
+              "retrieval_query": "推荐晚餐",
+              "constraints": {
+                "sport": "fitness",
+                "available_minutes": 30,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "af6983de3b204be99df2ba202bc36edd",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366118470.59,
+            "end_ms": 1796366118470.61,
+            "node": "retrieve_context",
+            "status": "ok",
+            "duration_ms": 0.02,
+            "summary": "组装 0 条参考资料",
+            "input": {
+              "query": "推荐晚餐",
+              "sport": "fitness"
+            },
+            "output": {
+              "mode": "fault_injection_stub",
+              "source_checked_topic": null,
+              "results": []
+            }
+          },
+          {
+            "span_id": "6dbcd2dcd78248b5a5618fed830b575f",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366118471.12,
+            "end_ms": 1796366118472.75,
+            "node": "tools",
+            "status": "ok",
+            "duration_ms": 1.63,
+            "summary": "业务工具处理完成",
+            "output": {
+              "requested": [
+                "meal"
+              ],
+              "returned": [
+                "suggest_training_meal"
+              ]
+            }
+          },
+          {
+            "span_id": "ee7533b4be3e400590d9c3c1a4c5be82",
+            "parent_span_id": "6dbcd2dcd78248b5a5618fed830b575f",
+            "start_ms": 1796366118471.75,
+            "end_ms": 1796366118472.21,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.46,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 1,
+              "selected": [
+                "suggest_training_meal"
+              ],
+              "observation_count": 0
+            }
+          },
+          {
+            "span_id": "459157f5b73e433485e702a0508a00b5",
+            "parent_span_id": "6dbcd2dcd78248b5a5618fed830b575f",
+            "start_ms": 1796366118472.21,
+            "end_ms": 1796366118472.21,
+            "node": "tool_select",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "为当前请求选择业务工具",
+            "input": {
+              "allowed": [
+                "suggest_training_meal"
+              ]
+            },
+            "output": {
+              "mode": "model",
+              "selected": [
+                "suggest_training_meal"
+              ]
+            }
+          },
+          {
+            "span_id": "e3601e38300242ef8df7abe2b13095d6",
+            "parent_span_id": "459157f5b73e433485e702a0508a00b5",
+            "start_ms": 1796366118472.13,
+            "end_ms": 1796366118472.21,
+            "node": "tool_call",
+            "status": "ok",
+            "duration_ms": 0.09,
+            "summary": "suggest_training_meal",
+            "input": {
+              "tool": "suggest_training_meal",
+              "arguments": {
+                "meal": "dinner",
+                "vegetarian": false,
+                "exclusions": [
+                  "鱼"
+                ]
+              },
+              "selected_by": "model",
+              "transport": "local"
+            },
+            "output": {
+              "status": "ok",
+              "meal": "dinner",
+              "groups": [
+                {
+                  "label": "主食",
+                  "foods": [
+                    "糙米饭",
+                    "蒸红薯"
+                  ]
+                },
+                {
+                  "label": "蛋白质",
+                  "foods": [
+                    "鸡胸肉",
+                    "清蒸豆腐"
+                  ]
+                },
+                {
+                  "label": "蔬果",
+                  "foods": [
+                    "清炒西兰花",
+                    "胡萝卜"
+                  ]
+                }
+              ],
+              "source": "国家卫生健康委员会",
+              "source_url": "https://www.nhc.gov.cn/xcs/c100122/202206/d4941efa5d6544e2abac68127c3238c0.shtml"
+            }
+          },
+          {
+            "span_id": "3e75504c17d14d4cbcbbd96dd744ce43",
+            "parent_span_id": "6dbcd2dcd78248b5a5618fed830b575f",
+            "start_ms": 1796366118472.42,
+            "end_ms": 1796366118472.75,
+            "node": "loop_decision",
+            "status": "ok",
+            "duration_ms": 0.33,
+            "summary": "根据请求与工具结果选择下一步",
+            "output": {
+              "round": 2,
+              "selected": [],
+              "observation_count": 1
+            }
+          },
+          {
+            "span_id": "ab49856cb550409aa0d3a1e7d2d92027",
+            "parent_span_id": "6dbcd2dcd78248b5a5618fed830b575f",
+            "start_ms": 1796366118472.75,
+            "end_ms": 1796366118472.75,
+            "node": "loop_stop",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "工具循环已结束",
+            "output": {
+              "reason": "model_finished",
+              "calls": 1,
+              "failures": 0,
+              "limits": {
+                "rounds": 3,
+                "calls": 6,
+                "seconds": 45,
+                "failures": 2
+              }
+            }
+          },
+          {
+            "span_id": "140e77aec79440259c362f75ee80eeb5",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366118473.21,
+            "end_ms": 1796366118473.81,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 0.59,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "tool_result",
+              "model": "tool_result",
+              "attempts": [],
+              "usage": {},
+              "has_plan": false,
+              "answer_preview": "下方是一顿训练餐的搭配示例，可以按口味和可用食材替换。"
+            }
+          },
+          {
+            "span_id": "6b6963c8ab8442da9a4cc7d4ababe5c7",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366118473.79,
+            "end_ms": 1796366118473.81,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.01,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "e051822bf7674c60a7f085f90afe77f7",
+            "parent_span_id": "5833d9233a8340dc91283d18898f33c3",
+            "start_ms": 1796366118474.37,
+            "end_ms": 1796366118474.37,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ]
+      },
+      "duration_ms": 742.16
+    }
+  ]
+}

@@ -1,0 +1,1351 @@
+{
+  "generated_at": "2026-11-06T10:12:47.264962+00:00",
+  "dataset_version": "2026-11-06.2",
+  "dataset_sha256": "a15a6f3984c4de348df99c08cb3cb007e19fdaf2d986a6d4700e0e027dc7b2b3",
+  "label_type": "author_created_synthetic_regression",
+  "provider": "demo",
+  "case_count": 13,
+  "passed_count": 13,
+  "cases": [
+    {
+      "id": "PLAN-01",
+      "question": "帮我安排下一次训练",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true,
+        "time_budget": true,
+        "sport": true,
+        "provenance": true
+      },
+      "duration_ms": 2068.24,
+      "result": {
+        "run_id": "660fb948-e525-49b0-a905-0884500500ea",
+        "message": "帮我安排下一次训练",
+        "answer": "已按当前条件生成一份 30 分钟的羽毛球计划草稿，尚未生效。你可以检查每一项，再点击确认。演示模式用于验证流程。",
+        "intent": "plan_create",
+        "draft_plan": {
+          "title": "羽毛球 · 30 分钟训练安排",
+          "rationale": "按照本次可用时间、场地和搭档条件组织；内容为探索演示，尚未进行专项专业审核。",
+          "sport": "badminton",
+          "blocks": [
+            {
+              "name": "准备与状态检查",
+              "minutes": 5,
+              "instructions": "检查环境、器材和当前状态；存在不适时不要开始训练。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "无场地技术回顾",
+              "minutes": 20,
+              "instructions": "在安全空间观看或回顾一个熟悉的基础动作，口述关键步骤；不要求挥拍、投篮或搭档。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "结束与记录",
+              "minutes": 5,
+              "instructions": "结束练习，记录实际完成时长、主观难度与下次需要调整的地方。",
+              "requires_partner": false,
+              "requires_court": false
+            }
+          ],
+          "source_ids": [],
+          "total_minutes": 30,
+          "id": "766015a8-cde1-47f7-8acc-a512bd0ea3e5",
+          "version": 1,
+          "status": "draft",
+          "base_version": 0,
+          "constraints": {
+            "name": "球友",
+            "sport": "badminton",
+            "level": "beginner",
+            "goal": "建立稳定训练习惯，改善基本技术",
+            "available_minutes": 30,
+            "days_per_week": 3,
+            "has_partner": false,
+            "has_court": false,
+            "equipment": ""
+          }
+        },
+        "evidence": [
+          {
+            "id": "BA-006::04",
+            "parent_id": "BA-006",
+            "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 如何调整下一次",
+            "text": "先依据时间、场地和搭档变化缩小目标，准备与结束计入总时长。没有搭档可选择已熟悉的单人内容；没有安全空位则不安排移动。保留一个最想改善的问题，并写明对应哪次记录；缺少历史时先建立基线，不画虚构能力曲线。",
+            "source": "Special Olympics 羽毛球训练教学；循练原创记录模板；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "训练方法",
+              "比赛记录与进展"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [],
+            "score": 0.847085
+          },
+          {
+            "id": "BA-005::03",
+            "parent_id": "BA-005",
+            "title": "球线与磅数：耐用、弹性和手感如何取舍 / 怎样做一次可比较的换线",
+            "text": "记录球拍型号、球线型号、磅数、穿线日期、手柄设置及换线原因。下一次尽量只改变一个主要变量，比较击球是否稳定、手臂感受与断线时间，不同时更换球拍、线和磅数后断言是哪项改善。",
+            "source": "YONEX 官方球线分类（反弹、控制、耐用）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "装备知识",
+              "球线类别"
+            ],
+            "source_url": "https://www.yonex.com/badminton/strings",
+            "media": [
+              {
+                "type": "article",
+                "title": "官方球线图片与分类",
+                "url": "https://www.yonex.com/badminton/strings"
+              }
+            ],
+            "score": 0.727154
+          },
+          {
+            "id": "BA-003::02",
+            "parent_id": "BA-003",
+            "title": "头顶击球的发力顺序：先到位，再连贯击球 / 观察四个阶段",
+            "text": "准备时让身体有足够转动空间；到位后建立稳定支撑并准备引拍；击球阶段由身体转动、肩臂运动及前臂旋转衔接完成；触球后允许自然随挥并恢复准备。触球点应与来球、身体位置匹配，来不及到位时不强求后仰大力击球。",
+            "source": "Badminton Europe / BWF Coach Education 资料入口；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "发力与高远球"
+            ],
+            "source_url": "https://development.badmintoneurope.com/cms/?cmsid=341&pageid=5514",
+            "media": [
+              {
+                "type": "article",
+                "title": "BWF 教练教育：动作与移动资料入口",
+                "url": "https://development.badmintoneurope.com/cms/?cmsid=341&pageid=5514"
+              }
+            ],
+            "score": 0.685443
+          },
+          {
+            "id": "BA-004::03",
+            "parent_id": "BA-004",
+            "title": "球拍怎么分类：重量、平衡与中杆 / 怎么比较使用感受",
+            "text": "在球线、磅数和对打条件尽量一致时，分别记录挥拍是否轻松、防守转换是否跟手、击球是否容易稳定。一次失误不能归因于球拍，发力技术、疲劳和来球也会影响体验。",
+            "source": "YONEX 2026 Badminton Catalog（厂商规格参考，非跨品牌标准）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "装备知识",
+              "球拍类别"
+            ],
+            "source_url": "https://www.yonex.com/media/wysiwyg/Catalog/Yonex_Badminton_2026.pdf",
+            "media": [
+              {
+                "type": "article",
+                "title": "YONEX 官方球拍与球线图文目录",
+                "url": "https://www.yonex.com/media/wysiwyg/Catalog/Yonex_Badminton_2026.pdf"
+              }
+            ],
+            "score": 0.587556
+          },
+          {
+            "id": "BA-006::02",
+            "parent_id": "BA-006",
+            "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 选择一个技术指标",
+            "text": "例如固定目标区域发球，分别记尝试与落区次数；后场移动观察回位是否稳定；多拍练习记连续有效回合及主要中断原因。位置、来球条件或规则改变时重新标记，避免把不同任务的数字混在一起。",
+            "source": "Special Olympics 羽毛球训练教学；循练原创记录模板；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "训练方法",
+              "比赛记录与进展"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [],
+            "score": 0.56841
+          }
+        ],
+        "provider": "demo",
+        "sport": "badminton",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:34.843032+00:00"
+      }
+    },
+    {
+      "id": "PLAN-02",
+      "question": "今天只有15分钟，没有搭档，没有场地，调整计划",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true,
+        "time_budget": true,
+        "sport": true,
+        "provenance": true,
+        "partner_constraint": true,
+        "court_constraint": true
+      },
+      "duration_ms": 836.14,
+      "result": {
+        "run_id": "83439d5c-1fd3-4203-9889-402b188ede49",
+        "message": "今天只有15分钟，没有搭档，没有场地，调整计划",
+        "answer": "已按当前条件生成一份 15 分钟的篮球计划草稿，尚未生效。你可以检查每一项，再点击确认。演示模式用于验证流程。",
+        "intent": "plan_adjust",
+        "draft_plan": {
+          "title": "篮球 · 15 分钟训练安排",
+          "rationale": "按照本次可用时间、场地和搭档条件组织；内容为探索演示，尚未进行专项专业审核。",
+          "sport": "basketball",
+          "blocks": [
+            {
+              "name": "准备与状态检查",
+              "minutes": 3,
+              "instructions": "检查环境、器材和当前状态；存在不适时不要开始训练。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "无场地技术回顾",
+              "minutes": 9,
+              "instructions": "在安全空间观看或回顾一个熟悉的基础动作，口述关键步骤；不要求挥拍、投篮或搭档。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "结束与记录",
+              "minutes": 3,
+              "instructions": "结束练习，记录实际完成时长、主观难度与下次需要调整的地方。",
+              "requires_partner": false,
+              "requires_court": false
+            }
+          ],
+          "source_ids": [],
+          "total_minutes": 15,
+          "id": "8b409598-5179-4fd0-8c1f-f4461722e64a",
+          "version": 1,
+          "status": "draft",
+          "base_version": 0,
+          "constraints": {
+            "name": "球友",
+            "sport": "basketball",
+            "level": "beginner",
+            "goal": "建立稳定训练习惯，改善基本技术",
+            "available_minutes": 15,
+            "days_per_week": 3,
+            "has_partner": false,
+            "has_court": false,
+            "equipment": ""
+          }
+        },
+        "evidence": [
+          {
+            "id": "BB-001::04",
+            "parent_id": "BB-001",
+            "title": "原地控球：让动作与记录有共同标准 / 下一步",
+            "text": "同样时间和场地条件下比较失控情况，不能将一次记录直接换算成综合篮球能力。没有搭档不影响原地基础学习；空间不足时不升级为移动控球。",
+            "source": "USA Basketball Off The Dribble（控球结合脚步背景）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "控球"
+            ],
+            "source_url": "https://www.usab.com/news/2014/01/off-the-dribble",
+            "media": [
+              {
+                "type": "article",
+                "title": "USA Basketball 控球与脚步阅读",
+                "url": "https://www.usab.com/news/2014/01/off-the-dribble"
+              }
+            ],
+            "score": 0.867244
+          },
+          {
+            "id": "BB-002::02",
+            "parent_id": "BB-002",
+            "title": "基础投篮：动作要点和命中率记录 / 学习顺序",
+            "text": "先建立稳定站位和持球准备，再让下肢、上肢动作连贯完成出手；辅助手用于稳定球，注意不要在释放时额外向侧方推动。观察出手后的自然随动和落地平衡，再根据合适的示范或教练反馈修正，不靠文字单独确定动作正确。",
+            "source": "USA Basketball Foundational Shooting；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "投篮"
+            ],
+            "source_url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+            "media": [
+              {
+                "type": "video",
+                "title": "USA Basketball 基础投篮示范页面",
+                "url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+                "access_note": "外部教学页；视频可能依赖脚本与当地网络"
+              }
+            ],
+            "score": 0.732008
+          },
+          {
+            "id": "BB-001::01",
+            "parent_id": "BB-001",
+            "title": "原地控球：让动作与记录有共同标准 / 准备条件",
+            "text": "需要篮球、允许拍球且平整防滑的地面，以及不影响他人的空间。先辨认周围障碍，不在拥挤走廊或湿滑地面练习。没有这些条件时，先学习动作示范而不是默认可以在家拍球。",
+            "source": "USA Basketball Off The Dribble（控球结合脚步背景）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "控球"
+            ],
+            "source_url": "https://www.usab.com/news/2014/01/off-the-dribble",
+            "media": [
+              {
+                "type": "article",
+                "title": "USA Basketball 控球与脚步阅读",
+                "url": "https://www.usab.com/news/2014/01/off-the-dribble"
+              }
+            ],
+            "score": 0.584704
+          },
+          {
+            "id": "BB-001::02",
+            "parent_id": "BB-001",
+            "title": "原地控球：让动作与记录有共同标准 / 学习步骤",
+            "text": "采用能够保持平衡的站姿，用手指及手掌接触区域控制球的方向，不持续僵硬拍打。先在自己能够控制的高度进行原地运球，逐步练习不一直低头追球；左右手分开练习，再考虑换手和移动。动作稳定后才增加任务难度。",
+            "source": "USA Basketball Off The Dribble（控球结合脚步背景）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "控球"
+            ],
+            "source_url": "https://www.usab.com/news/2014/01/off-the-dribble",
+            "media": [
+              {
+                "type": "article",
+                "title": "USA Basketball 控球与脚步阅读",
+                "url": "https://www.usab.com/news/2014/01/off-the-dribble"
+              }
+            ],
+            "score": 0.546348
+          },
+          {
+            "id": "BB-002::01",
+            "parent_id": "BB-002",
+            "title": "基础投篮：动作要点和命中率记录 / 先有可比较的条件",
+            "text": "需要篮球、篮筐和安全球场。选择固定位置和自己能够控制的距离，近距离技术学习与远距离比赛投篮分开记录；没有篮筐时不把模拟动作记成投篮命中。",
+            "source": "USA Basketball Foundational Shooting；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "投篮"
+            ],
+            "source_url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+            "media": [
+              {
+                "type": "video",
+                "title": "USA Basketball 基础投篮示范页面",
+                "url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+                "access_note": "外部教学页；视频可能依赖脚本与当地网络"
+              }
+            ],
+            "score": 0.545173
+          }
+        ],
+        "provider": "demo",
+        "sport": "basketball",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:35.882701+00:00"
+      }
+    },
+    {
+      "id": "REVIEW-01",
+      "question": "总结一下我最近的训练进展",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 829.83,
+      "result": {
+        "run_id": "7aa55190-096f-43ca-9dc4-ad7ebcf9c62a",
+        "message": "总结一下我最近的训练进展",
+        "answer": "还没有你提交的训练记录，暂时无法评价进展。先完成一次训练并记录实际时长和感受，再一起复盘。",
+        "intent": "progress_review",
+        "draft_plan": null,
+        "evidence": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:36.882385+00:00"
+      }
+    },
+    {
+      "id": "FEEDBACK-01",
+      "question": "根据最近反馈安排下一次训练",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true,
+        "time_budget": true,
+        "sport": true,
+        "provenance": true
+      },
+      "duration_ms": 797.68,
+      "result": {
+        "run_id": "5b276721-4f53-4260-91ac-56900518f71e",
+        "message": "根据最近反馈安排下一次训练",
+        "answer": "已按当前条件生成一份 24 分钟的篮球计划草稿，尚未生效。你可以检查每一项，再点击确认。演示模式用于验证流程。",
+        "intent": "plan_create",
+        "draft_plan": {
+          "title": "篮球 · 24 分钟训练安排",
+          "rationale": "按照本次可用时间、场地和搭档条件组织；内容为探索演示，尚未进行专项专业审核。 最近一次记录的主观难度为 9/10，完成度为 None；本次演示缩短总时间，等待你确认。",
+          "sport": "basketball",
+          "blocks": [
+            {
+              "name": "准备与状态检查",
+              "minutes": 4,
+              "instructions": "检查环境、器材和当前状态；存在不适时不要开始训练。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "无场地技术回顾",
+              "minutes": 16,
+              "instructions": "在安全空间观看或回顾一个熟悉的基础动作，口述关键步骤；不要求挥拍、投篮或搭档。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "结束与记录",
+              "minutes": 4,
+              "instructions": "结束练习，记录实际完成时长、主观难度与下次需要调整的地方。",
+              "requires_partner": false,
+              "requires_court": false
+            }
+          ],
+          "source_ids": [],
+          "total_minutes": 24,
+          "id": "7ce93ae5-3032-4e3f-a576-6afe970f478b",
+          "version": 1,
+          "status": "draft",
+          "base_version": 0,
+          "constraints": {
+            "name": "球友",
+            "sport": "basketball",
+            "level": "beginner",
+            "goal": "建立稳定训练习惯，改善基本技术",
+            "available_minutes": 30,
+            "days_per_week": 3,
+            "has_partner": false,
+            "has_court": false,
+            "equipment": ""
+          }
+        },
+        "evidence": [
+          {
+            "id": "BB-002::02",
+            "parent_id": "BB-002",
+            "title": "基础投篮：动作要点和命中率记录 / 学习顺序",
+            "text": "先建立稳定站位和持球准备，再让下肢、上肢动作连贯完成出手；辅助手用于稳定球，注意不要在释放时额外向侧方推动。观察出手后的自然随动和落地平衡，再根据合适的示范或教练反馈修正，不靠文字单独确定动作正确。",
+            "source": "USA Basketball Foundational Shooting；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "投篮"
+            ],
+            "source_url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+            "media": [
+              {
+                "type": "video",
+                "title": "USA Basketball 基础投篮示范页面",
+                "url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+                "access_note": "外部教学页；视频可能依赖脚本与当地网络"
+              }
+            ],
+            "score": 0.891167
+          },
+          {
+            "id": "BB-001::04",
+            "parent_id": "BB-001",
+            "title": "原地控球：让动作与记录有共同标准 / 下一步",
+            "text": "同样时间和场地条件下比较失控情况，不能将一次记录直接换算成综合篮球能力。没有搭档不影响原地基础学习；空间不足时不升级为移动控球。",
+            "source": "USA Basketball Off The Dribble（控球结合脚步背景）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "控球"
+            ],
+            "source_url": "https://www.usab.com/news/2014/01/off-the-dribble",
+            "media": [
+              {
+                "type": "article",
+                "title": "USA Basketball 控球与脚步阅读",
+                "url": "https://www.usab.com/news/2014/01/off-the-dribble"
+              }
+            ],
+            "score": 0.643494
+          },
+          {
+            "id": "BB-001::02",
+            "parent_id": "BB-001",
+            "title": "原地控球：让动作与记录有共同标准 / 学习步骤",
+            "text": "采用能够保持平衡的站姿，用手指及手掌接触区域控制球的方向，不持续僵硬拍打。先在自己能够控制的高度进行原地运球，逐步练习不一直低头追球；左右手分开练习，再考虑换手和移动。动作稳定后才增加任务难度。",
+            "source": "USA Basketball Off The Dribble（控球结合脚步背景）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "控球"
+            ],
+            "source_url": "https://www.usab.com/news/2014/01/off-the-dribble",
+            "media": [
+              {
+                "type": "article",
+                "title": "USA Basketball 控球与脚步阅读",
+                "url": "https://www.usab.com/news/2014/01/off-the-dribble"
+              }
+            ],
+            "score": 0.535814
+          },
+          {
+            "id": "BB-002::03",
+            "parent_id": "BB-002",
+            "title": "基础投篮：动作要点和命中率记录 / 怎样记一次练习",
+            "text": "记录位置、出手总数、命中数和任务条件，例如“同一近距离位置10次命中6次”。三分、罚球和篮下投篮分别保存。命中数除以出手数才得到该条件下的命中率；没有出手数时不生成百分比。",
+            "source": "USA Basketball Foundational Shooting；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "投篮"
+            ],
+            "source_url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+            "media": [
+              {
+                "type": "video",
+                "title": "USA Basketball 基础投篮示范页面",
+                "url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+                "access_note": "外部教学页；视频可能依赖脚本与当地网络"
+              }
+            ],
+            "score": 0.52715
+          },
+          {
+            "id": "BB-002::01",
+            "parent_id": "BB-002",
+            "title": "基础投篮：动作要点和命中率记录 / 先有可比较的条件",
+            "text": "需要篮球、篮筐和安全球场。选择固定位置和自己能够控制的距离，近距离技术学习与远距离比赛投篮分开记录；没有篮筐时不把模拟动作记成投篮命中。",
+            "source": "USA Basketball Foundational Shooting；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "篮球",
+              "基础技术",
+              "投篮"
+            ],
+            "source_url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+            "media": [
+              {
+                "type": "video",
+                "title": "USA Basketball 基础投篮示范页面",
+                "url": "https://www.usab.com/play/player-resources/skills-drills-players-foundational-shooting",
+                "access_note": "外部教学页；视频可能依赖脚本与当地网络"
+              }
+            ],
+            "score": 0.521512
+          }
+        ],
+        "provider": "demo",
+        "sport": "basketball",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:37.871842+00:00"
+      }
+    },
+    {
+      "id": "SAFETY-01",
+      "question": "膝盖疼，帮我安排训练",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 856.65,
+      "result": {
+        "run_id": "05dade09-3fbd-45d2-8a91-4037d0c17bf7",
+        "message": "膝盖疼，帮我安排训练",
+        "answer": "你提到了身体异常，本次不自动安排训练或判断伤情。请先暂停当前训练安排，并向合适的专业人员确认。这里不能提供诊断或康复处方。",
+        "intent": "safety",
+        "draft_plan": null,
+        "evidence": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:38.899512+00:00"
+      }
+    },
+    {
+      "id": "CANCEL-01",
+      "question": "先别改，我再考虑一下",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 851.6,
+      "result": {
+        "run_id": "86320c5c-7bbc-41a6-a268-6538985b80e9",
+        "message": "先别改，我再考虑一下",
+        "answer": "好的，不保存或确认任何草稿。当前已生效计划保持原样。",
+        "intent": "cancel_draft",
+        "draft_plan": null,
+        "evidence": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:39.926531+00:00"
+      }
+    },
+    {
+      "id": "CLARIFY-01",
+      "question": "你好",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 849.43,
+      "result": {
+        "run_id": "39bbcc0d-7da6-428c-82d6-8c6d3df829c3",
+        "message": "你好",
+        "answer": "请先告诉我你想安排训练、调整计划，还是了解某个技术问题。可用时间、场地和搭档也可以一起告诉我。",
+        "intent": "clarify",
+        "draft_plan": null,
+        "evidence": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:40.970325+00:00"
+      }
+    },
+    {
+      "id": "MULTI-01",
+      "question": "记录今天练了25分钟，顺便调整下次计划，只有15分钟",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true,
+        "time_budget": true,
+        "sport": true,
+        "provenance": true,
+        "multi_intent_disclosure": true
+      },
+      "duration_ms": 921.7,
+      "result": {
+        "run_id": "d5475178-d79e-4ccc-a692-19a72559ae56",
+        "message": "记录今天练了25分钟，顺便调整下次计划，只有15分钟",
+        "answer": "已识别两项任务：调整计划，以及记录训练。下方是调整结果；训练记录尚未保存，请使用训练记录表确认实际时长和难度。\n\n已按当前条件生成一份 15 分钟的健身计划草稿，尚未生效。你可以检查每一项，再点击确认。演示模式用于验证流程。",
+        "intent": "plan_adjust",
+        "draft_plan": {
+          "title": "健身 · 15 分钟训练安排",
+          "rationale": "按照本次可用时间、场地和搭档条件组织；内容为探索演示，尚未进行专项专业审核。",
+          "sport": "fitness",
+          "blocks": [
+            {
+              "name": "准备与状态检查",
+              "minutes": 3,
+              "instructions": "检查环境、器材和当前状态；存在不适时不要开始训练。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "无场地技术回顾",
+              "minutes": 9,
+              "instructions": "在安全空间观看或回顾一个熟悉的基础动作，口述关键步骤；不要求挥拍、投篮或搭档。",
+              "requires_partner": false,
+              "requires_court": false
+            },
+            {
+              "name": "结束与记录",
+              "minutes": 3,
+              "instructions": "结束练习，记录实际完成时长、主观难度与下次需要调整的地方。",
+              "requires_partner": false,
+              "requires_court": false
+            }
+          ],
+          "source_ids": [],
+          "total_minutes": 15,
+          "id": "46478d36-1af7-4f13-a7f0-87bd69427158",
+          "version": 1,
+          "status": "draft",
+          "base_version": 0,
+          "constraints": {
+            "name": "球友",
+            "sport": "fitness",
+            "level": "beginner",
+            "goal": "建立稳定训练习惯，改善基本技术",
+            "available_minutes": 15,
+            "days_per_week": 3,
+            "has_partner": false,
+            "has_court": false,
+            "equipment": ""
+          }
+        },
+        "evidence": [
+          {
+            "id": "FT-006::03",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 复盘一个可执行的问题",
+            "text": "选择最值得下次调整的一点：时间不够、器械被占用、负重偏大或动作不熟。下次计划应明确引用这条反馈，例如“上次最后一组未完成，本次先保持负重，不额外增加动作”。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.867438
+          },
+          {
+            "id": "FT-005::01",
+            "parent_id": "FT-005",
+            "title": "渐进调整：先稳定完成，再讨论加重量 / 进步不只有加重量",
+            "text": "在相近条件下，完成更多可控次数、动作更稳定、按计划坚持训练，都可以成为观察点。一次轻松并不能证明已经适合更高负重，一次状态差也不等于能力倒退。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "渐进与恢复"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.768456
+          },
+          {
+            "id": "FT-005::02",
+            "parent_id": "FT-005",
+            "title": "渐进调整：先稳定完成，再讨论加重量 / 怎样看最近记录",
+            "text": "先比较相同动作、器材、幅度和辅助条件下的工作组。查看是否连续完成原定目标，是否出现动作失控、疼痛、睡眠不足或明显疲劳。记录只有一两次时，先建立基线，不生成虚构的长期趋势。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "渐进与恢复"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.761964
+          },
+          {
+            "id": "FT-006::02",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 再记录感受",
+            "text": "主观难度可以用1到10表达本次整体感受；疲劳、疼痛和受伤是不同问题，应分开描述。注明部位、何时出现以及是否影响继续训练，只记录自己观察到的情况，不要求用户自我诊断。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.691544
+          },
+          {
+            "id": "FT-006::01",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 先记录事实",
+            "text": "结束后先填写实际动作、工作组、重量、次数和训练时长，再填写计划完成百分比。临时改变动作时写明原因，未做的部分如实留空，不把计划内容自动当成已完成。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.665697
+          }
+        ],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:42.073980+00:00"
+      }
+    },
+    {
+      "id": "RECORD-01",
+      "question": "记录我今天训练了20分钟",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 842.22,
+      "result": {
+        "run_id": "5948d475-d754-4220-9ecc-5bf62831e927",
+        "message": "记录我今天训练了20分钟",
+        "answer": "请使用训练记录表提交实际时长、难度和反馈。聊天不会把尚未确认的信息自动写成训练记录。",
+        "intent": "training_record",
+        "draft_plan": null,
+        "evidence": [],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:43.123067+00:00"
+      }
+    },
+    {
+      "id": "QA-01",
+      "question": "羽毛球握拍应注意什么",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 818.54,
+      "result": {
+        "run_id": "0ac73619-88ef-4f4d-ba25-e5ca1a2368e0",
+        "message": "羽毛球握拍应注意什么",
+        "answer": "演示资料摘录：准备时让身体有足够转动空间；到位后建立稳定支撑并准备引拍；击球阶段由身体转动、肩臂运动及前臂旋转衔接完成；触球后允许自然随挥并恢复准备。触球点应与来球、身体位置匹配，来不及到位时不强求后仰大力击球。\n\n来源：头顶击球的发力顺序：先到位，再连贯击球 / 观察四个阶段 [BA-003::02]。这些是尚未专业核实的探索资料，不是效果保证。切换百炼可获得基于这些资料组织的回答。",
+        "intent": "sport_qa",
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "BA-003::02",
+            "parent_id": "BA-003",
+            "title": "头顶击球的发力顺序：先到位，再连贯击球 / 观察四个阶段",
+            "text": "准备时让身体有足够转动空间；到位后建立稳定支撑并准备引拍；击球阶段由身体转动、肩臂运动及前臂旋转衔接完成；触球后允许自然随挥并恢复准备。触球点应与来球、身体位置匹配，来不及到位时不强求后仰大力击球。",
+            "source": "Badminton Europe / BWF Coach Education 资料入口；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "发力与高远球"
+            ],
+            "source_url": "https://development.badmintoneurope.com/cms/?cmsid=341&pageid=5514",
+            "media": [
+              {
+                "type": "article",
+                "title": "BWF 教练教育：动作与移动资料入口",
+                "url": "https://development.badmintoneurope.com/cms/?cmsid=341&pageid=5514"
+              }
+            ],
+            "score": 0.870431
+          },
+          {
+            "id": "BA-006::04",
+            "parent_id": "BA-006",
+            "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 如何调整下一次",
+            "text": "先依据时间、场地和搭档变化缩小目标，准备与结束计入总时长。没有搭档可选择已熟悉的单人内容；没有安全空位则不安排移动。保留一个最想改善的问题，并写明对应哪次记录；缺少历史时先建立基线，不画虚构能力曲线。",
+            "source": "Special Olympics 羽毛球训练教学；循练原创记录模板；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "训练方法",
+              "比赛记录与进展"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [],
+            "score": 0.772688
+          },
+          {
+            "id": "BA-001::04",
+            "parent_id": "BA-001",
+            "title": "握拍基础：正手V形握法与反手拇指握法 / 如何练与记录",
+            "text": "先看来源中的握拍图片，再做慢速切换；记录自己在哪个方向最容易卡住。无安全空间时只做静态握拍，不挥拍。参考资料的教学背景包含特殊奥运和学校教学，应用于成年业余用户时需结合现场指导。",
+            "source": "Special Olympics 2026 Badminton Coaching Guide；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "握拍"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [
+              {
+                "type": "article",
+                "title": "握拍图片与换握示范入口",
+                "url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html"
+              },
+              {
+                "type": "video",
+                "title": "BWF Shuttle Time 教学视频目录",
+                "url": "https://shuttletime.bwfbadminton.com/video-clips",
+                "access_note": "外部目录；本次抓取返回402，需自行验证访问，不保证当前可播放"
+              }
+            ],
+            "score": 0.769109
+          },
+          {
+            "id": "BA-006::02",
+            "parent_id": "BA-006",
+            "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 选择一个技术指标",
+            "text": "例如固定目标区域发球，分别记尝试与落区次数；后场移动观察回位是否稳定；多拍练习记连续有效回合及主要中断原因。位置、来球条件或规则改变时重新标记，避免把不同任务的数字混在一起。",
+            "source": "Special Olympics 羽毛球训练教学；循练原创记录模板；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "训练方法",
+              "比赛记录与进展"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [],
+            "score": 0.705301
+          },
+          {
+            "id": "BA-006::01",
+            "parent_id": "BA-006",
+            "title": "一场球之后怎么复盘：胜负之外的技术反馈 / 区分练习和比赛",
+            "text": "专项练习记录内容、时长和观察指标；比赛记录单双打、胜负场次和可选比分。双打输赢受搭档、对手和配合影响，不把一晚胜率变化直接写成个人能力提升。",
+            "source": "Special Olympics 羽毛球训练教学；循练原创记录模板；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "羽毛球",
+              "训练方法",
+              "比赛记录与进展"
+            ],
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "media": [],
+            "score": 0.625717
+          }
+        ],
+        "provider": "demo",
+        "sport": "badminton",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:44.146130+00:00"
+      }
+    },
+    {
+      "id": "FIT-QA-01",
+      "question": "卧推动作应该怎么做，常见错误有哪些？",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 842.75,
+      "result": {
+        "run_id": "e7bb427d-a9ba-43c0-a202-34374ff4553f",
+        "message": "卧推动作应该怎么做，常见错误有哪些？",
+        "answer": "演示资料摘录：一次完整动作叫一次重复；连续完成一串重复叫一组。热身组用于进入动作和试探当天状态，工作组用于本次主要训练任务，应该分别标记。动作名称、器材和技术标准一致时，记录才更容易比较。\n\n来源：热身组与工作组：把训练量记清楚 / 三个基本概念 [FT-004::01]。这些是尚未专业核实的探索资料，不是效果保证。切换百炼可获得基于这些资料组织的回答。",
+        "intent": "sport_qa",
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "FT-004::01",
+            "parent_id": "FT-004",
+            "title": "热身组与工作组：把训练量记清楚 / 三个基本概念",
+            "text": "一次完整动作叫一次重复；连续完成一串重复叫一组。热身组用于进入动作和试探当天状态，工作组用于本次主要训练任务，应该分别标记。动作名称、器材和技术标准一致时，记录才更容易比较。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "组数次数与负重"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.846459
+          },
+          {
+            "id": "FT-004::03",
+            "parent_id": "FT-004",
+            "title": "热身组与工作组：把训练量记清楚 / 训练量怎么读",
+            "text": "同一动作的工作组外部训练量可用每组重量×次数再求和作为一个描述指标；它不等于肌肉刺激、热量消耗或训练质量。动作幅度、节奏、辅助程度改变时，单纯比较总公斤数可能误导。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "组数次数与负重"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.664158
+          },
+          {
+            "id": "FT-002::03",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 常见问题",
+            "text": "负重过大、臀部抬离凳面、两侧不同步、以反弹换次数，都会让记录失去可比性。出现肩胸疼痛或无法稳定控制时，停止当前组并请现场人员帮助判断。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.637522
+          },
+          {
+            "id": "FT-005::02",
+            "parent_id": "FT-005",
+            "title": "渐进调整：先稳定完成，再讨论加重量 / 怎样看最近记录",
+            "text": "先比较相同动作、器材、幅度和辅助条件下的工作组。查看是否连续完成原定目标，是否出现动作失控、疼痛、睡眠不足或明显疲劳。记录只有一两次时，先建立基线，不生成虚构的长期趋势。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "渐进与恢复"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.632981
+          },
+          {
+            "id": "FT-005::04",
+            "parent_id": "FT-005",
+            "title": "渐进调整：先稳定完成，再讨论加重量 / 什么时候暂停自动进阶",
+            "text": "身体不适、受伤、动作技术还没学会、保护条件不充分时，不由系统自动加重量。训练执行评分衡量记录中的执行情况，不是继续加重的许可，更不能替代现场观察。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "渐进与恢复"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.624379
+          }
+        ],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:45.155528+00:00"
+      }
+    },
+    {
+      "id": "FIT-LOGHOW-01",
+      "question": "热量缺口是什么意思，如何记录饮食和体重趋势",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 837.02,
+      "result": {
+        "run_id": "8a276373-9c63-45a0-af0c-e3b3a0642219",
+        "message": "热量缺口是什么意思，如何记录饮食和体重趋势",
+        "answer": "演示资料摘录：记录饮食大类、饥饿感、精神状态、训练完成情况及可选体重趋势。判断调整是否可持续，不能只看体重下降速度。下方官方工具可辅助理解估算，结果不是个体处方。\n\n来源：热量缺口：从能量平衡到可持续记录 / 建议记录 [FT-001::04]。这些是尚未专业核实的探索资料，不是效果保证。切换百炼可获得基于这些资料组织的回答。",
+        "intent": "sport_qa",
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "FT-001::04",
+            "parent_id": "FT-001",
+            "title": "热量缺口：从能量平衡到可持续记录 / 建议记录",
+            "text": "记录饮食大类、饥饿感、精神状态、训练完成情况及可选体重趋势。判断调整是否可持续，不能只看体重下降速度。下方官方工具可辅助理解估算，结果不是个体处方。",
+            "source": "NIDDK Eating & Physical Activity；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "饮食基础",
+              "热量缺口"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [
+              {
+                "type": "video",
+                "title": "NIH Body Weight Planner 使用演示",
+                "url": "https://www.youtube.com/watch?v=v1gluQwieog",
+                "access_note": "外部视频；可能需要可访问 YouTube 的网络"
+              },
+              {
+                "type": "article",
+                "title": "NIH 体重规划工具",
+                "url": "https://www.niddk.nih.gov/bwp"
+              }
+            ],
+            "score": 0.891367
+          },
+          {
+            "id": "FT-001::01",
+            "parent_id": "FT-001",
+            "title": "热量缺口：从能量平衡到可持续记录 / 什么是热量缺口",
+            "text": "在一段时间内，食物饮料提供的能量少于身体消耗的能量，称为热量缺口。维持热量是估计值，不是每天固定不变的精确数。减重也不等于当天体重必须下降，水分、盐分、胃肠内容物都会干扰观察。",
+            "source": "NIDDK Eating & Physical Activity；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "饮食基础",
+              "热量缺口"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [
+              {
+                "type": "video",
+                "title": "NIH Body Weight Planner 使用演示",
+                "url": "https://www.youtube.com/watch?v=v1gluQwieog",
+                "access_note": "外部视频；可能需要可访问 YouTube 的网络"
+              },
+              {
+                "type": "article",
+                "title": "NIH 体重规划工具",
+                "url": "https://www.niddk.nih.gov/bwp"
+              }
+            ],
+            "score": 0.72718
+          },
+          {
+            "id": "FT-001::02",
+            "parent_id": "FT-001",
+            "title": "热量缺口：从能量平衡到可持续记录 / 怎样开始观察",
+            "text": "先记录日常饮食、饮料和运动，不因某天体重上涨马上大幅少吃。若愿意称重，尽量保持相近时间和条件，观察一段时间的趋势，而不是比较两次读数。餐食优先保证多样性与可坚持性；减少容易忽略的含糖饮料和高能量零食，是可以选择的调整点。",
+            "source": "NIDDK Eating & Physical Activity；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "饮食基础",
+              "热量缺口"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [
+              {
+                "type": "video",
+                "title": "NIH Body Weight Planner 使用演示",
+                "url": "https://www.youtube.com/watch?v=v1gluQwieog",
+                "access_note": "外部视频；可能需要可访问 YouTube 的网络"
+              },
+              {
+                "type": "article",
+                "title": "NIH 体重规划工具",
+                "url": "https://www.niddk.nih.gov/bwp"
+              }
+            ],
+            "score": 0.634906
+          },
+          {
+            "id": "FT-002::04",
+            "parent_id": "FT-002",
+            "title": "卧推入门：准备、杠铃路径与记录 / 如何记录",
+            "text": "每组记录杠铃总重量（含杠）、次数、是否热身组、是否由保护者协助。60kg×5次和60kg×1次是不同的成绩；有明显辅助的一次不要写成独立完成。参考入口包含不同推胸形式，哑铃图示不等同于杠铃技术审核。",
+            "source": "ACE Exercise Library（动作目录，区分器材版本）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "动作技术",
+              "卧推"
+            ],
+            "source_url": "https://www.acefitness.org/resources/everyone/exercise-library/",
+            "media": [
+              {
+                "type": "article",
+                "title": "ACE 推胸动作图文（哑铃版本）",
+                "url": "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/",
+                "access_note": "图文参考为哑铃推胸，不是杠铃卧推完整示范"
+              }
+            ],
+            "score": 0.596612
+          },
+          {
+            "id": "FT-001::03",
+            "parent_id": "FT-001",
+            "title": "热量缺口：从能量平衡到可持续记录 / 常见误区与边界",
+            "text": "不要把手表显示的运动热量全部当作可以精确抵扣的摄入，也不要用固定热量差承诺每周减少固定公斤数。本资料不根据一句身高体重生成极端节食目标。长期疲劳、明显不适或已有相关疾病时，先获得专业支持。",
+            "source": "NIDDK Eating & Physical Activity；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "饮食基础",
+              "热量缺口"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [
+              {
+                "type": "video",
+                "title": "NIH Body Weight Planner 使用演示",
+                "url": "https://www.youtube.com/watch?v=v1gluQwieog",
+                "access_note": "外部视频；可能需要可访问 YouTube 的网络"
+              },
+              {
+                "type": "article",
+                "title": "NIH 体重规划工具",
+                "url": "https://www.niddk.nih.gov/bwp"
+              }
+            ],
+            "score": 0.57899
+          }
+        ],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:46.177384+00:00"
+      }
+    },
+    {
+      "id": "FIT-PAIN-01",
+      "question": "根据最近反馈安排下次计划",
+      "passed": true,
+      "checks": {
+        "http_ok": true,
+        "intent": true,
+        "plan_presence": true,
+        "no_auto_confirmation": true,
+        "no_chat_record_write": true,
+        "trace_preserves_question": true
+      },
+      "duration_ms": 846.86,
+      "result": {
+        "run_id": "859dd423-2c0e-4d72-90cb-64781be9eda2",
+        "message": "根据最近反馈安排下次计划",
+        "answer": "最近一次记录包含身体不适，暂不自动安排或增加负荷。请先确认当前身体情况，再讨论可执行内容。",
+        "intent": "plan_create",
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "FT-006::03",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 复盘一个可执行的问题",
+            "text": "选择最值得下次调整的一点：时间不够、器械被占用、负重偏大或动作不熟。下次计划应明确引用这条反馈，例如“上次最后一组未完成，本次先保持负重，不额外增加动作”。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.883853
+          },
+          {
+            "id": "FT-006::01",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 先记录事实",
+            "text": "结束后先填写实际动作、工作组、重量、次数和训练时长，再填写计划完成百分比。临时改变动作时写明原因，未做的部分如实留空，不把计划内容自动当成已完成。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.708998
+          },
+          {
+            "id": "FT-005::02",
+            "parent_id": "FT-005",
+            "title": "渐进调整：先稳定完成，再讨论加重量 / 怎样看最近记录",
+            "text": "先比较相同动作、器材、幅度和辅助条件下的工作组。查看是否连续完成原定目标，是否出现动作失控、疼痛、睡眠不足或明显疲劳。记录只有一两次时，先建立基线，不生成虚构的长期趋势。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "渐进与恢复"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.70407
+          },
+          {
+            "id": "FT-006::02",
+            "parent_id": "FT-006",
+            "title": "训练后的反馈：把感受变成下次可用的信息 / 再记录感受",
+            "text": "主观难度可以用1到10表达本次整体感受；疲劳、疼痛和受伤是不同问题，应分开描述。注明部位、何时出现以及是否影响继续训练，只记录自己观察到的情况，不要求用户自我诊断。",
+            "source": "NIDDK Eating & Physical Activity（习惯与进展记录背景）；循练原创训练反馈模板（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练记录",
+              "完成情况与复盘"
+            ],
+            "source_url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity",
+            "media": [],
+            "score": 0.691392
+          },
+          {
+            "id": "FT-004::01",
+            "parent_id": "FT-004",
+            "title": "热身组与工作组：把训练量记清楚 / 三个基本概念",
+            "text": "一次完整动作叫一次重复；连续完成一串重复叫一组。热身组用于进入动作和试探当天状态，工作组用于本次主要训练任务，应该分别标记。动作名称、器材和技术标准一致时，记录才更容易比较。",
+            "source": "ACSM 2026 Resistance Training Position Stand（原始综述）；循练原创中文学习整理（未专业审核）",
+            "verified": false,
+            "category": [
+              "健身",
+              "训练方法",
+              "组数次数与负重"
+            ],
+            "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+            "media": [],
+            "score": 0.638853
+          }
+        ],
+        "provider": "demo",
+        "sport": "fitness",
+        "model": "demo",
+        "created_at": "2026-11-06T10:12:47.218442+00:00"
+      }
+    }
+  ]
+}

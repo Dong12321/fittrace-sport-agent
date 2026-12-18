@@ -1,0 +1,33 @@
+{
+  "services": [
+    {
+      "origin": "http://127.0.0.1:8000",
+      "health": {
+        "status": "ok",
+        "storage": "sqlite-multiuser",
+        "provider": "bailian"
+      },
+      "admin_page": 200,
+      "new_assets": true,
+      "anonymous_regression_access": 401
+    },
+    {
+      "origin": "http://101.201.105.223",
+      "health": {
+        "status": "ok",
+        "storage": "sqlite-multiuser",
+        "provider": "bailian"
+      },
+      "admin_page": 200,
+      "new_assets": true,
+      "anonymous_regression_access": 401
+    }
+  ],
+  "active_reviewed_cases": 1,
+  "original_failure_count": 6,
+  "checks": {
+    "backend_passed": 135,
+    "frontend_passed": 5,
+    "frontend_build": "passed"
+  }
+}

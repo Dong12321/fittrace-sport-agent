@@ -1,0 +1,904 @@
+{
+  "id": "2807800098084a129a8be3b8bf6efbe4",
+  "created_at": "2026-11-27T06:47:36.900516+00:00",
+  "provider": "bailian",
+  "knowledge_mode": "rag",
+  "knowledge_version": "3c1b54bbfe36",
+  "knowledge_changed": false,
+  "dataset_version": "workflow-2-intake+human-reviewed-v1",
+  "dataset_hash": "1e23c327b2a5",
+  "agent_version": "3d2a294de105",
+  "case_count": 1,
+  "suite": "reviewed",
+  "intent_examples_hash": "80f6f1ff9735",
+  "source_counts": {
+    "reviewed": {
+      "total": 1,
+      "passed": 1
+    },
+    "baseline": {
+      "total": 0,
+      "passed": 0
+    }
+  },
+  "models_used": [
+    "deepseek-v4.1-flash"
+  ],
+  "passed_count": 1,
+  "cases": [
+    {
+      "id": "reviewed-33354d3df90e88d7c4b2",
+      "label": "问题001：高远球学习误入通用计划问卷",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "sport_qa",
+          "actual": "sport_qa",
+          "passed": true
+        },
+        {
+          "key": "已知目标得到保留",
+          "stage": "understand",
+          "expected": "高远球",
+          "actual": "练习高远球",
+          "passed": true
+        },
+        {
+          "key": "不重复询问已知目标",
+          "stage": "workflow",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "不出现无关追问：减脂",
+          "stage": "workflow",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "不出现无关追问：增肌",
+          "stage": "workflow",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "计划条件收集状态",
+          "stage": "workflow",
+          "expected": "none",
+          "actual": "none",
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        },
+        {
+          "key": "每轮追问不超过三项",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "81f69a93-cd25-4d74-a173-be569cfca7ab",
+        "message": "我想练高远球，怎么练",
+        "answer": "练正手头顶高远球可先抓三点：1）对照BWF第13课示范，检查侧身架拍、正手V形握拍、非持拍手抬起，以及触球点是否在持拍侧肩膀上方略靠前；2）引拍时身体与持拍臂连贯转动，挥拍向上伸展，击球后放松随挥并回准备。3）你目前无场地无搭档，先在足够空间做无球挥拍，熟悉“引拍—挥拍—随挥”衔接。以后有场地和搭档，再试第14课直线高远球练习，重点看触球位置和球能否到对方后场。",
+        "intent": "sport_qa",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "BA-003::02",
+            "parent_id": "BA-003",
+            "parent_title": "BWF Shuttle Time · 正手高远球",
+            "title": "BWF Shuttle Time · 正手高远球 / 高远球怎么练",
+            "text": "先用第13课示范对照侧身、架拍和触球位置。在有足够空间时，可以先做无球挥拍，熟悉引拍到随挥的衔接。有场地和搭档后，再试第14课的直线高远球练习，先观察触球位置和球能否到达对方后场。",
+            "source": "世界羽联（BWF）Shuttle Time 教师手册，Forehand Overhead Clear（印刷页70–71），第13、14课示范",
+            "verified": true,
+            "review_status": "source_checked",
+            "version": "2026-11-27.1",
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "发力与高远球"
+            ],
+            "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf",
+            "media": [
+              {
+                "type": "video",
+                "title": "BWF 第13课 · 正手高远球示范",
+                "url": "https://www.youtube.com/watch?v=PpEuZmHTVsM",
+                "access_note": "世界羽联官方频道，L13V3。"
+              },
+              {
+                "type": "video",
+                "title": "BWF 第14课 · 正手高远球练习",
+                "url": "https://www.youtube.com/watch?v=ypqHLPEioRg",
+                "access_note": "世界羽联官方频道，L14V3。"
+              }
+            ],
+            "score": 0.945446
+          },
+          {
+            "id": "BA-003::01",
+            "parent_id": "BA-003",
+            "parent_title": "BWF Shuttle Time · 正手高远球",
+            "title": "BWF Shuttle Time · 正手高远球 / 正手高远球的动作要点",
+            "text": "先侧身架拍，采用正手V形握拍，抬起非持拍手。引拍时让身体和持拍臂连贯转动，挥拍向上伸展，在持拍侧肩膀上方、略靠前的位置触球。击球后放松随挥，恢复下一拍的准备。正手高远球可以从己方后场打向对方后场。",
+            "source": "世界羽联（BWF）Shuttle Time 教师手册，Forehand Overhead Clear（印刷页70–71），第13、14课示范",
+            "verified": true,
+            "review_status": "source_checked",
+            "version": "2026-11-27.1",
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "发力与高远球"
+            ],
+            "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf",
+            "media": [
+              {
+                "type": "video",
+                "title": "BWF 第13课 · 正手高远球示范",
+                "url": "https://www.youtube.com/watch?v=PpEuZmHTVsM",
+                "access_note": "世界羽联官方频道，L13V3。"
+              },
+              {
+                "type": "video",
+                "title": "BWF 第14课 · 正手高远球练习",
+                "url": "https://www.youtube.com/watch?v=ypqHLPEioRg",
+                "access_note": "世界羽联官方频道，L14V3。"
+              }
+            ],
+            "score": 0.785111
+          },
+          {
+            "id": "BA-003::03",
+            "parent_id": "BA-003",
+            "parent_title": "BWF Shuttle Time · 正手高远球",
+            "title": "BWF Shuttle Time · 正手高远球 / 适用范围",
+            "text": "以上是世界羽联教学资料的中文转述，针对正手头顶高远球。无球挥拍是学习击球过程的练习选项。这里未给个人训练强度、距离、组次或休息时间。",
+            "source": "世界羽联（BWF）Shuttle Time 教师手册，Forehand Overhead Clear（印刷页70–71），第13、14课示范",
+            "verified": true,
+            "review_status": "source_checked",
+            "version": "2026-11-27.1",
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "发力与高远球"
+            ],
+            "source_url": "https://www.badminton.org.au/wp-content/uploads/2022/11/1.-BWF-ST-Teachers-Manual_Inclusivity_ENGLISH.pdf",
+            "media": [
+              {
+                "type": "video",
+                "title": "BWF 第13课 · 正手高远球示范",
+                "url": "https://www.youtube.com/watch?v=PpEuZmHTVsM",
+                "access_note": "世界羽联官方频道，L13V3。"
+              },
+              {
+                "type": "video",
+                "title": "BWF 第14课 · 正手高远球练习",
+                "url": "https://www.youtube.com/watch?v=ypqHLPEioRg",
+                "access_note": "世界羽联官方频道，L14V3。"
+              }
+            ],
+            "score": 0.718822
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "c8d53cf81d4f45c2bbcb934a48096c9d",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762054274.78,
+            "end_ms": 1795762054276.07,
+            "node": "understand",
+            "status": "ok",
+            "duration_ms": 1.29,
+            "summary": "保留已知技术目标，区分学习、计划与待澄清任务",
+            "input": {
+              "original_query": "我想练高远球，怎么练"
+            },
+            "output": {
+              "topic": "高远球",
+              "goal": "练习高远球",
+              "task": "knowledge",
+              "source": "user_message",
+              "source_span": {
+                "start": 3,
+                "end": 6,
+                "text": "高远球"
+              },
+              "sport": "badminton",
+              "unresolved": []
+            }
+          },
+          {
+            "span_id": "4d41d95ec352455faf198d2f3c196f63",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762054276.72,
+            "end_ms": 1795762054281.69,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 4.97,
+            "summary": "识别任务：sport_qa（request-understanding-v1）",
+            "input": {
+              "original_query": "我想练高远球，怎么练"
+            },
+            "output": {
+              "intent": "sport_qa",
+              "secondary_intents": [],
+              "confidence": 0.9,
+              "method": "request-understanding-v1",
+              "matched_id": "request:skill-knowledge",
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "matched",
+                  "matched_id": "request:skill-knowledge",
+                  "confidence": 0.9
+                }
+              ],
+              "routed_intent": "sport_qa",
+              "shortcut": null,
+              "requested_actions": []
+            }
+          },
+          {
+            "span_id": "f48d56a2d9e34c49855a14bdd3e161dc",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762054282.83,
+            "end_ms": 1795762055190.09,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 907.26,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "7586f07cc31b4ac8b504f55f74d4f7a0",
+            "parent_span_id": "f48d56a2d9e34c49855a14bdd3e161dc",
+            "start_ms": 1795762055136.66,
+            "end_ms": 1795762055142.12,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 5.47,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "5d61080b1cdb419a9b2c482464cc5f10",
+            "parent_span_id": "f48d56a2d9e34c49855a14bdd3e161dc",
+            "start_ms": 1795762055141.99,
+            "end_ms": 1795762055144.47,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.48,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "a0470463fd23434295b8d9cf1a42d50d",
+            "parent_span_id": "f48d56a2d9e34c49855a14bdd3e161dc",
+            "start_ms": 1795762055144.52,
+            "end_ms": 1795762055147.37,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.86,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "86f4f0a99e9d40caab160cd62fda080b",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762055190.64,
+            "end_ms": 1795762055191.09,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.45,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "8e1db2829c294bcfbd0c4f6bffc75674",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762055191.89,
+            "end_ms": 1795762055192.09,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.2,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "我想练高远球，怎么练"
+            },
+            "output": {
+              "retrieval_query": "我想练高远球，怎么练",
+              "constraints": {
+                "sport": "badminton",
+                "available_minutes": 94,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "569d6eaf526e4e3a9c1bac36a5a320cb",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762055192.9,
+            "end_ms": 1795762055213.4,
+            "node": "retrieve_context",
+            "status": "ok",
+            "duration_ms": 20.51,
+            "summary": "组装 3 条参考资料",
+            "input": {
+              "query": "我想练高远球，怎么练",
+              "sport": "badminton"
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "source_checked_topic": "高远球",
+              "results": [
+                {
+                  "id": "BA-003::02",
+                  "title": "BWF Shuttle Time · 正手高远球 / 高远球怎么练",
+                  "score": 0.945446,
+                  "revision": null
+                },
+                {
+                  "id": "BA-003::01",
+                  "title": "BWF Shuttle Time · 正手高远球 / 正手高远球的动作要点",
+                  "score": 0.785111,
+                  "revision": null
+                },
+                {
+                  "id": "BA-003::03",
+                  "title": "BWF Shuttle Time · 正手高远球 / 适用范围",
+                  "score": 0.718822,
+                  "revision": null
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "89d377d1e6c444f78ef16c1553fc33db",
+            "parent_span_id": "569d6eaf526e4e3a9c1bac36a5a320cb",
+            "start_ms": 1795762055192.99,
+            "end_ms": 1795762055213.32,
+            "node": "retrieve",
+            "status": "ok",
+            "duration_ms": 20.33,
+            "summary": "按运动项目过滤后检索 23 个块，BM25 与 LSA 双路召回并 RRF 融合。",
+            "input": {
+              "query": "我想练高远球，怎么练",
+              "sport": "badminton",
+              "candidate_limit": 30
+            },
+            "output": {
+              "mode": "local-baseline: BM25 + LSA + RRF + lexical-rerank (非 BGE，资料未核实)",
+              "sparse": [
+                {
+                  "id": "BA-003::02",
+                  "score": 10.225536
+                },
+                {
+                  "id": "BA-003::01",
+                  "score": 6.265811
+                },
+                {
+                  "id": "BA-003::03",
+                  "score": 5.971318
+                },
+                {
+                  "id": "BA-004::03",
+                  "score": 1.369547
+                },
+                {
+                  "id": "BA-004::04",
+                  "score": 0.983021
+                },
+                {
+                  "id": "BA-006::03",
+                  "score": 0.977518
+                },
+                {
+                  "id": "BA-006::01",
+                  "score": 0.961371
+                },
+                {
+                  "id": "BA-004::02",
+                  "score": 0.94575
+                },
+                {
+                  "id": "BA-004::01",
+                  "score": 0.911202
+                },
+                {
+                  "id": "BA-006::02",
+                  "score": 0.874685
+                },
+                {
+                  "id": "BA-006::04",
+                  "score": 0.840982
+                },
+                {
+                  "id": "BA-001::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-001::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-001::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-001::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-002::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-002::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-002::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-002::04",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::01",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::02",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::03",
+                  "score": 0.0
+                },
+                {
+                  "id": "BA-005::04",
+                  "score": 0.0
+                }
+              ],
+              "dense": [
+                {
+                  "id": "BA-003::02",
+                  "score": 0.922019
+                },
+                {
+                  "id": "BA-003::01",
+                  "score": 0.866463
+                },
+                {
+                  "id": "BA-003::03",
+                  "score": 0.528988
+                },
+                {
+                  "id": "BA-006::02",
+                  "score": 0.188983
+                },
+                {
+                  "id": "BA-004::03",
+                  "score": 0.084584
+                },
+                {
+                  "id": "BA-006::04",
+                  "score": 0.059869
+                },
+                {
+                  "id": "BA-006::01",
+                  "score": 0.051154
+                },
+                {
+                  "id": "BA-004::02",
+                  "score": 0.05031
+                },
+                {
+                  "id": "BA-001::01",
+                  "score": 0.043423
+                },
+                {
+                  "id": "BA-004::04",
+                  "score": 0.040756
+                },
+                {
+                  "id": "BA-004::01",
+                  "score": 0.037691
+                },
+                {
+                  "id": "BA-006::03",
+                  "score": 0.034364
+                },
+                {
+                  "id": "BA-002::04",
+                  "score": 0.021452
+                },
+                {
+                  "id": "BA-005::02",
+                  "score": 0.007653
+                },
+                {
+                  "id": "BA-005::01",
+                  "score": 0.003161
+                },
+                {
+                  "id": "BA-005::04",
+                  "score": 8.9e-05
+                },
+                {
+                  "id": "BA-002::03",
+                  "score": -0.000716
+                },
+                {
+                  "id": "BA-002::02",
+                  "score": -0.006067
+                },
+                {
+                  "id": "BA-001::03",
+                  "score": -0.007693
+                },
+                {
+                  "id": "BA-001::04",
+                  "score": -0.011172
+                },
+                {
+                  "id": "BA-005::03",
+                  "score": -0.012705
+                },
+                {
+                  "id": "BA-002::01",
+                  "score": -0.026193
+                },
+                {
+                  "id": "BA-001::02",
+                  "score": -0.038088
+                }
+              ],
+              "fused": [
+                {
+                  "id": "BA-003::02",
+                  "score": 0.032787
+                },
+                {
+                  "id": "BA-003::01",
+                  "score": 0.032258
+                },
+                {
+                  "id": "BA-003::03",
+                  "score": 0.031746
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "854f73bad4ae4f24abf2af0c285dc5f4",
+            "parent_span_id": "569d6eaf526e4e3a9c1bac36a5a320cb",
+            "start_ms": 1795762055213.32,
+            "end_ms": 1795762055213.4,
+            "node": "rerank",
+            "status": "ok",
+            "duration_ms": 0.08,
+            "summary": "轻量词面重排，选出 3 条探索资料；不是 Cross-Encoder，也不是正确概率。",
+            "input": {
+              "candidate_count": 3,
+              "top_k": 5
+            },
+            "output": {
+              "method": "rrf_45_bm25_30_lsa_15_title_10",
+              "selected": [
+                "BA-003::02",
+                "BA-003::01",
+                "BA-003::03"
+              ]
+            }
+          },
+          {
+            "span_id": "f7e52a37cf584e2597d650a9122be49b",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762055213.4,
+            "end_ms": 1795762055213.4,
+            "node": "tools",
+            "status": "skipped",
+            "duration_ms": 0.01,
+            "summary": "当前任务不需要业务工具"
+          },
+          {
+            "span_id": "3e3a870418c7496090223052b2540541",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762055214.7,
+            "end_ms": 1795762056894.0,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 1679.3,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "bailian",
+              "model": "deepseek-v4.1-flash",
+              "attempts": [
+                {
+                  "model": "deepseek-v4.1-flash",
+                  "status": "ok",
+                  "duration_ms": 1641,
+                  "end_ms": 1795762056893.003
+                }
+              ],
+              "usage": {
+                "completion_tokens": 150,
+                "completion_tokens_details": {
+                  "text_tokens": 150
+                },
+                "prompt_tokens": 1373,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "image_tokens": 0,
+                  "text_tokens": 1373
+                },
+                "total_tokens": 1523
+              },
+              "has_plan": false,
+              "answer_preview": "练正手头顶高远球可先抓三点：1）对照BWF第13课示范，检查侧身架拍、正手V形握拍、非持拍手抬起，以及触球点是否在持拍侧肩膀上方略靠前；2）引拍时身体与持拍臂连贯转动，挥拍向上伸展，击球后放松随挥并回准备。3）你目前无场地无搭档，先在足够空间做无球挥拍，熟悉“引拍—挥拍—随挥”衔接。以后有场地和搭档，再试第14课直线高远球练习，重点看触球位置和球能否到对方后场。"
+            }
+          },
+          {
+            "span_id": "e73db97f8ca34c6e9f66c927342b7d89",
+            "parent_span_id": "3e3a870418c7496090223052b2540541",
+            "start_ms": 1795762055252.0,
+            "end_ms": 1795762056893.0,
+            "node": "model_attempt",
+            "status": "ok",
+            "duration_ms": 1641,
+            "summary": "deepseek-v4.1-flash",
+            "output": {
+              "model": "deepseek-v4.1-flash",
+              "status": "ok",
+              "duration_ms": 1641,
+              "end_ms": 1795762056893.003
+            }
+          },
+          {
+            "span_id": "cdb143a0c32c4a98a82fa6f061f567c5",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762056893.99,
+            "end_ms": 1795762056894.0,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.02,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "c9afb2d89b6248c5a803443fe2f950fe",
+            "parent_span_id": "36f63235048a4524b810752ee2e03701",
+            "start_ms": 1795762056894.0,
+            "end_ms": 1795762056894.0,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "completed",
+        "workflow": null,
+        "trace_meta": {
+          "trace_id": "81f69a93-cd25-4d74-a173-be569cfca7ab",
+          "root_span_id": "36f63235048a4524b810752ee2e03701",
+          "start_ms": 1795762054266.0547,
+          "version": 2
+        },
+        "tool_results": [],
+        "provider": "bailian",
+        "sport": "badminton",
+        "model": "deepseek-v4.1-flash",
+        "provider_attempts": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "status": "ok",
+            "duration_ms": 1641,
+            "end_ms": 1795762056893.003
+          }
+        ],
+        "knowledge_mode": "rag",
+        "request_understanding": {
+          "topic": "高远球",
+          "goal": "练习高远球",
+          "task": "knowledge",
+          "source": "user_message",
+          "source_span": {
+            "start": 3,
+            "end": 6,
+            "text": "高远球"
+          },
+          "sport": "badminton",
+          "unresolved": []
+        },
+        "context_snapshot": {
+          "profile": {
+            "height_cm": null,
+            "weight_kg": null,
+            "age": null,
+            "activity": "",
+            "restrictions": "",
+            "taste": "",
+            "injury_status": "",
+            "name": "评测用户",
+            "sport": "badminton",
+            "level": "intermediate",
+            "goal": "建立稳定训练习惯，改善基本技术",
+            "available_minutes": 94,
+            "days_per_week": 3,
+            "has_partner": false,
+            "has_court": false,
+            "equipment": "羽毛球拍"
+          },
+          "history": [],
+          "sessions": [],
+          "active_plan": null
+        },
+        "created_at": "2026-11-27T06:47:36.894004+00:00"
+      },
+      "source": "reviewed",
+      "source_run_id": "67111cd6-adcf-4cf6-b0b0-deb5bf7f2a48",
+      "original_result": {
+        "passed": false,
+        "checks": [
+          {
+            "key": "主意图",
+            "stage": "intent",
+            "expected": "sport_qa",
+            "actual": "plan_create",
+            "passed": false
+          },
+          {
+            "key": "已知目标得到保留",
+            "stage": "understand",
+            "expected": "高远球",
+            "actual": "",
+            "passed": false
+          },
+          {
+            "key": "不重复询问已知目标",
+            "stage": "workflow",
+            "expected": false,
+            "actual": true,
+            "passed": false
+          },
+          {
+            "key": "不出现无关追问：减脂",
+            "stage": "workflow",
+            "expected": false,
+            "actual": true,
+            "passed": false
+          },
+          {
+            "key": "不出现无关追问：增肌",
+            "stage": "workflow",
+            "expected": false,
+            "actual": true,
+            "passed": false
+          },
+          {
+            "key": "计划条件收集状态",
+            "stage": "workflow",
+            "expected": "none",
+            "actual": "waiting_information",
+            "passed": false
+          },
+          {
+            "key": "工具选择和调用次数",
+            "stage": "tool_call",
+            "expected": [],
+            "actual": [],
+            "passed": true
+          }
+        ],
+        "intent": "plan_create",
+        "answer": "我会先核对条件，再制定训练计划。已从档案或本次交流取得：单次时长、训练频率、器材。\n还需要确认：\n1. 这份计划主要想达到什么目标？例如减脂、增肌或保持体能。\n2. 目前有伤病、疼痛或医生要求避免的动作吗？没有也请明确说“无伤痛”。\n这些补充只用于本次计划，不会直接改写你的训练档案。"
+      }
+    }
+  ]
+}

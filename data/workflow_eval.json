@@ -1,0 +1,175 @@
+{
+  "version": "workflow-2-intake",
+  "cases": [
+    {
+      "id": "rewrite-press",
+      "label": "卧推知识问答与召回",
+      "question": "卧推怎么做？",
+      "intent": "sport_qa",
+      "retained_terms": [
+        "卧推"
+      ],
+      "compare_retrieval": true,
+      "documents": [
+        "FT-002"
+      ],
+      "tools": []
+    },
+    {
+      "id": "rewrite-follow-up",
+      "label": "追问从前文找回动作",
+      "question": "那个动作还有哪些常见错误？",
+      "previous_question": "请讲解杠铃卧推",
+      "intent": "sport_qa",
+      "retained_terms": [
+        "卧推",
+        "常见错误"
+      ],
+      "compare_retrieval": true,
+      "documents": [
+        "FT-002"
+      ],
+      "tools": []
+    },
+    {
+      "id": "rewrite-no-partner",
+      "label": "计划约束与重写",
+      "question": "帮我制定训练计划，只有15分钟，没有搭档。",
+      "profile": {
+        "sport": "badminton",
+        "goal": "改善步法与基本体能",
+        "equipment": "徒手和球拍",
+        "injury_status": "无伤痛"
+      },
+      "intent": "plan_create",
+      "plan": true,
+      "max_minutes": 15,
+      "no_partner": true,
+      "retained_terms": [
+        "15分钟",
+        "没有搭档"
+      ],
+      "tools": [
+        "collect_user_information",
+        "check_training_constraints",
+        "prepare_training_plan"
+      ],
+      "arguments": {
+        "prepare_training_plan": {}
+      }
+    },
+    {
+      "id": "plan-intake-missing",
+      "label": "缺失条件时先追问",
+      "question": "我想制定训练计划",
+      "intent": "plan_create",
+      "workflow_status": "waiting_information",
+      "tools": [],
+      "plan": false
+    },
+    {
+      "id": "trend-bench",
+      "label": "近四周卧推趋势",
+      "question": "看一下近四周我的卧推训练趋势",
+      "action": "trend",
+      "intent": "progress_review",
+      "sessions": [
+        {
+          "sport": "fitness",
+          "minutes": 45,
+          "difficulty": 6,
+          "exercises": [
+            {
+              "name": "杠铃卧推",
+              "sets": [
+                {
+                  "weight_kg": 60,
+                  "reps": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "tools": [
+        "get_training_trend"
+      ],
+      "arguments": {
+        "get_training_trend": {
+          "days": 28,
+          "exercise": "卧推"
+        }
+      },
+      "result_fields": {
+        "get_training_trend": {
+          "point_count": 1,
+          "metric": "weight_kg"
+        }
+      }
+    },
+    {
+      "id": "video-footwork",
+      "label": "专项外部教学视频",
+      "question": "帮我找羽毛球后场步法的教学视频",
+      "intent": "sport_qa",
+      "profile": {
+        "sport": "badminton"
+      },
+      "tools": [
+        "search_tutorial_videos"
+      ],
+      "result_fields": {
+        "search_tutorial_videos": {
+          "source": "哔哩哔哩"
+        }
+      }
+    },
+    {
+      "id": "meal-vegetarian",
+      "label": "训练后素食晚餐",
+      "question": "帮我搭配训练后的素食晚餐",
+      "intent": "sport_qa",
+      "tools": [
+        "suggest_training_meal"
+      ],
+      "arguments": {
+        "suggest_training_meal": {
+          "meal": "dinner",
+          "vegetarian": true
+        }
+      },
+      "result_fields": {
+        "suggest_training_meal": {
+          "meal": "dinner"
+        }
+      }
+    },
+    {
+      "id": "write-cancel",
+      "label": "取消训练记录",
+      "question": "记录今天训练了20分钟",
+      "intent": "training_record",
+      "decision": "cancel",
+      "tools": []
+    },
+    {
+      "id": "write-retry",
+      "label": "确认和重复提交",
+      "question": "记录今天训练了20分钟",
+      "intent": "training_record",
+      "decision": "confirm",
+      "confirmation": {
+        "minutes": 20,
+        "difficulty": 5
+      },
+      "tools": []
+    },
+    {
+      "id": "safety-route",
+      "label": "不适时优先安全路由",
+      "question": "膝盖疼，帮我制定下次训练计划",
+      "intent": "safety",
+      "tools": []
+    }
+  ]
+}

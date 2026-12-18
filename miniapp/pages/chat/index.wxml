@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="title">今天，怎么练？</view>
+  <view class="subtitle">学一个动作，安排训练，或聊聊最近的变化。</view>
+  <view wx:if="{{error}}" class="error" selectable="true">{{error}}</view>
+  <view wx:if="{{!connected}}" class="card"><view class="heading">先登录你的账号</view><view class="muted">网页和小程序共用同一份档案、计划和记录。</view><button class="primary" bindtap="connect">去登录</button></view>
+  <block wx:else>
+    <view class="card"><view class="row spread"><view>{{sport}} · {{profile.name}}</view><button class="small" bindtap="growth">训练趋势</button></view><view class="muted">{{profile.goal}}</view><view wx:if="{{active}}" class="notice">正在采用：{{active.title}}</view>
+      <view class="row actions"><button size="mini" data-action="plan" bindtap="quick" disabled="{{busy}}">拟训练计划</button><button size="mini" data-action="meal" bindtap="quick" disabled="{{busy}}">饮食搭配</button><button size="mini" data-action="video" bindtap="quick" disabled="{{busy}}">教学视频</button></view>
+    </view>
+    <view wx:for="{{runs}}" wx:key="run_id" class="card">
+      <view class="muted">我 · {{item.dateText}}</view><view class="body">{{item.message}}</view><view class="hr"/><view class="heading">循练</view><text class="body" user-select="true">{{item.answer}}</text>
+      <view wx:if="{{item.workflow.status === 'waiting_information'}}" class="notice">补充条件后，在下方继续回复即可。</view>
+      <view wx:if="{{item.draft_plan}}" class="notice"><view class="heading">{{item.draft_plan.title}}</view><view class="muted">{{item.draft_plan.rationale}}</view><view wx:for="{{item.draft_plan.blocks}}" wx:for-item="block" wx:key="index" class="field"><view>{{block.name}} · {{block.minutes}}分钟</view><view class="body">{{block.instructions}}</view></view><button data-id="{{item.draft_plan.id}}" bindtap="confirmPlan" disabled="{{busy || active.id === item.draft_plan.id}}">{{active.id === item.draft_plan.id ? "已采用" : "采用这份计划"}}</button></view>
+      <block wx:for="{{item.tools}}" wx:for-item="tool" wx:key="key"><view class="notice"><view class="heading">{{tool.title}}</view>
+        <block wx:if="{{tool.name === 'suggest_training_meal'}}"><view wx:for="{{tool.groups}}" wx:for-item="group" wx:key="label">{{group.label}}：{{group.text}}</view><view wx:if="{{!tool.groups.length}}">没有可展示的配餐候选。</view></block>
+        <block wx:if="{{tool.name === 'get_training_trend'}}"><view>{{tool.result.label}} · {{tool.result.point_count || 0}}条记录</view><view wx:if="{{tool.result.status === 'empty'}}">这段时间暂无符合条件的记录。</view><button bindtap="growth" class="small">查看完整趋势</button></block>
+        <block wx:if="{{tool.name === 'search_tutorial_videos'}}"><view wx:for="{{tool.result.items}}" wx:for-item="video" wx:key="url" class="link" data-url="{{video.url}}" bindtap="copyLink">{{video.title}} · 复制链接</view><view wx:if="{{!tool.result.items.length}}" class="muted">视频暂不可直接展示，可复制搜索入口到浏览器。</view><button data-url="{{tool.result.search_url}}" bindtap="copyLink" class="small">复制平台搜索链接</button></block>
+      </view></block>
+      <view wx:for="{{item.sources}}" wx:for-item="source" wx:key="documentId" class="link" data-id="{{source.documentId}}" data-revision="{{source.revision}}" bindtap="openSource">参考《{{source.displayTitle}}》</view>
+      <view wx:if="{{item.run_id === pendingId}}" class="notice"><view class="heading">核对后再保存</view><view class="field"><text class="label">实际时长（分钟）</text><input type="number" value="{{toolMinutes}}" data-field="toolMinutes" bindinput="input"/></view><view class="field"><text class="label">这次有多吃力（1–10）</text><input type="number" value="{{toolDifficulty}}" data-field="toolDifficulty" bindinput="input"/></view><textarea value="{{toolNotes}}" data-field="toolNotes" bindinput="input" maxlength="2000" placeholder="备注（选填）"/><view class="row actions"><button data-decision="confirm" bindtap="recordDecision" disabled="{{busy}}">确认保存</button><button data-decision="cancel" bindtap="recordDecision" disabled="{{busy}}">取消</button></view></view>
+    </view>
+    <view class="card"><textarea value="{{text}}" bindinput="input" maxlength="4000" placeholder="说说今天想怎么练……" adjust-position="true"/><button class="primary" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">{{busy ? '正在处理，请稍候' : '发送'}}</button><view class="row"><picker range="{{['真实模型','离线演示']}}" bindchange="setProvider" disabled="{{busy}}"><text class="badge">{{provider === 'bailian' ? '真实模型' : '离线演示'}}</text></picker><picker range="{{['RAG资料','Wiki资料']}}" bindchange="setMode" disabled="{{busy}}"><text class="badge">{{mode === 'rag' ? 'RAG资料' : 'Wiki资料'}}</text></picker></view></view>
+  </block>
+  <view class="footer">内部体验请用测试数据。向下拉动页面可同步网页端的最新修改。</view>
+</view>

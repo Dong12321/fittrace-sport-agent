@@ -1,0 +1,30 @@
+<view class="page"><view class="title">我的条件，我的节奏</view><view wx:if="{{error}}" class="error">{{error}}</view><view wx:if="{{notice}}" class="notice">{{notice}}</view>
+  <view wx:if="{{debugMessage}}" class="footer">{{debugMessage}}</view>
+  <view wx:if="{{!connected}}" class="card">
+    <view class="heading">登录循练</view><view class="muted">使用与网页相同的账号密码，档案、计划和训练记录共用。没有账号可先在网页注册。</view>
+    <view class="field"><text class="label">账号</text><input value="{{loginUsername}}" data-field="loginUsername" bindinput="loginInput" maxlength="40" placeholder="网页账号" disabled="{{busy}}"/></view>
+    <view class="field"><text class="label">密码</text><input password="{{true}}" value="{{password}}" data-field="password" bindinput="loginInput" maxlength="128" placeholder="登录密码" disabled="{{busy}}"/></view>
+    <button class="primary" bindtap="login" loading="{{busy}}" disabled="{{busy}}">登录</button><view class="muted">当前HTTP仅限测试账号，密码会经未加密链路传输。设备登录24小时有效；小程序不会保存密码。</view>
+  </view>
+  <block wx:else>
+    <view class="card"><view class="row spread"><view class="heading">{{username}}</view><picker range="{{sportNames}}" value="{{sportIndex}}" bindchange="sport" disabled="{{busy}}"><text class="badge">{{sportNames[sportIndex]}} · 切换</text></picker></view><view class="row actions"><button bindtap="growth">成长趋势</button><button bindtap="showcase">{{profile.sport === 'fitness' ? '力量与装备' : '我的装备'}}</button></view></view>
+    <view class="card"><view class="heading">训练条件</view>
+      <view class="field"><text class="label">怎么称呼你</text><input value="{{profile.name}}" data-field="name" bindinput="field" maxlength="40"/></view>
+      <view class="field"><text class="label">目标</text><textarea value="{{profile.goal}}" data-field="goal" bindinput="field" maxlength="500"/></view>
+      <view class="field"><text class="label">当前水平</text><picker range="{{levelNames}}" value="{{levelIndex}}" bindchange="level"><view class="picker">{{levelNames[levelIndex]}}</view></picker></view>
+      <view class="field"><text class="label">每次可用分钟</text><input type="number" value="{{profile.available_minutes}}" data-field="available_minutes" bindinput="field"/></view>
+      <view class="field"><text class="label">每周训练天数</text><input type="number" value="{{profile.days_per_week}}" data-field="days_per_week" bindinput="field"/></view>
+      <view class="field"><text class="label">器材与训练环境</text><input value="{{profile.equipment}}" data-field="equipment" bindinput="field" maxlength="300"/></view>
+      <view class="row"><switch checked="{{profile.has_court}}" data-field="has_court" bindchange="toggle"/><text>有训练场地</text><switch checked="{{profile.has_partner}}" data-field="has_partner" bindchange="toggle"/><text>有搭档</text></view>
+      <view class="hr"/><view class="heading">身体与饮食条件（选填）</view>
+      <view class="field"><text class="label">年龄</text><input type="number" value="{{profile.age}}" data-field="age" bindinput="field" placeholder="未填写"/></view>
+      <view class="field"><text class="label">身高 cm</text><input type="digit" value="{{profile.height_cm}}" data-field="height_cm" bindinput="field" placeholder="未填写"/></view>
+      <view class="field"><text class="label">体重 kg</text><input type="digit" value="{{profile.weight_kg}}" data-field="weight_kg" bindinput="field" placeholder="未填写"/></view>
+      <view class="field"><text class="label">日常活动情况</text><input value="{{profile.activity}}" data-field="activity" bindinput="field" maxlength="300"/></view>
+      <view class="field"><text class="label">食物过敏与忌口</text><textarea value="{{profile.restrictions}}" data-field="restrictions" bindinput="field" maxlength="500"/></view>
+      <view class="field"><text class="label">口味与用餐偏好</text><input value="{{profile.taste}}" data-field="taste" bindinput="field" maxlength="300"/></view>
+      <view class="field"><text class="label">伤痛与训练限制</text><textarea value="{{profile.injury_status}}" data-field="injury_status" bindinput="field" maxlength="500"/></view>
+      <button class="primary" bindtap="save" disabled="{{busy}}" loading="{{busy}}">保存到共同档案</button>
+    </view><button bindtap="logout" disabled="{{busy}}">退出登录</button>
+  </block><view class="footer">下拉刷新将重新读取网页端档案。当前HTTP入口仅限内部测试，使用测试账号和虚构数据。</view>
+</view>

@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/index/index"],
+  "window": {
+    "navigationBarTitleText": "循练 · 连接测试",
+    "navigationBarBackgroundColor": "#f4f5ef",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f5ef"
+  },
+  "networkTimeout": { "request": 10000 }
+}

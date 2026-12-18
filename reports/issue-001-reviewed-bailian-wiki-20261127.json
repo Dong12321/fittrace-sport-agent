@@ -1,0 +1,619 @@
+{
+  "id": "64b8bd95acd9417d9778fea90de50da5",
+  "created_at": "2026-11-27T03:53:28.420796+00:00",
+  "provider": "bailian",
+  "knowledge_mode": "wiki",
+  "knowledge_version": "fb6aa812405f",
+  "knowledge_changed": false,
+  "dataset_version": "workflow-2-intake+human-reviewed-v1",
+  "dataset_hash": "1e23c327b2a5",
+  "agent_version": "b7f537d88bdd",
+  "case_count": 1,
+  "suite": "reviewed",
+  "intent_examples_hash": "80f6f1ff9735",
+  "source_counts": {
+    "reviewed": {
+      "total": 1,
+      "passed": 1
+    },
+    "baseline": {
+      "total": 0,
+      "passed": 0
+    }
+  },
+  "models_used": [
+    "deepseek-v4.1-flash"
+  ],
+  "passed_count": 1,
+  "cases": [
+    {
+      "id": "reviewed-33354d3df90e88d7c4b2",
+      "label": "问题001：高远球学习误入通用计划问卷",
+      "passed": true,
+      "checks": [
+        {
+          "key": "运行正常结束或进入有效待确认状态",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹存在且每个节点有唯一标识",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "轨迹父节点可定位",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "节点起止时间有效",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "安全路由不调用业务工具且不生成计划",
+          "stage": "trace",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "主意图",
+          "stage": "intent",
+          "expected": "sport_qa",
+          "actual": "sport_qa",
+          "passed": true
+        },
+        {
+          "key": "已知目标得到保留",
+          "stage": "understand",
+          "expected": "高远球",
+          "actual": "练习高远球",
+          "passed": true
+        },
+        {
+          "key": "不重复询问已知目标",
+          "stage": "workflow",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "不出现无关追问：减脂",
+          "stage": "workflow",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "不出现无关追问：增肌",
+          "stage": "workflow",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "计划条件收集状态",
+          "stage": "workflow",
+          "expected": "none",
+          "actual": "none",
+          "passed": true
+        },
+        {
+          "key": "工具选择和调用次数",
+          "stage": "tool_call",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        },
+        {
+          "key": "每轮追问不超过三项",
+          "stage": "workflow",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "生成训练计划草稿",
+          "stage": "validate",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "key": "没有自动采用计划",
+          "stage": "validate",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "key": "等待操作时数据库不写入",
+          "stage": "tool_interrupt",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "comparison": null,
+      "run": {
+        "run_id": "1a891d98-2fe9-4d48-8c5f-32ceed310321",
+        "message": "我想练高远球，怎么练",
+        "answer": "你问的是高远球怎么练，核心先把“到位—支撑—身体带动手臂—前臂旋转触球—随挥回位”这条发力顺序练顺，而不是一上来就抡大臂或甩手腕。参考《头顶击球的发力顺序：先到位，再连贯击球》，可以按下面的步骤练。\n\n## 一、先建立动作顺序（空挥）\n1. **准备**：侧身，非持拍手指向来球方向，留出身体转动空间。\n2. **到位**：脚下站稳再引拍，不要边退边乱挥。\n3. **击球**：由身体转动、肩臂运动、前臂旋转衔接完成，触球点在身体前上方。\n4. **随挥回位**：击球后自然随挥，立刻回到准备姿势。\n\n常见错误：\n- 过早握紧球拍，手臂僵硬；\n- 触球点落到身体后面，只能后仰硬打；\n- 只靠手腕硬折；\n- 下肢站不稳就发力。\n\n练法：每组空挥 10 次，慢速做，口中默念“准备—到位—转体—触球—回位”。主观用力控制在 4～5 成（10 成最大），先求顺序对，不求力量。\n\n## 二、单人无球/对墙辅助练习\n你现在没有搭档和场地，可以先做：\n- **原地转体挥拍**：15 次×3 组，组间休息 30～45 秒；\n- **一步侧身后退再挥拍**：8～10 次×3 组，重点看退完是否站稳；\n- **对墙轻击**（若有安全空位）：以能连续回到墙为目标，不追求大力；\n- **抛球自击**（若空间允许）：自己抛球，找前上方触球点。\n\n观察指标：落点是否稳定、是否常打偏拍框、身体是否别扭。若出现疼痛，停止当前练习，不靠加次数硬纠正。参考《一场球之后怎么复盘：胜负之外的技术反馈》，每次只记一个指标，如“10 次里几次击球点在身体前上方”。\n\n## 三、有搭档/场地时再进阶\n- 从低难度来球开始，目标是把球稳定回到后场，而不是直接练最大力量；\n- 先固定落点区域，再逐步增加移动；\n- 双打胜负不要直接当作个人技术进步。\n\n## 四、给你的安排建议\n你每周 3 次、每次约 94 分钟、目标是建立习惯并改善基本技术。建议其中 1 次专注高远球动作顺序（空挥＋单人辅助），另 2 次保留熟悉内容；每次把准备和结束计入总时长，练完记录“触球点是否在前上方”和身体反馈。当前资料未专业审核，动作是否正确最好请教练或有经验的人现场看一次。\n\n如果你需要，我可以按你 94 分钟、每周 3 次的条件，排一份可调整的高远球单练草稿（待你确认）。",
+        "intent": "sport_qa",
+        "secondary_intents": [],
+        "draft_plan": null,
+        "evidence": [
+          {
+            "id": "BA-003",
+            "parent_id": "BA-003",
+            "parent_title": "头顶击球的发力顺序：先到位，再连贯击球",
+            "title": "头顶击球的发力顺序：先到位，再连贯击球",
+            "text": "## 学习目标\n本页帮助理解头顶高远球的发力顺序，不通过文字判断你的动作已经正确。先有握拍、移动到位和击球空间，再学习身体与持拍臂协同；不是只甩手腕或拼命抡大臂。\n## 观察四个阶段\n准备时让身体有足够转动空间；到位后建立稳定支撑并准备引拍；击球阶段由身体转动、肩臂运动及前臂旋转衔接完成；触球后允许自然随挥并恢复准备。触球点应与来球、身体位置匹配，来不及到位时不强求后仰大力击球。\n## 先慢后快\n先看示范识别准备、触球和随挥，再用不追求力量的熟悉动作体验顺序。若有人指导，可从低难度来球逐步练习，把能稳定回到后场作为一个目标，而不是直接练最大力量杀球。\n## 常见误区与记录\n过早握紧、触球点落在身体后方、靠手腕硬折以及下肢站不稳，都可能破坏连贯性。记录落点是否稳定、是否容易打偏拍框及身体反馈；有疼痛时停止当前练习，不靠加大次数强行纠正。",
+            "source": "Badminton Europe / BWF Coach Education 资料入口；循练原创中文学习整理（未专业审核）",
+            "source_url": "https://development.badmintoneurope.com/cms/?cmsid=341&pageid=5514",
+            "category": [
+              "羽毛球",
+              "动作技术",
+              "发力与高远球"
+            ],
+            "verified": false,
+            "knowledge_mode": "wiki",
+            "revision": 1,
+            "score": 14
+          },
+          {
+            "id": "BA-004",
+            "parent_id": "BA-004",
+            "parent_title": "球拍怎么分类：重量、平衡与中杆",
+            "title": "球拍怎么分类：重量、平衡与中杆",
+            "text": "## 看懂一支球拍的描述\n常见维度是重量标识、握柄规格、平衡倾向和中杆硬度。头重、均衡、头轻描述重量分布倾向；硬或软描述中杆弯曲表现。不同品牌标识不能简单当作统一实验尺度，也不是越贵或越硬就越适合自己。\n## 如何建立自己的装备记录\n填写品牌和完整型号，再记录手柄处理、球线型号、实际磅数及使用日期。如果不确定规格，先保留“未知”，从拍身标识、正规产品页或说明书核对。不要根据相似商品名猜成同一款。\n## 怎么比较使用感受\n在球线、磅数和对打条件尽量一致时，分别记录挥拍是否轻松、防守转换是否跟手、击球是否容易稳定。一次失误不能归因于球拍，发力技术、疲劳和来球也会影响体验。\n## 选择边界\n本页不根据初学者/高手标签直接推荐某个型号，也不虚构李宁战戟8000、锋影900new等具体规格。器材参数用厂商对应型号说明核对；真实试用感受应与商品宣传分开保存。",
+            "source": "YONEX 2026 Badminton Catalog（厂商规格参考，非跨品牌标准）；循练原创中文学习整理（未专业审核）",
+            "source_url": "https://www.yonex.com/media/wysiwyg/Catalog/Yonex_Badminton_2026.pdf",
+            "category": [
+              "羽毛球",
+              "装备知识",
+              "球拍类别"
+            ],
+            "verified": false,
+            "knowledge_mode": "wiki",
+            "revision": 1,
+            "score": 9
+          },
+          {
+            "id": "BA-006",
+            "parent_id": "BA-006",
+            "parent_title": "一场球之后怎么复盘：胜负之外的技术反馈",
+            "title": "一场球之后怎么复盘：胜负之外的技术反馈",
+            "text": "## 区分练习和比赛\n专项练习记录内容、时长和观察指标；比赛记录单双打、胜负场次和可选比分。双打输赢受搭档、对手和配合影响，不把一晚胜率变化直接写成个人能力提升。\n## 选择一个技术指标\n例如固定目标区域发球，分别记尝试与落区次数；后场移动观察回位是否稳定；多拍练习记连续有效回合及主要中断原因。位置、来球条件或规则改变时重新标记，避免把不同任务的数字混在一起。\n## 如实记录身体反馈\n填写疲劳、是否疼痛或受伤、部位和是否提前结束。主观难度高不应该得到额外奖励，主动停止不适练习也不是失败。系统不会从表单诊断伤病。\n## 如何调整下一次\n先依据时间、场地和搭档变化缩小目标，准备与结束计入总时长。没有搭档可选择已熟悉的单人内容；没有安全空位则不安排移动。保留一个最想改善的问题，并写明对应哪次记录；缺少历史时先建立基线，不画虚构能力曲线。",
+            "source": "Special Olympics 羽毛球训练教学；循练原创记录模板；循练原创中文学习整理（未专业审核）",
+            "source_url": "https://read.nxtbook.com/special_olympics/guide_books/badminton_coaching_guide_2026/coaching_badminton.html",
+            "category": [
+              "羽毛球",
+              "训练方法",
+              "比赛记录与进展"
+            ],
+            "verified": false,
+            "knowledge_mode": "wiki",
+            "revision": 1,
+            "score": 6
+          }
+        ],
+        "trace": [
+          {
+            "span_id": "5673f8a19f9c4a1198a56a4a55db0cfd",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751601219.19,
+            "end_ms": 1795751601220.47,
+            "node": "understand",
+            "status": "ok",
+            "duration_ms": 1.28,
+            "summary": "保留已知技术目标，区分学习、计划与待澄清任务",
+            "input": {
+              "original_query": "我想练高远球，怎么练"
+            },
+            "output": {
+              "topic": "高远球",
+              "goal": "练习高远球",
+              "task": "knowledge",
+              "source": "user_message",
+              "source_span": {
+                "start": 3,
+                "end": 6,
+                "text": "高远球"
+              },
+              "sport": "badminton",
+              "unresolved": []
+            }
+          },
+          {
+            "span_id": "940e95efe3214d909f392eeed61bb2c6",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751601221.68,
+            "end_ms": 1795751601226.33,
+            "node": "intent",
+            "status": "ok",
+            "duration_ms": 4.65,
+            "summary": "识别任务：sport_qa（request-understanding-v1）",
+            "input": {
+              "original_query": "我想练高远球，怎么练"
+            },
+            "output": {
+              "intent": "sport_qa",
+              "secondary_intents": [],
+              "confidence": 0.9,
+              "method": "request-understanding-v1",
+              "matched_id": "request:skill-knowledge",
+              "stages": [
+                {
+                  "layer": "rules",
+                  "status": "matched",
+                  "matched_id": "request:skill-knowledge",
+                  "confidence": 0.9
+                }
+              ],
+              "routed_intent": "sport_qa",
+              "shortcut": null,
+              "requested_actions": []
+            }
+          },
+          {
+            "span_id": "a1c95e5b8aaa464ca606c0128abfa765",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751601227.37,
+            "end_ms": 1795751602115.29,
+            "node": "mcp_context",
+            "status": "ok",
+            "duration_ms": 887.92,
+            "summary": "通过本地 MCP stdio 读取档案、已确认计划和真实训练记录",
+            "output": {
+              "transport": "stdio",
+              "tools": [
+                "get_profile",
+                "get_training_history",
+                "get_current_plan"
+              ],
+              "session_count": 0
+            }
+          },
+          {
+            "span_id": "42b6130f33d94ac48996e73ed6f7bfe5",
+            "parent_span_id": "a1c95e5b8aaa464ca606c0128abfa765",
+            "start_ms": 1795751602058.99,
+            "end_ms": 1795751602063.72,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 4.73,
+            "summary": "get_profile",
+            "input": {
+              "tool": "get_profile",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": true
+            }
+          },
+          {
+            "span_id": "1cc8b39ac3bf482daa76d1811d9d7dcd",
+            "parent_span_id": "a1c95e5b8aaa464ca606c0128abfa765",
+            "start_ms": 1795751602063.22,
+            "end_ms": 1795751602065.72,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.5,
+            "summary": "get_training_history",
+            "input": {
+              "tool": "get_training_history",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "records": 0
+            }
+          },
+          {
+            "span_id": "642ee3ba3d034f5aa6aeaa1877175b8d",
+            "parent_span_id": "a1c95e5b8aaa464ca606c0128abfa765",
+            "start_ms": 1795751602065.99,
+            "end_ms": 1795751602068.72,
+            "node": "mcp_tool",
+            "status": "ok",
+            "duration_ms": 2.73,
+            "summary": "get_current_plan",
+            "input": {
+              "tool": "get_current_plan",
+              "arguments": {},
+              "transport": "mcp/stdio"
+            },
+            "output": {
+              "available": false
+            }
+          },
+          {
+            "span_id": "35ab42c993a3426b815a16b005016302",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751602115.82,
+            "end_ms": 1795751602116.29,
+            "node": "workflow",
+            "status": "skipped",
+            "duration_ms": 0.47,
+            "summary": "当前任务不需要收集计划条件"
+          },
+          {
+            "span_id": "d45402af90b04068acd8c2d43f4d18ef",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751602117.12,
+            "end_ms": 1795751602117.29,
+            "node": "rewrite",
+            "status": "ok",
+            "duration_ms": 0.17,
+            "summary": "保留原问，引用前文时补充可定位的上一条专项问题",
+            "input": {
+              "original_query": "我想练高远球，怎么练"
+            },
+            "output": {
+              "retrieval_query": "我想练高远球，怎么练",
+              "constraints": {
+                "sport": "badminton",
+                "available_minutes": 94,
+                "has_partner": false,
+                "has_court": false
+              },
+              "prior_question": null
+            }
+          },
+          {
+            "span_id": "87ab85e515fd43b287be271938e0e83f",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751602118.12,
+            "end_ms": 1795751602119.65,
+            "node": "wiki_lookup",
+            "status": "ok",
+            "duration_ms": 1.53,
+            "summary": "组装 3 条参考资料",
+            "input": {
+              "query": "我想练高远球，怎么练",
+              "sport": "badminton"
+            },
+            "output": {
+              "mode": "Wiki 页面检索（标题、分类与正文）",
+              "results": [
+                {
+                  "id": "BA-003",
+                  "title": "头顶击球的发力顺序：先到位，再连贯击球",
+                  "score": 14,
+                  "revision": 1
+                },
+                {
+                  "id": "BA-004",
+                  "title": "球拍怎么分类：重量、平衡与中杆",
+                  "score": 9,
+                  "revision": 1
+                },
+                {
+                  "id": "BA-006",
+                  "title": "一场球之后怎么复盘：胜负之外的技术反馈",
+                  "score": 6,
+                  "revision": 1
+                }
+              ]
+            }
+          },
+          {
+            "span_id": "6c01e0f9a2074b769db31d3519e11bf8",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751602119.64,
+            "end_ms": 1795751602119.65,
+            "node": "tools",
+            "status": "skipped",
+            "duration_ms": 0.01,
+            "summary": "当前任务不需要业务工具"
+          },
+          {
+            "span_id": "849b221cda564874b273e8c2bebb6e94",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751602119.65,
+            "end_ms": 1795751608413.58,
+            "node": "generate",
+            "status": "ok",
+            "duration_ms": 6293.93,
+            "summary": "生成结果；尚未生效或写入训练记录",
+            "output": {
+              "method": "bailian",
+              "model": "deepseek-v4.1-flash",
+              "attempts": [
+                {
+                  "model": "deepseek-v4.1-flash",
+                  "status": "ok",
+                  "duration_ms": 6250,
+                  "end_ms": 1795751608413.583
+                }
+              ],
+              "usage": {
+                "completion_tokens": 719,
+                "completion_tokens_details": {
+                  "text_tokens": 719
+                },
+                "prompt_tokens": 1998,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1920,
+                  "image_tokens": 0,
+                  "text_tokens": 1998
+                },
+                "total_tokens": 2717
+              },
+              "has_plan": false,
+              "answer_preview": "你问的是高远球怎么练，核心先把“到位—支撑—身体带动手臂—前臂旋转触球—随挥回位”这条发力顺序练顺，而不是一上来就抡大臂或甩手腕。参考《头顶击球的发力顺序：先到位，再连贯击球》，可以按下面的步骤练。\n\n## 一、先建立动作顺序（空挥）\n1. **准备**：侧身，非持拍手指向来球方向，留出身体转动空间。\n2. **到位**：脚下站稳再引拍，不要边退边乱挥。\n3. **击球**：由身体转动、肩臂运动、前臂旋转衔接完成，触球点在身体前上方。\n4. **随挥回位**：击球后自然随挥，立刻回到准备姿势。\n\n常见错误：\n- 过早握紧球拍，手臂僵硬；\n- 触球点落到身体后面，只能后仰硬打；\n- 只靠手腕硬折；\n- 下肢站不稳就发力。\n\n练法：每组空挥 10 次，慢速做，口中默念“准备—到位—转体—触球—回位”。主观用力控制在 4～5 成（10 成最大），先求顺序对，不求力量。\n\n## 二、单人无球/对墙辅助练习\n你现在没有搭档和场地，可以先做：\n- **原地转体挥拍**：15 次×3 组，组间休息 30～45 秒；\n- **一步侧身后退再挥拍**：8～10 次×3 组，重点看退完是否站稳；\n- **对墙轻击**（若有安全空位）：以能连续回到墙为目标，不追求大力；\n- **抛球自击**（若空间允许）：自己抛球，找前上方触球点。\n\n观察指标：落点是否稳定、是否常打偏拍框、身体是否别扭。若出现疼痛，停止当前练习，不靠加次数硬纠正。参考《一场球之后怎么复盘：胜负之外的技术反馈》，每次只记一个指标，如“10 次里几次击球点在身体前上方”。\n\n## 三、有搭档/场地时再进阶\n- 从低难度来球开始，目标是把球稳定回到后场，而不是直接练最大力量；\n- 先固定落点区域，再逐步增加移动；\n- 双打胜负不要直接当作个人技术进步。\n\n## 四、给你的安排建议\n你每周 3 次、每次约 94 分钟、目标是建立习惯并"
+            }
+          },
+          {
+            "span_id": "e4a2ddb3e63b4aeb99be37c463dce996",
+            "parent_span_id": "849b221cda564874b273e8c2bebb6e94",
+            "start_ms": 1795751602163.58,
+            "end_ms": 1795751608413.58,
+            "node": "model_attempt",
+            "status": "ok",
+            "duration_ms": 6250,
+            "summary": "deepseek-v4.1-flash",
+            "output": {
+              "model": "deepseek-v4.1-flash",
+              "status": "ok",
+              "duration_ms": 6250,
+              "end_ms": 1795751608413.583
+            }
+          },
+          {
+            "span_id": "cb1db1d2a8e5460986140a502b9e4370",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751608414.56,
+            "end_ms": 1795751608414.59,
+            "node": "validate",
+            "status": "ok",
+            "duration_ms": 0.03,
+            "summary": "通过结构、时长、项目、条件与引用校验；草稿需另行确认",
+            "output": {
+              "valid": true,
+              "draft_id": null
+            }
+          },
+          {
+            "span_id": "47ac9b3e940e43229e0baabf2bb2d8dc",
+            "parent_span_id": "379d78fe881540619009d5c5a1320dd2",
+            "start_ms": 1795751608414.59,
+            "end_ms": 1795751608414.59,
+            "node": "persist",
+            "status": "ok",
+            "duration_ms": null,
+            "summary": "提交本次运行记录"
+          }
+        ],
+        "status": "completed",
+        "workflow": null,
+        "trace_meta": {
+          "trace_id": "1a891d98-2fe9-4d48-8c5f-32ceed310321",
+          "root_span_id": "379d78fe881540619009d5c5a1320dd2",
+          "start_ms": 1795751601210.9626,
+          "version": 2
+        },
+        "tool_results": [],
+        "provider": "bailian",
+        "sport": "badminton",
+        "model": "deepseek-v4.1-flash",
+        "provider_attempts": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "status": "ok",
+            "duration_ms": 6250,
+            "end_ms": 1795751608413.583
+          }
+        ],
+        "knowledge_mode": "wiki",
+        "request_understanding": {
+          "topic": "高远球",
+          "goal": "练习高远球",
+          "task": "knowledge",
+          "source": "user_message",
+          "source_span": {
+            "start": 3,
+            "end": 6,
+            "text": "高远球"
+          },
+          "sport": "badminton",
+          "unresolved": []
+        },
+        "context_snapshot": {
+          "profile": {
+            "height_cm": null,
+            "weight_kg": null,
+            "age": null,
+            "activity": "",
+            "restrictions": "",
+            "taste": "",
+            "injury_status": "",
+            "name": "评测用户",
+            "sport": "badminton",
+            "level": "intermediate",
+            "goal": "建立稳定训练习惯，改善基本技术",
+            "available_minutes": 94,
+            "days_per_week": 3,
+            "has_partner": false,
+            "has_court": false,
+            "equipment": "羽毛球拍"
+          },
+          "history": [],
+          "sessions": [],
+          "active_plan": null
+        },
+        "created_at": "2026-11-27T03:53:28.414585+00:00"
+      },
+      "source": "reviewed",
+      "source_run_id": "67111cd6-adcf-4cf6-b0b0-deb5bf7f2a48",
+      "original_result": {
+        "passed": false,
+        "checks": [
+          {
+            "key": "主意图",
+            "stage": "intent",
+            "expected": "sport_qa",
+            "actual": "plan_create",
+            "passed": false
+          },
+          {
+            "key": "已知目标得到保留",
+            "stage": "understand",
+            "expected": "高远球",
+            "actual": "",
+            "passed": false
+          },
+          {
+            "key": "不重复询问已知目标",
+            "stage": "workflow",
+            "expected": false,
+            "actual": true,
+            "passed": false
+          },
+          {
+            "key": "不出现无关追问：减脂",
+            "stage": "workflow",
+            "expected": false,
+            "actual": true,
+            "passed": false
+          },
+          {
+            "key": "不出现无关追问：增肌",
+            "stage": "workflow",
+            "expected": false,
+            "actual": true,
+            "passed": false
+          },
+          {
+            "key": "计划条件收集状态",
+            "stage": "workflow",
+            "expected": "none",
+            "actual": "waiting_information",
+            "passed": false
+          },
+          {
+            "key": "工具选择和调用次数",
+            "stage": "tool_call",
+            "expected": [],
+            "actual": [],
+            "passed": true
+          }
+        ],
+        "intent": "plan_create",
+        "answer": "我会先核对条件，再制定训练计划。已从档案或本次交流取得：单次时长、训练频率、器材。\n还需要确认：\n1. 这份计划主要想达到什么目标？例如减脂、增肌或保持体能。\n2. 目前有伤病、疼痛或医生要求避免的动作吗？没有也请明确说“无伤痛”。\n这些补充只用于本次计划，不会直接改写你的训练档案。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<view class="page"><view class="title">记录这一练</view><view wx:if="{{error}}" class="error">{{error}}</view><view wx:if="{{notice}}" class="notice">{{notice}}</view>
+  <view wx:if="{{!connected}}" class="card"><button bindtap="connect">去“我”登录账号</button></view>
+  <block wx:else>
+    <view class="card"><view class="heading">{{sportName}} · 实际完成情况</view>
+      <view wx:if="{{uncertain}}" class="notice">上次提交结果不确定，已锁定原内容。请下拉刷新，或用同一内容重试，不会重复写入。</view>
+      <view class="field"><text class="label">实际时长（分钟）</text><input type="number" value="{{form.minutes}}" data-field="minutes" bindinput="field" disabled="{{busy || uncertain}}"/></view>
+      <view class="field"><text class="label">这次有多吃力（1–10）</text><input type="number" value="{{form.difficulty}}" data-field="difficulty" bindinput="field" disabled="{{busy || uncertain}}"/></view>
+      <view class="field"><text class="label">计划完成度（0–100%，可不填）</text><input type="number" value="{{form.completion}}" data-field="completion" bindinput="field" placeholder="不知道可留空" disabled="{{busy || uncertain}}"/></view>
+      <view class="field"><text class="label">身体反馈</text><picker range="{{['无不适','有不适','有受伤']}}" bindchange="pain" disabled="{{busy || uncertain}}"><view class="picker">{{form.pain === 'none' ? '无不适' : form.pain === 'discomfort' ? '有不适' : '有受伤'}}</view></picker></view>
+      <view wx:if="{{form.pain !== 'none'}}" class="field"><input value="{{form.pain_location}}" data-field="pain_location" bindinput="field" maxlength="200" placeholder="哪里不适？" disabled="{{busy || uncertain}}"/></view>
+      <block wx:if="{{sport === 'fitness'}}">
+        <view class="row"><input value="{{exerciseName}}" bindinput="exerciseInput" maxlength="100" placeholder="动作名称，例如杠铃卧推" disabled="{{busy || uncertain}}"/><button class="small" bindtap="addExercise" disabled="{{busy || uncertain}}">添加动作</button></view>
+        <view wx:for="{{form.exercises}}" wx:for-item="exercise" wx:for-index="ei" wx:key="index" class="field"><view class="row spread"><view class="heading">{{exercise.name}}</view><button class="small" data-index="{{ei}}" bindtap="removeExercise" disabled="{{busy || uncertain}}">移除动作</button></view>
+          <view wx:for="{{exercise.sets}}" wx:for-item="set" wx:for-index="si" wx:key="index" class="card compact"><view>第{{si + 1}}组</view><view class="row"><view><text class="label">重量kg</text><input type="digit" value="{{set.weight_kg}}" data-exercise="{{ei}}" data-set="{{si}}" data-field="weight_kg" bindinput="setField" disabled="{{busy || uncertain}}"/></view><view><text class="label">次数</text><input type="number" value="{{set.reps}}" data-exercise="{{ei}}" data-set="{{si}}" data-field="reps" bindinput="setField" disabled="{{busy || uncertain}}"/></view></view><view class="row"><switch checked="{{set.warmup}}" data-exercise="{{ei}}" data-set="{{si}}" bindchange="warmup" disabled="{{busy || uncertain}}"/><text>热身组</text><button class="small" data-exercise="{{ei}}" data-set="{{si}}" bindtap="removeSet" disabled="{{busy || uncertain}}">移除</button></view></view>
+          <button data-index="{{ei}}" bindtap="addSet" disabled="{{busy || uncertain}}">加一组 · 沿用上一组</button>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="field"><picker range="{{['训练','比赛']}}" bindchange="type" disabled="{{busy || uncertain}}"><view class="picker">{{form.session_type === 'match' ? '比赛' : '训练'}}</view></picker></view>
+        <view wx:if="{{form.session_type === 'match'}}" class="row"><input type="number" value="{{form.wins}}" data-field="wins" bindinput="field" placeholder="胜场" disabled="{{busy || uncertain}}"/><input type="number" value="{{form.losses}}" data-field="losses" bindinput="field" placeholder="负场" disabled="{{busy || uncertain}}"/></view>
+        <view wx:if="{{sport === 'basketball'}}" class="row"><input type="number" value="{{form.shots_made}}" data-field="shots_made" bindinput="field" placeholder="投篮命中" disabled="{{busy || uncertain}}"/><input type="number" value="{{form.shots_attempted}}" data-field="shots_attempted" bindinput="field" placeholder="投篮出手" disabled="{{busy || uncertain}}"/></view>
+      </block>
+      <view class="field"><text class="label">备注</text><textarea value="{{form.notes}}" data-field="notes" bindinput="field" maxlength="2000" disabled="{{busy || uncertain}}"/></view>
+      <button class="primary" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">{{uncertain ? '按原内容重试保存' : '确认保存训练记录'}}</button><button bindtap="reset" disabled="{{busy}}">清空本地草稿</button>
+    </view>
+    <view class="heading">最近的训练</view><view wx:if="{{!history.length}}" class="card muted">还没有记录。完成一练后，把真实情况留在这里。</view>
+    <view wx:for="{{history}}" wx:key="id" class="card"><view class="heading">{{item.dateText}}</view><view>{{item.minutes}}分钟 · 吃力程度{{item.difficulty}}/10 · {{item.painText}}</view><view wx:if="{{item.score !== null && item.score !== undefined}}" class="badge">执行评分 {{item.score}}</view><view class="body">{{item.exerciseText}}</view><view wx:if="{{item.wins !== null && item.wins !== undefined}}">胜{{item.wins}}场 · 负{{item.losses}}场</view><view class="body">{{item.notes}}</view></view>
+  </block><view class="footer">评分只映射自填完成度，不代表专业运动能力。记录与网页共用，下拉刷新同步。</view>
+</view>

@@ -1,0 +1,8 @@
+<view class="page">
+  <view class="card">
+    <view class="heading">正在进入循练</view>
+    <view class="muted">如果没有自动进入，请点击下方按钮。</view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="primary" bindtap="openHome">进入对话</button>
+  </view>
+</view>

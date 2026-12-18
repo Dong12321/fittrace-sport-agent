@@ -1,0 +1,13 @@
+{
+  "description": "循练：仅用于内部开发的健康接口连接测试",
+  "appid": "wxcaf588b4cd408a82",
+  "projectname": "fittrace-connectivity",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "urlCheck": true,
+    "minified": false
+  },
+  "packOptions": { "ignore": [{ "type": "folder", "value": "tests" }] }
+}

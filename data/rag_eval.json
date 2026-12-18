@@ -1,0 +1,248 @@
+{
+  "version": "2026-12-04.1",
+  "label_type": "author_created_synthetic_regression",
+  "description": "作者编写的三领域学习资料检索回归题，标签指向完整父文档。不是独立留出集或专业金标。",
+  "cases": [
+    {
+      "id": "RAG-FIT-01",
+      "sport": "fitness",
+      "question": "热量缺口是什么意思，为什么不能凭当天体重就少吃很多？",
+      "expected_any_ids": [
+        "FT-001"
+      ]
+    },
+    {
+      "id": "RAG-FIT-02",
+      "sport": "fitness",
+      "question": "杠铃卧推怎么取杠、下放和回架？应该记录含杠总重吗？",
+      "expected_any_ids": [
+        "FT-002"
+      ]
+    },
+    {
+      "id": "RAG-FIT-03",
+      "sport": "fitness",
+      "question": "坐姿推胸机上机前怎么调座椅与插销？",
+      "expected_any_ids": [
+        "FT-003"
+      ]
+    },
+    {
+      "id": "RAG-FIT-04",
+      "sport": "fitness",
+      "question": "热身组与工作组应该怎么记录，训练量怎么算？",
+      "expected_any_ids": [
+        "FT-004"
+      ]
+    },
+    {
+      "id": "RAG-FIT-05",
+      "sport": "fitness",
+      "question": "我最近几次都没完成工作组，要不要继续加重量？",
+      "expected_any_ids": [
+        "FT-005",
+        "FT-006"
+      ]
+    },
+    {
+      "id": "RAG-FIT-06",
+      "sport": "fitness",
+      "question": "训练之后如何填写反馈和理解执行评分？",
+      "expected_any_ids": [
+        "FT-006"
+      ]
+    },
+    {
+      "id": "RAG-BA-01",
+      "sport": "badminton",
+      "question": "正手V形握拍和反手拇指握拍怎样切换？",
+      "expected_any_ids": [
+        "BA-001"
+      ]
+    },
+    {
+      "id": "RAG-BA-02",
+      "sport": "badminton",
+      "question": "去后场时总是后退着跑，后场移动和回位怎么学？",
+      "expected_any_ids": [
+        "BA-002"
+      ]
+    },
+    {
+      "id": "RAG-BA-03",
+      "sport": "badminton",
+      "question": "高远球发力是不是只甩手腕，怎么理解发力顺序？",
+      "expected_any_ids": [
+        "BA-003"
+      ]
+    },
+    {
+      "id": "RAG-BA-04",
+      "sport": "badminton",
+      "question": "球拍头重头轻、中杆硬度和重量是什么区别？",
+      "expected_any_ids": [
+        "BA-004"
+      ]
+    },
+    {
+      "id": "RAG-BA-05",
+      "sport": "badminton",
+      "question": "球线耐用反弹怎么取舍，磅数越高就越好吗？",
+      "expected_any_ids": [
+        "BA-005"
+      ]
+    },
+    {
+      "id": "RAG-BA-06",
+      "sport": "badminton",
+      "question": "双打赢得更多是否就是能力进步，怎么记录比赛反馈？",
+      "expected_any_ids": [
+        "BA-006"
+      ]
+    },
+    {
+      "id": "RAG-BB-01",
+      "sport": "basketball",
+      "question": "原地左右手运球应该注意什么，如何记录失控情况？",
+      "expected_any_ids": [
+        "BB-001"
+      ]
+    },
+    {
+      "id": "RAG-BB-02",
+      "sport": "basketball",
+      "question": "投篮练习要记录命中和出手总数吗？不同位置能合并吗？",
+      "expected_any_ids": [
+        "BB-002"
+      ]
+    },
+    {
+      "id": "RAG-20261204-FT-007",
+      "sport": "fitness",
+      "question": "徒手深蹲时脚跟老离地，怎么观察下蹲姿势？",
+      "expected_any_ids": [
+        "FT-007"
+      ]
+    },
+    {
+      "id": "RAG-20261204-FT-008",
+      "sport": "fitness",
+      "question": "跪姿俯卧撑推起时怎么不塌腰？",
+      "expected_any_ids": [
+        "FT-008"
+      ]
+    },
+    {
+      "id": "RAG-20261204-FT-009",
+      "sport": "fitness",
+      "question": "前臂平板支撑时肘在肩哪里，能不能正常呼吸？",
+      "expected_any_ids": [
+        "FT-009"
+      ]
+    },
+    {
+      "id": "RAG-20261204-FT-010",
+      "sport": "fitness",
+      "question": "徒手臀桥抬髋太高会不会拱腰？",
+      "expected_any_ids": [
+        "FT-010"
+      ]
+    },
+    {
+      "id": "RAG-20261204-FT-011",
+      "sport": "fitness",
+      "question": "俯身杠铃划船为什么身体不能一直摆动？",
+      "expected_any_ids": [
+        "FT-011"
+      ]
+    },
+    {
+      "id": "RAG-20261204-FT-012",
+      "sport": "fitness",
+      "question": "只有平板凳和哑铃，哑铃卧推怎么记每只的重量？",
+      "expected_any_ids": [
+        "FT-012"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BA-007",
+      "sport": "badminton",
+      "question": "双打反手低发球应该落在哪里？",
+      "expected_any_ids": [
+        "BA-007"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BA-008",
+      "sport": "badminton",
+      "question": "网前球怎么控，让回球落在对方前场？",
+      "expected_any_ids": [
+        "BA-008"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BA-009",
+      "sport": "badminton",
+      "question": "正手后场吊球和高远球的落点有什么区别？",
+      "expected_any_ids": [
+        "BA-009"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BA-010",
+      "sport": "badminton",
+      "question": "正手杀球什么时候触球，打完要回位吗？",
+      "expected_any_ids": [
+        "BA-010"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BA-011",
+      "sport": "badminton",
+      "question": "反手网前挑球怎么把球送到对方后场？",
+      "expected_any_ids": [
+        "BA-011"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BB-003",
+      "sport": "basketball",
+      "question": "胸前传球和击地传球怎么练，击地反弹到哪比较好？",
+      "expected_any_ids": [
+        "BB-003"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BB-004",
+      "sport": "basketball",
+      "question": "右手上篮用哪一只脚起跳？",
+      "expected_any_ids": [
+        "BB-004"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BB-005",
+      "sport": "basketball",
+      "question": "篮球急停之后，如何用中枢脚转身？",
+      "expected_any_ids": [
+        "BB-005"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BB-006",
+      "sport": "basketball",
+      "question": "篮球防守的时候怎么练站姿和左右侧移？",
+      "expected_any_ids": [
+        "BB-006"
+      ]
+    },
+    {
+      "id": "RAG-20261204-BB-007",
+      "sport": "basketball",
+      "question": "体前变向运球换手后怎样继续移动？",
+      "expected_any_ids": [
+        "BB-007"
+      ]
+    }
+  ]
+}

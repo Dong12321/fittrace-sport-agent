@@ -1,0 +1,11 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+pydantic>=2.10,<3
+langgraph>=0.3,<2
+mcp>=1.12,<2
+httpx>=0.28,<1
+pytest>=8,<10
+numpy>=1.26,<3
+scikit-learn>=1.5,<2
+python-multipart>=0.0.20,<1
+Pillow>=11,<14
