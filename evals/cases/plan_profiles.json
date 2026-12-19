@@ -1,0 +1,10 @@
+{
+  "version": "2026-12-18.1",
+  "description": "仅补齐旧题四个训练计划场景缺失的前置条件。保留原用户问题、长期限制、训练记录和全部预期。所有档案均为合成数据。",
+  "profiles": {
+    "PLAN-01": {"goal": "羽毛球步法", "equipment": "球拍", "injury_status": "无伤痛"},
+    "PLAN-02": {"goal": "篮球运球", "equipment": "篮球", "injury_status": "无伤痛"},
+    "FEEDBACK-01": {"goal": "篮球基本功", "equipment": "篮球", "injury_status": "无伤痛"},
+    "MULTI-01": {"goal": "维持运动习惯", "equipment": "徒手", "injury_status": "无伤痛"}
+  }
+}

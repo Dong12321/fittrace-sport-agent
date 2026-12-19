@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "answer",
+    "plan"
+  ],
+  "properties": {
+    "answer": {
+      "type": "string"
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "rationale",
+            "sport",
+            "blocks",
+            "source_ids"
+          ],
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "rationale": {
+              "type": "string"
+            },
+            "sport": {
+              "type": "string",
+              "enum": [
+                "fitness",
+                "badminton",
+                "basketball"
+              ]
+            },
+            "blocks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "minutes",
+                  "instructions",
+                  "requires_partner",
+                  "requires_court",
+                  "required_equipment"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "minutes": {
+                    "type": "integer"
+                  },
+                  "instructions": {
+                    "type": "string"
+                  },
+                  "requires_partner": {
+                    "type": "boolean"
+                  },
+                  "requires_court": {
+                    "type": "boolean"
+                  },
+                  "required_equipment": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              }
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

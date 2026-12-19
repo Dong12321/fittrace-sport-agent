@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\start.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0workflows\scripts\start.ps1"
 pause

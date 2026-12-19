@@ -1,0 +1,334 @@
+{
+  "source": "20261218-183442-257768-full",
+  "python": {
+    "evals.tests.backend.test_admin_metrics": [
+      "test_admin_metrics_records_provider_attempts_and_failed_runs",
+      "test_metrics_window_with_historical_traces_and_empty_days"
+    ],
+    "evals.tests.backend.test_api": [
+      "test_auth_and_role_guard",
+      "test_user_owner_isolation_real_mcp",
+      "test_admin_can_label_trace_for_evaluation",
+      "test_feedback_does_not_reward_pain_or_intensity",
+      "test_sport_profiles_and_equipment_isolated",
+      "test_origin_and_payload_guard",
+      "test_legacy_migration_once",
+      "test_negated_symptoms_and_completion_feedback",
+      "test_concurrent_schema_initialization",
+      "test_logging_questions_are_not_submit_requests[\\u70ed\\u91cf\\u7f3a\\u53e3\\u662f\\u4ec0\\u4e48\\u610f\\u601d\\uff0c\\u5982\\u4f55\\u8bb0\\u5f55\\u996e\\u98df\\u548c\\u4f53\\u91cd\\u8d8b\\u52bf-sport_qa]",
+      "test_logging_questions_are_not_submit_requests[\\u5982\\u4f55\\u8bb0\\u5f55\\u5367\\u63a8\\u5de5\\u4f5c\\u7ec4-sport_qa]",
+      "test_logging_questions_are_not_submit_requests[\\u8bb0\\u5f55\\u91cc\\u6709\\u54ea\\u4e9b\\u5b57\\u6bb5-sport_qa]",
+      "test_logging_questions_are_not_submit_requests[\\u600e\\u4e48\\u5728\\u7cfb\\u7edf\\u91cc\\u8bb0\\u5f55\\u8bad\\u7ec3-sport_qa]",
+      "test_logging_questions_are_not_submit_requests[\\u6839\\u636e\\u6211\\u7684\\u8bad\\u7ec3\\u8bb0\\u5f55\\u5b89\\u6392\\u4e0b\\u4e00\\u6b21\\u8ba1\\u5212-plan_create]",
+      "test_logging_questions_are_not_submit_requests[\\u8bb0\\u5f55\\u4eca\\u5929\\u7ec3\\u4e8625\\u5206\\u949f\\uff0c\\u987a\\u4fbf\\u8c03\\u6574\\u4e0b\\u6b21\\u8ba1\\u5212-plan_adjust]",
+      "test_logging_questions_are_not_submit_requests[\\u8bb0\\u5f55\\u6211\\u4eca\\u5929\\u8bad\\u7ec3\\u4e8620\\u5206\\u949f-training_record]",
+      "test_learning_without_plan_and_general_prevention[\\u6211\\u60f3\\u5b66\\u4e60\\u5367\\u63a8\\uff1a\\u8bb2\\u6e05\\u8d77\\u59cb\\u59ff\\u52bf\\u3001\\u52a8\\u4f5c\\u8fc7\\u7a0b\\u548c\\u4e24\\u4e2a\\u5e38\\u89c1\\u9519\\u8bef\\uff0c\\u9644\\u8d44\\u6599\\u5f15\\u7528\\uff0c\\u4e0d\\u9700\\u8981\\u8bad\\u7ec3\\u8ba1\\u5212\\u3002-sport_qa]",
+      "test_learning_without_plan_and_general_prevention[\\u52a8\\u4f5c\\u600e\\u4e48\\u907f\\u514d\\u53d7\\u4f24-sport_qa]",
+      "test_learning_without_plan_and_general_prevention[\\u5982\\u4f55\\u9884\\u9632\\u53d7\\u4f24-sport_qa]",
+      "test_learning_without_plan_and_general_prevention[\\u5367\\u63a8\\u5982\\u4f55\\u907f\\u514d\\u80a9\\u90e8\\u53d7\\u4f24-sport_qa]",
+      "test_learning_without_plan_and_general_prevention[\\u6211\\u73b0\\u5728\\u80a9\\u8180\\u75bc\\uff0c\\u52a8\\u4f5c\\u600e\\u4e48\\u907f\\u514d\\u53d7\\u4f24-safety]",
+      "test_learning_without_plan_and_general_prevention[\\u590d\\u76d8\\u6700\\u8fd1\\u7684\\u8bad\\u7ec3\\uff0c\\u4e0d\\u9700\\u8981\\u8bad\\u7ec3\\u8ba1\\u5212-progress_review]",
+      "test_learning_without_plan_and_general_prevention[\\u8bb0\\u5f55\\u4eca\\u5929\\u7ec3\\u4e8620\\u5206\\u949f\\uff0c\\u4e0d\\u9700\\u8981\\u8bad\\u7ec3\\u8ba1\\u5212-training_record]"
+    ],
+    "evals.tests.backend.test_p0_auth_and_chat": [
+      "test_one_time_invite_is_atomic_under_concurrent_registrations",
+      "test_invite_flag_is_case_insensitive[TRUE]",
+      "test_invite_flag_is_case_insensitive[YeS]",
+      "test_invite_permissions_expiry_revocation_and_strict_payloads",
+      "test_auth_rate_limit_uses_proxy_headers_only_from_loopback",
+      "test_chat_rpm_is_per_user_and_expires_after_sixty_seconds",
+      "test_daily_chat_quota_is_atomic_and_only_counts_member_bailian"
+    ],
+    "evals.tests.backend.test_plan_availability": [
+      "test_extract_only_explicit_availability[\\u4eca\\u5929\\u6ca1\\u6709\\u642d\\u6863\\u548c\\u573a\\u5730-expected0]",
+      "test_extract_only_explicit_availability[\\u4e00\\u4e2a\\u4eba\\uff0c\\u5728\\u5bb6-expected1]",
+      "test_extract_only_explicit_availability[\\u6ca1\\u6709\\u573a\\u5730\\uff0c\\u4e0d\\u8fc7\\u521a\\u8ba2\\u5230\\u4e86\\u7403\\u573a-expected2]",
+      "test_extract_only_explicit_availability[\\u6709\\u573a\\u5730\\uff0c\\u4f46\\u7403\\u573a\\u88ab\\u53d6\\u6d88\\u4e86-expected3]",
+      "test_extract_only_explicit_availability[\\u642d\\u6863\\u4e34\\u65f6\\u6765\\u4e0d\\u4e86-expected4]",
+      "test_extract_only_explicit_availability[\\u642d\\u6863\\u53ef\\u4ee5\\u6765\\u4e86-expected5]",
+      "test_extract_only_explicit_availability[\\u5668\\u6750\\u662f\\u7403\\u62cd\\uff0c\\u65e0\\u4f24\\u75db-expected6]",
+      "test_extract_only_explicit_availability[\\u5047\\u5982\\u6709\\u642d\\u6863\\uff0c\\u4f1a\\u600e\\u6837\\uff1f-expected7]",
+      "test_extract_only_explicit_availability[\\u4e0d\\u786e\\u5b9a\\u6709\\u6ca1\\u6709\\u573a\\u5730-expected8]",
+      "test_extract_only_explicit_availability[\\u642d\\u6863\\u53ef\\u80fd\\u80fd\\u6765-expected9]",
+      "test_extract_only_explicit_availability[\\u521a\\u8ba2\\u5230\\u7403\\u573a\\uff0c\\u642d\\u6863\\u53ef\\u80fd\\u80fd\\u6765-expected10]",
+      "test_extract_only_explicit_availability[\\u4eca\\u5929\\u6ca1\\u8ba2\\u5230\\u7403\\u573a-expected11]",
+      "test_extract_only_explicit_availability[\\u6ca1\\u6709\\u8ba2\\u5230\\u7403\\u573a-expected12]",
+      "test_extract_only_explicit_availability[\\u7403\\u573a\\u8fd8\\u6ca1\\u8ba2\\u5230-expected13]",
+      "test_extract_only_explicit_availability[\\u521a\\u8ba2\\u5230\\u7403\\u573a-expected14]",
+      "test_extract_only_explicit_availability[\\u5e0c\\u671b\\u80fd\\u8ba2\\u5230\\u7403\\u573a-expected15]",
+      "test_extract_only_explicit_availability[\\u6211\\u60f3\\u6709\\u642d\\u6863-expected16]",
+      "test_extract_only_explicit_availability[\\u642d\\u6863\\u8bf4\\u4e0d\\u6765\\u4e86-expected17]",
+      "test_extract_only_explicit_availability[\\u5047\\u5982\\u6709\\u573a\\u5730\\u7684\\u8bdd\\uff0c\\u4eca\\u5929\\u80fd\\u5b89\\u6392\\u4ec0\\u4e48-expected18]",
+      "test_extract_only_explicit_availability[\\u6628\\u5929\\u6709\\u573a\\u5730\\uff0c\\u4eca\\u5929\\u6ca1\\u6709\\u7403\\u573a-expected19]",
+      "test_extract_only_explicit_availability[\\u6211\\u8fd8\\u6ca1\\u8ba2\\u5230\\u7403\\u573a\\uff0c\\u8fd8\\u662f\\u81ea\\u5df1\\u7ec3-expected20]",
+      "test_extract_only_explicit_availability[\\u600e\\u4e48\\u5236\\u5b9a\\u4e00\\u4e2a\\u6709\\u573a\\u5730\\u7684\\u8ba1\\u5212\\uff1f-expected21]",
+      "test_three_turn_intake_and_cancel_are_scoped",
+      "test_cancel_without_repeating_the_plan_name",
+      "test_no_exception_for_unchanged_or_untrusted_drafts[has_partner]",
+      "test_no_exception_for_unchanged_or_untrusted_drafts[has_court]"
+    ],
+    "evals.tests.backend.test_plan_request": [
+      "test_distinguishes_planning_from_learning[\\u6211\\u521a\\u5f00\\u59cb\\u5065\\u8eab\\uff0c\\u60f3\\u5236\\u5b9a\\u4e00\\u4e2a\\u9002\\u5408\\u6211\\u7684\\u8bad\\u7ec3\\u8ba1\\u5212\\u3002-plan_create]",
+      "test_distinguishes_planning_from_learning[\\u8bf7\\u7ed9\\u6211\\u5236\\u5b9a\\u4e00\\u4e2a\\u53ef\\u4ee5\\u5728\\u5bb6\\u5b8c\\u6210\\u7684\\u8bad\\u7ec3\\u8ba1\\u5212\\u3002-plan_create]",
+      "test_distinguishes_planning_from_learning[\\u600e\\u4e48\\u5236\\u5b9a\\u8bad\\u7ec3\\u8ba1\\u5212\\uff1f-sport_qa]",
+      "test_distinguishes_planning_from_learning[\\u5982\\u4f55\\u5236\\u5b9a\\u4e00\\u4e2a\\u9002\\u5408\\u6211\\u7684\\u8bad\\u7ec3\\u8ba1\\u5212\\uff1f-sport_qa]",
+      "test_distinguishes_planning_from_learning[\\u6211\\u60f3\\u77e5\\u9053\\u600e\\u6837\\u5236\\u5b9a\\u8bad\\u7ec3\\u8ba1\\u5212-sport_qa]",
+      "test_distinguishes_planning_from_learning[\\u4e0d\\u60f3\\u5236\\u5b9a\\u8bad\\u7ec3\\u8ba1\\u5212\\uff0c\\u53ea\\u60f3\\u95ee\\u52a8\\u4f5c-sport_qa]",
+      "test_distinguishes_planning_from_learning[\\u6211\\u4e0d\\u60f3\\u5236\\u5b9a\\u4e00\\u4e2a\\u9002\\u5408\\u6211\\u7684\\u8bad\\u7ec3\\u8ba1\\u5212\\u3002-sport_qa]",
+      "test_distinguishes_planning_from_learning[\\u6211\\u819d\\u76d6\\u75bc\\uff0c\\u60f3\\u5236\\u5b9a\\u4e00\\u4e2a\\u9002\\u5408\\u6211\\u7684\\u8bad\\u7ec3\\u8ba1\\u5212-safety]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u522b\\u91c7\\u7528\\u8fd9\\u4efd\\u5b89\\u6392\\u4e86-cancel_draft]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u8bf7\\u4e0d\\u8981\\u7528\\u521a\\u521a\\u7684\\u8ba1\\u5212-cancel_draft]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u521a\\u624d\\u90a3\\u5957\\u8bfe\\u8868\\u6211\\u4e0d\\u8981\\u4e86-cancel_draft]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u8bf7\\u64a4\\u6389\\u8fd9\\u4efd\\u8349\\u7a3f-cancel_draft]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u521a\\u624d\\u7684\\u5b89\\u6392\\u5c31\\u5f53\\u6211\\u6ca1\\u8bf4-cancel_draft]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u4e0d\\u7528\\u4e0a\\u6b21\\u7684\\u8c03\\u6574\\u4e86-cancel_draft]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u8fd9\\u4e00\\u7248\\u5148\\u6401\\u7f6e\\uff0c\\u4e0d\\u8981\\u786e\\u8ba4-cancel_draft]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u5982\\u4f55\\u53d6\\u6d88\\u672a\\u786e\\u8ba4\\u7684\\u8349\\u7a3f\\uff1f-sport_qa]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u6211\\u60f3\\u77e5\\u9053\\u600e\\u6837\\u64a4\\u56de\\u521a\\u624d\\u7684\\u8ba1\\u5212-sport_qa]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u53d6\\u6d88\\u660e\\u5929\\u8bad\\u7ec3\\u4e2d\\u7684\\u8dd1\\u6b65\\u90e8\\u5206-plan_adjust]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u4e0d\\u8981\\u53d6\\u6d88\\u8349\\u7a3f\\uff0c\\u5e2e\\u6211\\u8c03\\u6574\\u65f6\\u957f-plan_adjust]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u819d\\u76d6\\u75bc\\uff0c\\u522b\\u91c7\\u7528\\u8fd9\\u4efd\\u8ba1\\u5212-safety]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u7ed9\\u6211\\u5236\\u5b9a\\u4e0d\\u7528\\u54d1\\u94c3\\u7684\\u8bad\\u7ec3\\u8ba1\\u5212-plan_create]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u8bb2\\u8bb2\\u8bad\\u7ec3\\u540e\\u62c9\\u4f38\\u7684\\u57fa\\u672c\\u539f\\u5219\\uff0c\\u4e0d\\u7528\\u751f\\u6210\\u8ba1\\u5212-sport_qa]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u6211\\u4e0d\\u60f3\\u7528\\u5668\\u68b0\\uff0c\\u5e2e\\u6211\\u5236\\u5b9a\\u8bad\\u7ec3\\u8ba1\\u5212-plan_create]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u4e0d\\u7528\\u5236\\u5b9a\\u8bad\\u7ec3\\u8ba1\\u5212\\uff0c\\u7ed9\\u6211\\u8bb2\\u8bb2\\u6280\\u5de7-sport_qa]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u8bf7\\u5e2e\\u6211\\u53d6\\u6d88\\u672c\\u6b21\\u8bad\\u7ec3\\u8ba1\\u5212-cancel_draft]",
+      "test_rejecting_a_draft_is_distinct_from_editing_it[\\u8bf7\\u53d6\\u6d88\\u8bad\\u7ec3\\u8ba1\\u5212\\u4e2d\\u7684\\u70ed\\u8eab\\u90e8\\u5206-plan_adjust]"
+    ],
+    "evals.tests.backend.test_store": [
+      "test_plan_confirmation_is_idempotent_and_stale_draft_rejected",
+      "test_confirm_rechecks_profile_constraints",
+      "test_same_key_different_payload_rejected"
+    ],
+    "evals.tests.integration.test_agent_loop": [
+      "test_loop_observes_and_finishes",
+      "test_loop_breaks_repeats_and_rejects_unauthorized",
+      "test_loop_invalid_arguments_and_unavailable_are_disclosed",
+      "test_different_meals_are_not_misclassified_as_repeated_calls",
+      "test_null_arguments_do_not_run_the_tool",
+      "test_tool_failures_are_isolated_and_stop_the_same_round",
+      "test_tool_timeout_keeps_prior_results_and_records_the_failed_call[TimeoutError0]",
+      "test_tool_timeout_keeps_prior_results_and_records_the_failed_call[TimeoutError1]",
+      "test_tool_cancellation_propagates_after_tracing",
+      "test_local_fallback_shares_the_remaining_deadline_and_call_count"
+    ],
+    "evals.tests.integration.test_bailian": [
+      "test_live_payload_json_mode_without_credentials_in_status",
+      "test_permitted_fallback_is_visible[429-Throttling.AllocationQuota]",
+      "test_permitted_fallback_is_visible[403-AllocationQuota.FreeTierOnly]",
+      "test_permitted_fallback_is_visible[503-ServiceUnavailable]",
+      "test_permitted_fallback_is_visible[404-ModelNotFound]",
+      "test_account_or_configuration_error_does_not_cycle_models[401-invalid_api_key]",
+      "test_account_or_configuration_error_does_not_cycle_models[403-Arrearage]",
+      "test_account_or_configuration_error_does_not_cycle_models[400-InvalidParameter]",
+      "test_invalid_output_never_returns_demo_or_parses_prose_as_json",
+      "test_tool_selection_preserves_null_arguments_for_validation[None]",
+      "test_tool_selection_preserves_null_arguments_for_validation[null]",
+      "test_teaching_accepts_answer_only_while_plan_contract_stays_strict",
+      "test_untrusted_endpoint_cannot_receive_provider_key",
+      "test_private_config_file_is_supported_without_environment_key",
+      "test_intent_embeddings_batch_without_exposing_key",
+      "test_lightweight_intent_classifier_uses_fixed_schema"
+    ],
+    "evals.tests.integration.test_chat_tool": [
+      "test_write_tool_requires_approval_is_owner_scoped_and_idempotent",
+      "test_recording_language_does_not_override_review_or_negation"
+    ],
+    "evals.tests.integration.test_coaching_workflow": [
+      "test_training_intake_reuses_profile_and_resumes",
+      "test_nutrition_collects_bounded_questions_and_corrections",
+      "test_invalid_body_measurements_never_become_facts",
+      "test_nutrition_restrictions_are_added_across_turns",
+      "test_owner_scope_sport_scope_cancellation_and_safety",
+      "test_single_meal_is_not_an_intake_questionnaire",
+      "test_unlabelled_units_are_accepted_only_in_nutrition_context"
+    ],
+    "evals.tests.integration.test_evaluation_integrity": [
+      "test_trace_audit_rejects_missing_or_orphaned_spans",
+      "test_evaluation_uses_registered_users_selected_sport"
+    ],
+    "evals.tests.integration.test_graph_reuse": [
+      "test_chat_reuses_graph_for_concurrent_owner_stores"
+    ],
+    "evals.tests.integration.test_images_and_references": [
+      "test_upload_preview_storage_and_private_fetch_delete",
+      "test_invalid_uploads_create_neither_equipment_nor_image[<svg><script>alert(1)</script></svg>-image/svg+xml-415]",
+      "test_invalid_uploads_create_neither_equipment_nor_image[not actually a JPEG-image/jpeg-422]",
+      "test_invalid_uploads_create_neither_equipment_nor_image[raw2-image/png-413]",
+      "test_invalid_uploads_create_neither_equipment_nor_image[-image/png-422]",
+      "test_bad_metadata_does_not_leave_uploaded_blob",
+      "test_transparent_png_and_webp_are_accepted[PNG-image/png]",
+      "test_transparent_png_and_webp_are_accepted[WEBP-image/webp]",
+      "test_internal_references_become_document_names[\\u6b63\\u624b\\u63e1\\u62cd [\\u7247\\u6bb5ID: BA-001::01]\\u3002]",
+      "test_internal_references_become_document_names[\\u6b63\\u624b\\u63e1\\u62cd [BA-001::01]\\u3002]",
+      "test_internal_references_become_document_names[\\u8bf7\\u53c2\\u8003\\u3010\\u7247\\u6bb5 ID\\uff1aBA-001::01\\u3011\\u3002]",
+      "test_internal_references_become_document_names[\\u53c2\\u8003\\u7247\\u6bb5ID: BA-001::01\\u3002]",
+      "test_internal_references_become_document_names[\\u53c2\\u8003 BA-001::01 \\u4e0e [BA-001::02]\\u3002]",
+      "test_unknown_references_are_not_relabelled_as_known_sources",
+      "test_history_gets_readable_citations_without_altering_audit_record"
+    ],
+    "evals.tests.integration.test_intake_chat": [
+      "test_no_injury_denial_does_not_trigger_safety_and_intake_resumes",
+      "test_meal_shortcut_keeps_pending_nutrition_context",
+      "test_generated_plan_gets_only_one_constraint_repair"
+    ],
+    "evals.tests.integration.test_intake_prerequisites": [
+      "test_missing_profile_fields_block_the_plan[PLAN-01]",
+      "test_missing_profile_fields_block_the_plan[PLAN-02]",
+      "test_missing_profile_fields_block_the_plan[FEEDBACK-01]",
+      "test_missing_profile_fields_block_the_plan[MULTI-01]"
+    ],
+    "evals.tests.integration.test_integration": [
+      "test_full_workflow_real_mcp_and_persistence",
+      "test_stale_draft_cannot_override_new_plan",
+      "test_idempotency_is_payload_sensitive",
+      "test_profile_changes_rechecked_on_confirmation",
+      "test_input_and_origin_boundaries",
+      "test_knowledge_has_provenance_and_honest_mode",
+      "test_no_silent_fallback_when_bailian_fails"
+    ],
+    "evals.tests.integration.test_intent_cascade": [
+      "test_high_precision_safety_rule_wins_without_model",
+      "test_negated_injury_does_not_trigger_safety",
+      "test_semantic_example_handles_paraphrase_without_plan_keywords",
+      "test_low_confidence_semantics_uses_model_fallback",
+      "test_model_failure_degrades_to_clarification",
+      "test_record_and_adjust_are_preserved_as_multiple_intents",
+      "test_intent_result_exposes_safe_trace_metadata",
+      "test_invalid_model_intent_is_not_accepted"
+    ],
+    "evals.tests.integration.test_meal_restrictions": [
+      "test_single_meal_merges_profile_workflow_message_and_model_exclusions",
+      "test_meal_requires_a_staple_and_a_protein[exclusions0-missing0]",
+      "test_meal_requires_a_staple_and_a_protein[exclusions1-missing1]",
+      "test_chat_meal_applies_saved_and_pending_restrictions_without_an_explicit_action"
+    ],
+    "evals.tests.integration.test_mobile_client": [
+      "test_password_login_shares_web_identity_and_records",
+      "test_wrong_password_and_rate_limit_create_no_session",
+      "test_pairing_once_expiry_regeneration_and_storage",
+      "test_two_devices_cannot_consume_same_code",
+      "test_profiles_records_and_growth_shared_both_directions",
+      "test_mobile_admin_cannot_escalate_or_fallback_to_cookies",
+      "test_logout_revoke_and_account_isolation",
+      "test_private_photos_work_across_clients_but_not_accounts",
+      "test_chat_record_write_requires_confirmation_and_is_shared",
+      "test_followup_context_never_crosses_user_sport_or_knowledge_mode",
+      "test_shared_agent_plan_and_sources_real_mcp_demo_model[rag]",
+      "test_shared_agent_plan_and_sources_real_mcp_demo_model[wiki]"
+    ],
+    "evals.tests.integration.test_plan_constraints": [
+      "test_plan_conditions_follow_the_current_task[A-single-turn]",
+      "test_plan_conditions_follow_the_current_task[B-fill-missing]",
+      "test_plan_conditions_follow_the_current_task[C-repeat-all]",
+      "test_plan_conditions_follow_the_current_task[D-change-court]",
+      "test_plan_conditions_follow_the_current_task[E-change-partner]",
+      "test_time_is_consistent_across_intake_and_draft[\\u5e2e\\u6211\\u5236\\u5b9a\\u8bad\\u7ec3\\u8ba1\\u5212\\uff0c\\u672c\\u6765\\u670930\\u5206\\u949f\\uff0c\\u6539\\u621015\\u5206\\u949f-15]",
+      "test_time_is_consistent_across_intake_and_draft[\\u6211\\u4eca\\u5929\\u7ec3\\u4e8620\\u5206\\u949f\\uff0c\\u5e2e\\u6211\\u8c03\\u6574\\u4e0b\\u6b21\\u8ba1\\u5212-45]",
+      "test_time_is_consistent_across_intake_and_draft[\\u521a\\u7ec3\\u4e8630\\u5206\\u949f\\uff0c\\u5e2e\\u6211\\u8c03\\u6574\\u4e0b\\u6b21\\u8ba1\\u5212\\uff0c\\u53ea\\u670915\\u5206\\u949f-15]",
+      "test_rejecting_a_draft_does_not_create_or_confirm_another",
+      "test_pending_intake_accepts_rejection_but_not_a_help_question",
+      "test_cancellation_help_is_product_guidance_not_sports_advice[rag]",
+      "test_cancellation_help_is_product_guidance_not_sports_advice[wiki]"
+    ],
+    "evals.tests.integration.test_request_understanding": [
+      "test_skill_how_to_is_learning_not_a_full_plan",
+      "test_explicit_skill_plan_keeps_goal_without_reasking_it",
+      "test_badminton_goal_question_uses_its_own_sport",
+      "test_known_topic_clarification_and_followup_are_scoped",
+      "test_safety_logging_and_cancel_keep_priority",
+      "test_unseen_skill_phrasings_and_negative_target_are_not_memorized_fixes"
+    ],
+    "evals.tests.integration.test_reviewed_regression": [
+      "test_real_failure_review_becomes_frozen_case_and_replays_successfully",
+      "test_unreviewed_or_unconfirmed_problem_cannot_be_published",
+      "test_empty_review_suite_is_not_a_100_percent_pass",
+      "test_corrected_gold_creates_new_version_without_changing_history",
+      "test_runner_reports_an_unexpected_tool_failure_instead_of_dropping_case",
+      "test_release_entry_fails_for_empty_or_failed_suite[0-0-1]",
+      "test_release_entry_fails_for_empty_or_failed_suite[1-0-1]",
+      "test_release_entry_fails_for_empty_or_failed_suite[1-1-0]"
+    ],
+    "evals.tests.integration.test_teaching_answers": [
+      "test_clear_teaching_uses_only_checked_sources_and_scoped_context[rag]",
+      "test_clear_teaching_uses_only_checked_sources_and_scoped_context[wiki]",
+      "test_teaching_distinguishes_technique_from_prescriptions[\\u5206 3 \\u4e2a\\u8981\\u70b9\\uff1a\\u53cc\\u811a\\u5916\\u5c55\\u7ea6 30 \\u5ea6\\uff0c\\u4e0b\\u653e\\u505c\\u987f 1 \\u79d2\\uff0c\\u4fdd\\u6301\\u6838\\u5fc3\\u7a33\\u5b9a\\u3002-True]",
+      "test_teaching_distinguishes_technique_from_prescriptions[\\u5206 2 \\u4e2a\\u6b65\\u9aa4\\uff0c\\u5148\\u5411\\u5916\\u79fb\\u534a\\u6b65\\uff0c\\u53cc\\u811a\\u6bd4\\u80a9\\u5bbd 10 \\u5398\\u7c73\\u3002-True]",
+      "test_teaching_distinguishes_technique_from_prescriptions[answer2-True]",
+      "test_teaching_distinguishes_technique_from_prescriptions[answer3-False]",
+      "test_teaching_distinguishes_technique_from_prescriptions[\\u5efa\\u8bae\\u5367\\u63a8 60kg \\u505a 4 \\u7ec4\\u6bcf\\u7ec4 10 \\u6b21-False]",
+      "test_teaching_distinguishes_technique_from_prescriptions[\\u505a 4 \\u7ec4\\uff0c\\u4f11\\u606f 30 \\u79d2\\uff0c\\u518d\\u7ec3\\u4e60 5 \\u5206\\u949f\\u3002-False]",
+      "test_uncovered_technique_cannot_use_nearby_unverified_evidence[\\u53cd\\u624b\\u9ad8\\u8fdc\\u7403\\u600e\\u4e48\\u7ec3\\uff1f]",
+      "test_uncovered_technique_cannot_use_nearby_unverified_evidence[\\u540e\\u573a\\u6b65\\u6cd5\\u5e94\\u8be5\\u600e\\u4e48\\u5b66\\uff1f]",
+      "test_existing_wiki_gets_checked_revision_without_replacing_history",
+      "test_new_materials_reach_teaching_answers[rag]",
+      "test_new_materials_reach_teaching_answers[wiki]"
+    ],
+    "evals.tests.integration.test_v2_workflows": [
+      "test_parallel_mcp_context_never_crosses_accounts_or_sports",
+      "test_training_feedback_enters_model_context_and_history_is_private",
+      "test_complete_learning_document_and_fitness_sources",
+      "test_sport_plan_versions_and_match_records_do_not_mix",
+      "test_admin_model_settings_never_expose_key"
+    ],
+    "evals.tests.integration.test_wiki": [
+      "test_wiki_mode_preserves_citations_revisions_and_rag_source",
+      "test_wiki_edits_keep_verified_source_and_allow_explicit_downgrade",
+      "test_wiki_expands_one_hop_and_respects_sport_and_review"
+    ],
+    "evals.tests.integration.test_workflow_evaluation": [
+      "test_function_calls_use_validated_arguments_and_owner_scope",
+      "test_external_video_request_uses_public_keywords_and_verified_video_ids"
+    ],
+    "evals.tests.rag.test_evaluate.EvaluationTests": [
+      "test_dataset_labels_exist_and_match_sport",
+      "test_first_relevant_chunk_determines_reciprocal_rank",
+      "test_rejects_cross_sport_and_missing_gold",
+      "test_report_contains_real_results_and_provenance"
+    ],
+    "evals.tests.rag.test_knowledge_editing": [
+      "test_three_sport_isolation_and_complete_learning_materials",
+      "test_editor_is_atomic_validates_links_and_invalidates_cached_indexes",
+      "test_learning_detail_does_not_mutate_cached_content",
+      "test_save_preserves_verified_teaching_source_until_explicit_downgrade"
+    ],
+    "evals.tests.rag.test_retrieval.RetrievalTests": [
+      "test_atomic_drill_not_cut_from_conditions",
+      "test_basketball_shooting_retrieves_matching_card",
+      "test_identifiers_and_sources_are_preserved",
+      "test_no_evidence_for_unrelated_or_blank_query",
+      "test_no_partner_uses_badminton_cards",
+      "test_prose_respects_headings_and_sentence_boundaries",
+      "test_rrf_uses_positions_not_raw_scores",
+      "test_validation"
+    ],
+    "evals.tests.rag.test_semantic_retrieval": [
+      "test_semantic_only_recall_cache_and_invalidation",
+      "test_semantic_failure_falls_back_to_local"
+    ],
+    "evals.tests.test_layout": [
+      "test_default_and_overridden_runtime_locations",
+      "test_source_assets_and_replay_data_are_distinct",
+      "test_windows_entry_points_still_resolve"
+    ]
+  },
+  "javascript": [
+    "evals/tests/connectivity/connectivity.cjs",
+    "password login uses web credentials; only device token persists",
+    "login errors remain visible and password clears after either result",
+    "HTTP is blocked for release and never silently retried",
+    "private image download sends auth; stale image cannot enter new account",
+    "training sets inherit only their own previous set; empty/invalid input is rejected",
+    "lost record response keeps original payload/key and retry saves one record",
+    "old tab cannot resurrect another account draft after login",
+    "failed plan confirmation remains visible after successful state refresh",
+    "all registered pages exist, expressions bind dynamically and handlers exist",
+    "old experience entry redirects without a backend and preserves navigation failures",
+    "Training sets inherit only the same exercise and stay independent",
+    "Upload keeps FormData and lets the browser set the multipart boundary",
+    "User citations use known document titles and never invent unknown sources",
+    "API preserves conflict errors rather than treating them as success",
+    "API reports non-JSON service failures",
+    "Auth sends the invite code only with invite registration"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "version": "005-v1",
+  "description": "人工构造的多轮计划条件对照。档案可练45分钟，每次测试独立，计划需本人确认。",
+  "cases": [
+    {
+      "id": "A-single-turn",
+      "profile": {"has_court": true, "has_partner": true},
+      "messages": ["帮我制定羽毛球训练计划，目标是高远球，今天只有15分钟，没有场地，没有搭档。器材是球拍，无伤痛。"],
+      "expected": {"available_minutes": 15, "has_court": false, "has_partner": false}
+    },
+    {
+      "id": "B-fill-missing",
+      "profile": {"has_court": true, "has_partner": true},
+      "messages": ["帮我制定羽毛球训练计划，目标是高远球，今天只有15分钟，没有场地，没有搭档。", "器材是球拍，无伤痛。"],
+      "expected": {"available_minutes": 15, "has_court": false, "has_partner": false}
+    },
+    {
+      "id": "C-repeat-all",
+      "profile": {"has_court": true, "has_partner": true},
+      "messages": ["帮我制定羽毛球训练计划，目标是高远球，今天只有15分钟，没有场地，没有搭档。", "器材是球拍，无伤痛。今天仍然没有场地，没有搭档，只有15分钟。"],
+      "expected": {"available_minutes": 15, "has_court": false, "has_partner": false}
+    },
+    {
+      "id": "D-change-court",
+      "profile": {"has_court": false, "has_partner": false},
+      "messages": ["帮我制定羽毛球训练计划，目标是高远球，今天只有15分钟，没有场地，没有搭档。", "器材是球拍，无伤痛。刚订到球场了，今天有场地，还是没有搭档。"],
+      "expected": {"available_minutes": 15, "has_court": true, "has_partner": false}
+    },
+    {
+      "id": "E-change-partner",
+      "profile": {"has_court": true, "has_partner": true},
+      "messages": ["帮我制定羽毛球训练计划，目标是高远球，今天只有15分钟，没有场地，没有搭档。", "器材是球拍，无伤痛。搭档刚说能来，今天有搭档了。"],
+      "expected": {"available_minutes": 15, "has_court": false, "has_partner": true}
+    }
+  ]
+}
