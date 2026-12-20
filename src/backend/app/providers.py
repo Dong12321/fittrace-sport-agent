@@ -250,6 +250,7 @@ async def _embed_texts(texts, config, stage):
 
 async def classify_bailian_intent(message, sport=None):
     """Use a small, constrained model only after rules and semantic examples abstain."""
+    from .intent import READ_CAPABILITIES
     config = _bailian_settings()
     if not config["key"]:
         raise BailianError("百炼 API Key 尚未配置，模型意图层不可用。")
@@ -268,6 +269,7 @@ async def classify_bailian_intent(message, sport=None):
         "sport": sport,
         "message": message,
         "intents": descriptions,
+        "capabilities": "按要求列出所有用到的只读能力，普通知识问答填空数组。profile 查本人档案，equipment 查装备库，history 查实际训练，current_plan 查生效计划，meal 搭配一餐，trend 查趋势。不能代替用户确认或修改任何数据。",
         "rules": ["现实伤痛优先为 safety", "学习如何记录不等于提交记录", "同时提交记录并调整计划时主意图为 plan_adjust、次意图包含 training_record", "明确说不需要计划时不要判为 plan_create"],
     }
     schema = {
@@ -278,9 +280,10 @@ async def classify_bailian_intent(message, sport=None):
             "properties": {
                 "primary_intent": {"type": "string", "enum": list(INTENT_VALUES)},
                 "secondary_intents": {"type": "array", "items": {"type": "string", "enum": list(INTENT_VALUES)}},
+                "capabilities": {"type": "array", "items": {"type": "string", "enum": list(READ_CAPABILITIES)}},
                 "confidence": {"type": "number", "minimum": 0, "maximum": 1},
             },
-            "required": ["primary_intent", "secondary_intents", "confidence"],
+            "required": ["primary_intent", "secondary_intents", "capabilities", "confidence"],
             "additionalProperties": False,
         },
     }
@@ -307,13 +310,17 @@ async def classify_bailian_intent(message, sport=None):
                 value = json.loads(content)
                 primary = value["primary_intent"]
                 secondary = value["secondary_intents"]
+                reads = value.get("capabilities", [])
+                if not isinstance(reads, list) or any(tag not in READ_CAPABILITIES for tag in reads):
+                    raise ValueError
                 confidence = float(value["confidence"])
                 if primary not in INTENT_VALUES or not isinstance(secondary, list) or len(secondary) > 3 or any(item not in INTENT_VALUES or item == primary for item in secondary) or not 0 <= confidence <= 1:
                     raise ValueError
             except (KeyError, IndexError, TypeError, ValueError):
                 raise BailianError("模型意图服务返回格式异常。") from None
             attempt["status"] = "ok"
-    return {"primary_intent": primary, "secondary_intents": list(dict.fromkeys(secondary)), "confidence": confidence, "model": config["intent_model"]}
+    return {"primary_intent": primary, "secondary_intents": list(dict.fromkeys(secondary)),
+            "confidence": confidence, "model": config["intent_model"], **({"capabilities": reads} if reads else {})}
 
 
 async def generate_bailian(payload):

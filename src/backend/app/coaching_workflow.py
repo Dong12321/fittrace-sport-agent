@@ -3,7 +3,7 @@ import re
 from .plan_limits import equipment_set, update_equipment
 from .understanding import asks_for_plan, asks_for_revision, training_focus, understand_request
 
-NUTRITION_PLAN = r"饮食计划|饮食方案|(?:一周|七天|7天|每日|每天|全天).{0,8}(?:食谱|配餐|饮食)|(?:减脂|增肌).{0,6}食谱"
+NUTRITION_PLAN = r"饮食计划|饮食方案|一日三餐|(?:一周|七天|7天|每日|每天|全天).{0,8}(?:食谱|配餐|饮食|三餐)|(?:减脂|增肌).{0,6}食谱"
 
 
 QUESTIONS = {
@@ -23,10 +23,21 @@ QUESTIONS = {
 }
 
 
-def pending_workflow(store, sport, knowledge_mode=None, *, revise=False):
-    # Only the newest same-sport turn may resume an intake: no stale goal resurrection.
-    previous = next((r for r in store.runs() if r.get("sport") == sport
-                     and (knowledge_mode is None or r.get('knowledge_mode', 'rag') == knowledge_mode)), None)
+def pending_workflow(store, sport, knowledge_mode=None, *, revise=False, prefer=None):
+    # Follow only an explicit reference through an intervening read or meal edit.
+    turns = [r for r in store.runs() if r.get("sport") == sport
+             and (knowledge_mode is None or r.get('knowledge_mode', 'rag') == knowledge_mode)]
+    previous = next(iter(turns), None)
+    if previous:
+        refs = previous.get("links", {})
+        key = "nutrition" if prefer == "nutrition" else "plan"
+        if prefer is None:
+            key = "nutrition" if "nutrition" in refs else "plan"
+        target = refs.get(key)
+        if target and (prefer or not previous.get("workflow") or key == "nutrition"):
+            previous = next((r for r in turns if r["run_id"] == target), None)
+            if previous and key == "nutrition" and previous.get("nutrition_workflow"):
+                previous = {"workflow": previous["nutrition_workflow"]}
     if previous and (previous.get("workflow") or {}).get("status") == "waiting_information":
         return previous["workflow"]
     if previous and revise:
@@ -250,8 +261,14 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
     revise = (not reset and action in (None, "plan") and request["task"] != "knowledge"
               and not training_focus(message)
               and (asks_for_revision(message) or not (asks_for_plan(message) or "制定" in message)))
-    pending = pending_workflow(store, sport, knowledge_mode, revise=bool(revise))
     full_nutrition = bool(re.search(NUTRITION_PLAN, message))
+    prefer = None
+    if full_nutrition or action == "meal" or re.search(r"体重|身高|[千公]斤|kg|厘米|cm|岁|口味|过敏|忌口|久坐|清淡", message, re.I):
+        prefer = "nutrition"
+    elif (intent in {"plan_create", "plan_adjust"} or action == "plan"
+          or re.search(r"训练|器[械材]|徒手|场地|搭档|分钟|刻钟|小时|伤痛", message)):
+        prefer = "training"
+    pending = pending_workflow(store, sport, knowledge_mode, revise=bool(revise), prefer=prefer)
     pending_nutrition = bool(pending and pending["kind"] == "nutrition")
     values, invalid, invalid_fields = _extract(message, allow_body_units=full_nutrition or pending_nutrition)
     if intent in {"safety", "training_record"}:
@@ -275,7 +292,8 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
     # A reported load can keep intake open without replacing a known weight or clearing an error.
     ambiguous_weight = (pending_nutrition and intent == "sport_qa" and not request["task"]
                         and not single_meal and _KG.search(message) and not re.search(r"[?？]|吗|怎么|如何", message))
-    if (action == "meal" or single_meal) and not full_nutrition and not (pending and (values or invalid or ambiguous_weight)):
+    if ((action == "meal" or single_meal) and action != "plan"
+            and not full_nutrition and not (pending and (values or invalid or ambiguous_weight))):
         return None
     explicit_meal = full_nutrition
     explicit_training = action == "plan" or intent in {"plan_create", "plan_adjust"}
@@ -347,6 +365,8 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
         "effective_message": initial + ("\n补充条件：" + message if resume else ""),
     }
     if kind == "training":
+        if resume and pending.get("repeat_exercises"):
+            state["repeat_exercises"] = pending["repeat_exercises"]
         # A time limit alone can trigger plan_adjust in the coarse router.
         # Preserve explicitly requested adjustments through the follow-up turns.
         previous = pending.get("plan_intent", "plan_create") if resume else "plan_create"

@@ -86,8 +86,8 @@ def review_report(name, data, *, strict=False):
             raise ValueError("意图汇总与逐题结果不一致")
         old = BASELINE["intent_primary_failed"]
         old_secondary = BASELINE["intent_secondary_failed"]
-        # All planning and adjustment requests, plus explicit refusals, are acceptance criteria.
-        required = {row["id"] for row in rows if row["expected"] in {"plan_create", "plan_adjust"}} | {"eval_qa_08"}
+        # The original plan-only comparison remains available for archived reports.
+        required = {row["id"] for row in rows if strict or row["expected"] in {"plan_create", "plan_adjust"}} | {"eval_qa_08"}
         changes = {
             "主意图": case_delta(primary, old, observed=set(old) - required),
             "次意图": case_delta(secondary, old_secondary, observed=set(old_secondary) - required),

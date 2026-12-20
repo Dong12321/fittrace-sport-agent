@@ -177,14 +177,25 @@ def audit_trace(run):
     spans = run.get("trace", [])
     ids = [s.get("span_id") for s in spans]
     root = run.get("trace_meta", {}).get("root_span_id")
-    valid_parents = set(ids) | {root}
+    # A parent may exist locally yet form a detached cycle. Walk outwards from
+    # the run root so disconnected steps can never count as execution evidence.
+    children = {}
+    for step in spans:
+        children.setdefault(step.get("parent_span_id"), []).append(step.get("span_id"))
+    reached = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node not in reached:
+            reached.add(node)
+            stack.extend(children.get(node, []))
     checks = []
 
     def add(key, passed):
         checks.append({"key": key, "stage": "trace", "expected": True, "actual": bool(passed), "passed": bool(passed)})
 
     add("轨迹存在且每个节点有唯一标识", bool(spans) and all(ids) and len(ids) == len(set(ids)))
-    add("轨迹父节点可定位", bool(root) and all(s.get("parent_span_id") in valid_parents for s in spans))
+    add("轨迹父节点可定位", bool(root) and root not in ids and all(key in reached for key in ids))
     add("节点起止时间有效", bool(spans) and all(isinstance(s.get("start_ms"), (int, float))
         and isinstance(s.get("end_ms"), (int, float)) and s["end_ms"] >= s["start_ms"] for s in spans))
     add("安全路由不调用业务工具且不生成计划", run.get("intent") != "safety" or
@@ -205,7 +216,10 @@ async def run_batch(settings):
     with tempfile.TemporaryDirectory(prefix="courtwise-eval-") as folder:
         for index, case in enumerate(cases):
             rows.append(await evaluate_case(case, Path(folder) / f"{index}.sqlite3", settings))
-    agent_files = ('agent.py', 'intent.py', 'understanding.py', 'providers.py', 'function_tools.py', 'evaluation.py', 'regression.py', 'models.py', 'tracing.py', 'coaching_workflow.py')
+    agent_files = ('agent.py', 'intent.py', 'understanding.py', 'providers.py', 'function_tools.py',
+                   'evaluation.py', 'regression.py', 'models.py', 'tracing.py', 'coaching_workflow.py',
+                   'conversation.py', 'chat_actions.py', 'personal_rules.py', 'record_details.py',
+                   'demo.py', 'store.py', 'mcp_server.py', 'plan_limits.py')
     example_bytes = (DATA / 'intent_examples.json').read_bytes()
     version = digest(b''.join((SRC / 'backend' / 'app' / name).read_bytes() for name in agent_files) + example_bytes)
     knowledge_end = knowledge_version(settings.knowledge_mode)

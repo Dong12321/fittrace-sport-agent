@@ -86,10 +86,14 @@ def admin_user(request: Request, user=Depends(current_user)):
 
 
 def public_run(run):
-    result = {k:v for k,v in run.items() if k not in ("trace","provider_attempts","trace_meta", "context_snapshot")}
+    result = {k:v for k,v in run.items() if k not in ("trace","provider_attempts","trace_meta", "context_snapshot", "links", "other_results")}
     evidence = user_evidence(run.get("evidence", []))
     result.update(answer=readable_references(run.get("answer", ""), evidence), evidence=evidence)
+    if run.get("proposal_answer"):
+        result["proposal_answer"] = readable_references(run["proposal_answer"], evidence)
     result["draft_plan"] = user_plan(run.get("draft_plan"), evidence)
+    if rule_run := run.get("links", {}).get("rule"):
+        result["pending_rule"] = rule_run
     return result
 
 
@@ -270,7 +274,10 @@ async def chat(request: ChatRequest, db=Depends(user_store), user=Depends(curren
         if not await run_in_threadpool(db.reserve_daily_chat, limit):
             raise HTTPException(429, "今日 AI 对话次数已达上限，请明天再试或切换离线演示模式")
     try:
-        return public_run(await run_chat(db, request.message.strip(), request.provider, request.knowledge_mode, action=request.action))
+        options = {"action": request.action}
+        if request.reply_to is not None:
+            options["reply_to"] = request.reply_to
+        return public_run(await run_chat(db, request.message.strip(), request.provider, request.knowledge_mode, **options))
     except AgentRunError as exc:
         return JSONResponse(status_code=exc.status_code,content={"detail":exc.public_message,"run_id":exc.run_id})
     except ValueError as exc:

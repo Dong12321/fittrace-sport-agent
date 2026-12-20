@@ -13,16 +13,14 @@ export default function PlanWorkflow({workflow,onProfile}) {
   if(!workflow)return null;
   const known=Object.entries(workflow.collected||{}).filter(([,value])=>value!=null&&value!=='');
   const missing=Array.isArray(workflow.missing)?workflow.missing:[];
-  const questions=Array.isArray(workflow.questions)?workflow.questions:[];
   const status={waiting_information:'还需补充',ready:'信息已核对',cancelled:'已取消'}[workflow.status]||'信息核对';
   return <section className="chat-tool-card plan-workflow" aria-label="计划需求核对">
     <div className="section-head"><h3>{workflow.kind==='nutrition'?'饮食计划':'训练计划'} · 需求核对</h3><span className="tag">{status}</span></div>
-    {known.length>0&&<details open={known.length<=5}>
+    {known.length>0&&<details>
       <summary>已知条件（{known.length} 项）</summary>
       <dl>{known.map(([field,value])=><div key={field}><dt>{fieldLabels[field]||field}</dt><dd>{displayValue(field,value)}<small>{workflow.sources?.[field]==='profile'?'来自已保存档案':workflow.sources?.[field]==='user_message'?'来自本次对话':'已提供'}</small></dd></div>)}</dl>
     </details>}
-    {missing.length>0&&workflow.status==='waiting_information'&&<><p className="workflow-missing">待补充：{missing.map(field=>fieldLabels[field]||field).join('、')}</p>{questions.length>0&&<ol>{questions.map((question,index)=><li key={index}>{question}</li>)}</ol>}<p className="muted small">直接在对话中回答即可；也可以先补充并保存档案，再回复“继续制定计划”。</p></>}
-    {workflow.status==='ready'&&<p className="muted small">将按上述条件生成建议。对话里补充的条件仅用于本次计划；需要长期使用时请保存到档案。</p>}
-    {onProfile&&<button type="button" className="text-link" onClick={onProfile}>查看或补充训练档案 ↗</button>}
+    {missing.length>0&&workflow.status==='waiting_information'&&<p className="workflow-missing">直接回复{missing.slice(0,3).map(field=>fieldLabels[field]||field).join('、')}即可。</p>}
+    {onProfile&&workflow.status==='waiting_information'&&<button type="button" className="text-link" onClick={onProfile}>编辑长期档案 ↗</button>}
   </section>;
 }

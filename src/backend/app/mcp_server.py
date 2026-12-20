@@ -17,7 +17,8 @@ def get_profile() -> dict:
 @mcp.tool()
 def get_training_history() -> dict:
     """Read actual submitted training records; never infer missing history."""
-    return {"sessions": Store(user_id=os.environ.get("SPORT_AGENT_OWNER", "legacy")).sessions(20)}
+    store = Store(user_id=os.environ.get("SPORT_AGENT_OWNER", "legacy"))
+    return {"sessions": store.sessions(20, sport=os.environ.get("SPORT_AGENT_SPORT") or None)}
 
 
 @mcp.tool()

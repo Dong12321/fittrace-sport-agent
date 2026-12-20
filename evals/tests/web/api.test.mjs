@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import {api,submitAuth} from '../../../src/frontend/src/api.js';
 import {citationText,sourceDocuments} from '../../../src/frontend/src/citations.js';
 import {newSet,duplicateSet} from '../../../src/frontend/src/trainingDefaults.js';
+import {conversationState} from '../../../src/frontend/src/conversation.js';
+
+test('Restored messages, draft and reply reference share one sport and knowledge mode',()=>{
+  const draft={id:'proposed',base_version:0};
+  const state={profile:{sport:'fitness'},runs:[
+    {sport:'basketball',run_id:'unrelated',draft_plan:{id:'foreign',base_version:0}},
+    {sport:'fitness',knowledge_mode:'wiki',run_id:'wiki',answer:'替代模式'},
+    {sport:'fitness',run_id:'last',answer:'已查询',pending_rule:'rule'},
+    {sport:'fitness',run_id:'rule',rule_proposal:{description:'工作日不超过半小时'}},
+    {sport:'fitness',run_id:'first',draft_plan:draft},
+  ]};
+  const result=conversationState(state,'rag');
+  assert.deepEqual(result.messages.filter(m=>m.role==='agent').map(m=>m.runId),['first','rule','last']);
+  assert.equal(result.messages[3].rule.description,'工作日不超过半小时');
+  assert.equal(result.replyTo,'last');
+  assert.equal(result.draft,draft);
+  assert.equal(conversationState(state,'wiki').draft,null);
+  assert.equal(conversationState(state,'wiki').replyTo,'wiki');
+  assert.equal(conversationState({...state,active_plan:{sport:'fitness',version:1}},'rag').draft,null);
+  state.runs.unshift({sport:'fitness',run_id:'cancel',intent:'cancel_draft'});
+  assert.equal(conversationState(state,'rag').draft,null);
+  assert(!conversationState(state,'rag').messages.some(m=>m.rule));
+});
 
 test('Training sets inherit only the same exercise and stay independent',()=>{
   const previous={weight_kg:60,reps:10,warmup:true};
@@ -34,6 +57,27 @@ test('Upload keeps FormData and lets the browser set the multipart boundary', as
     };
     assert.equal((await api('/equipment/upload',{method:'POST',body:data})).id,'saved');
   } finally {globalThis.fetch=original;}
+});
+
+
+test('A typed confirmation leaves exactly one receipt, while button confirmations keep their original card',()=>{
+  const preview = {
+    sport:'fitness',run_id:'proposal',answer:'建议的训练。训练已记录，共 25 分钟。',
+    proposal_answer:'建议的训练。25 分钟。训练记录尚未保存。',
+    tool_action:{status:'executed'}, tasks:[{kind:'plan',status:'draft'},{kind:'record',status:'confirmed'}],
+  };
+  const typed = {sport:'fitness',run_id:'confirmed',record_reply_to:'proposal',answer:'训练已记录，共 25 分钟。'};
+  const input = {profile:{sport:'fitness'},runs:[typed,preview]};
+  const replies = conversationState(input,'rag').messages.filter(m=>m.role==='agent');
+  assert.equal(replies.filter(m=>m.text.includes('训练已记录')).length,1);
+  assert.equal(replies[0].text,preview.proposal_answer);
+  assert.equal(replies[0].tool,undefined);
+  assert.deepEqual(replies[0].tasks,[{kind:'plan',status:'draft'}]);
+  const byButton = conversationState({...input,runs:[preview]},'rag').messages[1];
+  assert.equal(byButton.text,preview.answer);
+  assert.equal(byButton.tool.status,'executed');
+  const cancelled = {...typed,answer:'取消了记录'};
+  assert.equal(conversationState({...input,runs:[cancelled,preview]},'rag').messages[1].text,preview.proposal_answer);
 });
 
 test('User citations use known document titles and never invent unknown sources',()=>{

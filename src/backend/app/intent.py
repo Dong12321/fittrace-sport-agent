@@ -28,6 +28,9 @@ _dense_lock = None
 _dense_lock_loop = None
 
 
+READ_CAPABILITIES = ("profile", "equipment", "history", "current_plan", "meal", "trend")
+
+
 @dataclass(frozen=True)
 class IntentResult:
     primary_intent: str
@@ -36,18 +39,23 @@ class IntentResult:
     method: str = "fallback"
     matched_id: str | None = None
     stages: list[dict] = field(default_factory=list)
+    capabilities: list[str] = field(default_factory=list)
 
     def trace_metadata(self):
         return {"intent": self.primary_intent, "secondary_intents": self.secondary_intents, "confidence": self.confidence, "method": self.method, "matched_id": self.matched_id, "stages": self.stages}
 
 
-def _result(primary, confidence, method, secondary=None, matched_id=None, stages=None):
+def _result(primary, confidence, method, secondary=None, matched_id=None, stages=None, capabilities=None):
     if primary not in INTENTS:
         raise ValueError("unknown intent")
     if not math.isfinite(float(confidence)) or not 0 <= float(confidence) <= 1:
         raise ValueError("invalid intent score")
     secondary = [item for item in dict.fromkeys(secondary or []) if item in INTENTS and item != primary]
-    return IntentResult(primary, secondary, round(float(confidence), 4), method, matched_id, stages or [])
+    if capabilities is not None and (not isinstance(capabilities, list)
+                                     or any(tag not in READ_CAPABILITIES for tag in capabilities)):
+        raise ValueError("unknown read capability")
+    return IntentResult(primary, secondary, round(float(confidence), 4), method, matched_id, stages or [],
+                        list(dict.fromkeys(capabilities or [])))
 
 
 def _normalized(text):
@@ -56,9 +64,12 @@ def _normalized(text):
 
 def requests_training_write(text):
     """A semantic or model label alone cannot offer a write action."""
-    if re.search(r"(?:别|不要|不用|不必|无需|不想|不|取消)\s*(?:帮我)?\s*(?:记录|打卡|保存)", text):
+    verb = r"(?:记录|记一下|记下|打个?卡|登记|存下来)"
+    if re.search(r"(?:别|不要|不用|不必|无需|不想|不|取消|怎么|如何|怎样)\s*(?:帮我)?\s*(?:保存|" + verb + ")", text):
         return False
-    return bool(re.search(r"^(?:请)?(?:帮我|给我)?(?:记录|打卡)|(?:帮我|给我|请)(?:记录|打卡)", text))
+    return bool(re.search(r"(?:^|帮我|给我|请|顺便)" + verb, text)
+                or re.search(r"[，。；,;！!]\s*(?:打个?卡|登记|记一下|记下|存下来|记录(?:这次|今天|刚才))", text)
+                or re.search(r"把[^，。；,;！!]{0,28}(?:训练|练习|比赛|打球|分钟)[^，。；,;！!]{0,12}存下来", text))
 
 
 def _draft_response(text):
@@ -70,7 +81,7 @@ def _draft_response(text):
     # Rejecting part of a plan is an edit. A negated cancellation is not a rejection.
     if re.search(r"(?:不要|别|无需|不用)(?:取消|撤回|撤掉)|取消[^，。；,;]{0,20}(?:部分|项目)", text):
         return None
-    if (re.search(r"先别|取消草稿|不保存|不改了|撤回", text)
+    if (re.search(r"先别|取消(?:这份|刚才的|这个|本次)?(?:训练|计划)?草稿|取消(?:这份|这次的?|刚才的|这个|本次)(?:训练)?计划|不保存|不改了|撤回", text)
             or re.search(rf"(?:(?:别|不要|不想|不)(?:采用|使用|用|确认)|撤掉){reference}{item}", text)
             or re.search(rf"{item}(?:我|就|先|暂时|都){{0,2}}(?:不要了|不用了|当我没说|搁置|撤掉|不采用)", text)
             or re.fullmatch(r"请?(?:帮我)?取消(?:(?:本次|这个|这次|当前)?(?:训练计划|计划|安排|制定))?[吧了。！!\s]*", text)):
@@ -83,9 +94,12 @@ def classify_by_rules(message):
     text = message.strip()
     symptom_terms = r"伤痛|伤病|受伤|疼痛|不适|肿胀|头晕|拉伤|扭伤|崴脚|胸闷|眼前发黑"
     symptoms = re.sub(rf"(?:没有|没|并无|无|未)(?:{symptom_terms})|不(?:疼|痛)", "", text)
+    symptoms = re.sub(r"(?:没有|并无|无)(?:肩膀?|手腕|脚踝|膝盖?|腰|颈|头|背)(?:酸)?(?:痛|疼)", "", symptoms)
+    symptoms = re.sub(r"(?:如何|怎么|怎样)(?:才能|可以)?(?:降低|减少)[^，。；,;！？!?]{0,10}?(?:受伤|扭伤|拉伤)风险", "", symptoms)
     symptoms = re.sub(rf"(?:如何|怎么|怎样|想(?:知道)?(?:如何|怎么|怎样)?|为了)(?:才能|可以)?(?:避免|预防|防止)[^，。；,;！？!?]{{0,8}}?(?:{symptom_terms})", "", symptoms)
     if re.search(r"疼|痛|肿|受伤|头晕|胸闷|喘不上气|眼前发黑|不能承重|没法承重|刺痛|麻木|崴(?:了|脚)|扭伤|拉伤", symptoms):
-        return _result("safety", 0.99, "rules-v2", matched_id="rule:safety")
+        adjustment = asks_for_revision(text) or re.search(r"(?:下次|训练|计划).{0,8}(?:调轻|调低|降低强度)", text)
+        return _result("safety", 0.99, "rules-v2", ["plan_adjust"] if adjustment else [], "rule:safety")
     if only_learning(text) and declines_plan(text) and not re.search(r"取消|撤回|撤掉|不采用|不确认", text):
         return _result("sport_qa", 0.97, "rules-v2", matched_id="rule:no_plan")
     if draft_response := _draft_response(text):
@@ -93,10 +107,14 @@ def classify_by_rules(message):
                        matched_id="rule:cancel_draft" if draft_response == "cancel_draft" else "rule:cancel_help")
 
     asks_logging = bool(re.search(r"(?:怎么|如何|怎样|是否|能否).{0,12}(?:记录|打卡)|(?:记录|打卡)(?:里|中|的字段|需要|应该|有哪些)", text))
+    if re.search(r"(?:什么叫|什么是|如何理解|怎么做).{0,6}(?:训练复盘|训练记录|复盘)|(?:复盘|训练记录)是什么", text):
+        return _result("sport_qa", 0.97, "rules-v2", matched_id="rule:review_help")
     reports_session = bool(re.search(r"(?:练了|训练了)\s*\d+|(?:记录|打卡)(?:一下)?(?:我|今天|昨天|本次|这次|刚才)|(?:刚|已经)(?:练完|打完)", text))
+    reports_session |= bool(re.search(r"(?:刚才|今天|刚刚|刚|昨天).{0,6}打了[一二两三四五六七八九十\d]+局|(?:练习|训练|比赛)结束了", text))
     requests_record = requests_training_write(text)
     recording = reports_session or finished_focus(text) or (requests_record and not asks_logging)
-    if not recording and only_learning(text):
+    personal_metric = re.search(r"(?:我|这几次|最近|上次|这周|本周|过去).{0,15}(?:胜率|命中率|投篮数据|胜负)", text)
+    if not recording and only_learning(text) and not personal_metric:
         return _result("sport_qa", 0.97, "rules-v2", matched_id="rule:planning_help")
     adjusting = asks_for_revision(text) or bool(re.search(r"只有|只剩|剩下|没搭档|没有搭档|没场地|没有场地", text))
     creating = asks_for_plan(text) or bool(re.search(r"安排|制定.{0,6}计划|怎么练|如何练|训练一|练习一|开始训练|训练建议|设计一节课|我练些什么", text)
@@ -107,6 +125,7 @@ def classify_by_rules(message):
         if not recording:
             adjusting = False
     reviewing = bool(re.search(r"进步|进展|复盘|回顾|总结|练了多少|表现如何|有没有提升|比较.{0,8}训练|最近.{0,8}(?:涨|提升)", text))
+    reviewing |= bool(personal_metric or re.search(r"(?:我|历史|最近|这几次|这周|看看|昨天|上回|上次).{0,20}(?:改善|坚持情况|训练记录|练得怎么样|表现咋样)", text))
     refuses_plan = declines_plan(text)
     if refuses_plan:
         creating = adjusting = False
@@ -272,7 +291,9 @@ def _validated_model_result(value):
         return value
     if not isinstance(value, dict):
         raise ValueError("invalid model intent result")
-    return _result(value["primary_intent"], value["confidence"], "model-fallback-v1", value.get("secondary_intents", []), f"model:{value.get('model', 'unknown')}")
+    return _result(value["primary_intent"], value["confidence"], "model-fallback-v1",
+                   value.get("secondary_intents", []), f"model:{value.get('model', 'unknown')}",
+                   capabilities=value.get("capabilities"))
 
 
 async def classify_intent(message, profile=None, model_classifier=None, embedder=None, allow_remote=True):
@@ -301,7 +322,8 @@ async def classify_intent(message, profile=None, model_classifier=None, embedder
             accepted = model.confidence >= MODEL_THRESHOLD or model.primary_intent == "safety"
             stages.append({"layer": "model", "status": "matched" if accepted else "abstained", "model": model.matched_id, "confidence": model.confidence})
             if accepted:
-                return _result(model.primary_intent, model.confidence, model.method, model.secondary_intents, model.matched_id, stages)
+                return _result(model.primary_intent, model.confidence, model.method, model.secondary_intents,
+                               model.matched_id, stages, model.capabilities)
         except Exception as error:
             stages.append({"layer": "model", "status": "unavailable", "error_type": type(error).__name__})
     else:

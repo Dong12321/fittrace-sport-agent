@@ -314,3 +314,63 @@ h1 { font-size: 32px; line-height: 1.25; }
 .regression-fixture input:not([type="checkbox"]),.regression-fixture textarea { width:100%; border:1px solid var(--border); border-radius:6px; padding:10px; }
 .regression-fixture textarea { font-family:Consolas,monospace; font-size:13px; line-height:1.6; margin-top:12px; }
 .regression-fixture details summary { cursor:pointer; line-height:1.7; }
+
+
+.conversation { max-height:calc(100dvh - 106px); }
+.conversation > :not(.chat-history) { flex-shrink:0; }
+.conversation .chat-history { min-height:164px; max-height:none; flex:1 1 auto; }
+.conversation-sources { font-size:13px; color:var(--secondary); }
+.conversation-sources summary { cursor:pointer; padding:6px 0; }
+.chat-welcome { grid-template-columns:minmax(0, 480px); }
+.welcome .conversation-context { color:var(--secondary); margin:8px 0 0; line-height:1.6; white-space:normal; }
+.chat-welcome .prompts { align-items:stretch; flex-direction:column; }
+.chat-welcome .prompts button { width:100%; font-size:14px; line-height:1.6; padding:10px; text-align:left; }
+.chat-welcome .prompts button span { color:var(--green); }
+.message > div, .message .chat-tool-card { min-width:0; overflow-wrap:anywhere; }
+.reply-status { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.reply-status span { color:var(--green); background:#e9f2e3; padding:4px 8px; font-size:12px; border-radius:6px; }
+.reply-status span:is([data-status="failed"],[data-status="blocked"],[data-status="waiting_information"]) {
+  color:#834525; background:#fbefdc;
+}
+.inline-draft.chat-tool-card { background:#fcfdf9; border-left:3px solid var(--green); }
+.inline-draft .section-head { margin-bottom:8px; }
+.inline-draft .section-head strong { color:var(--green); font-size:16px; }
+.inline-draft details { border-top:1px solid var(--border); }
+.inline-draft summary { cursor:pointer; font-size:14px; padding:10px 0; }
+.inline-draft summary b { float:right; margin-left:10px; font-weight:500; color:var(--green); }
+.inline-draft details p { font-size:14px; color:var(--secondary); line-height:1.6; margin:0 0 10px; }
+.draft-controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:10px; }
+.draft-controls .button { font-size:14px; min-height:40px; padding:8px 14px; }
+.draft-controls span { color:var(--secondary); font-size:12px; }
+@media(max-width:850px) {
+  .conversation { max-height:calc(100dvh - 232px); }
+  .conversation .chat-shortcuts { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+  .conversation .chat-shortcuts button { flex:none; }
+}
+@media(max-width:580px) {
+  .conversation { max-height:max(430px, calc(100dvh - 206px)); }
+  .conversation .chat-shortcuts { gap:4px; padding:6px 8px; }
+  .conversation .chat-shortcuts button { font-size:12px; padding:6px 8px; min-height:34px; }
+  .conversation .mode-note { padding:6px 12px; line-height:1.5; }
+  .conversation .composer { position:relative; }
+  .conversation .composer textarea { padding:10px 48px 10px 10px; max-height:90px; }
+  .conversation .composer > div { position:absolute; bottom:0; right:0; padding:8px; }
+  .conversation .composer-shortcuts { display:none; }
+  .conversation .chat-disclaimer { padding-bottom:8px; }
+  .chat-welcome { min-height:0; }
+  .chat-welcome .prompts { margin-top:8px; }
+  .chat-welcome h2 { font-size:21px; }
+  .chat-welcome .prompts button { padding:8px 2px; }
+  .inline-draft summary { display:flex; justify-content:space-between; gap:4px; }
+  .inline-draft summary span::before { content:'＋ '; color:var(--green); }
+  .inline-draft details[open] summary span::before { content:'− '; }
+  .inline-draft summary b { flex-shrink:0; margin-left:0; }
+  .draft-controls .button { flex:1 1 auto; }
+  .draft-controls span { text-align:center; width:100%; }
+}
+@media(max-width:360px) {
+  .conversation .chat-shortcuts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .conversation .chat-shortcuts button { min-height:30px; padding:4px; }
+  .conversation .mode-note { font-size:11px; padding:4px 8px; }
+  .conversation .conversation-head { gap:4px; padding:8px; }
+}

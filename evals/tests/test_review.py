@@ -79,6 +79,13 @@ def test_runner_reads_failures_even_on_process_exit_zero(tmp_path, monkeypatch):
     assert "P01" in review.summarize(rows)["next_step"]
 
 
+def test_live_runner_rejects_a_return_of_e01_in_plan_and_full(tmp_path):
+    (tmp_path / "boundary.json").write_text(json.dumps(boundary("E01")), encoding="utf8")
+    for scope in ("plan", "full", "evals"):
+        _, changes = check.read_result("boundary", tmp_path, tmp_path / "log", scope)
+        assert changes["boundary"]["blocking"] == ["E01"]
+
+
 def test_skipped_python_test_is_not_successful(tmp_path):
     (tmp_path / "pytest.xml").write_text(
         '<testsuite><testcase name="foo"><skipped/></testcase></testsuite>', encoding="utf8")

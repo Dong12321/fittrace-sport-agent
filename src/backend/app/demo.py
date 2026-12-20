@@ -6,7 +6,7 @@ def generate_demo(payload):
     if intent == "clarify":
         return {"answer": "请先告诉我你想安排训练、调整计划，还是了解某个技术问题。可用时间、场地和搭档也可以一起告诉我。", "plan": None}
     if intent == "training_record":
-        return {"answer": "请使用训练记录表提交实际时长、难度和反馈。聊天不会把尚未确认的信息自动写成训练记录。", "plan": None}
+        return {"answer": "还没有保存记录。需要打卡时可以直接回复“帮我记下”，再补充实际时长和主观难度。", "plan": None}
     if intent == "progress_review":
         if not sessions:
             answer = "还没有你提交的训练记录，暂时无法评价进展。先完成一次训练并记录实际时长和感受，再一起复盘。"
@@ -40,6 +40,11 @@ def generate_demo(payload):
         name = "单人徒手动作练习"
         instructions = ("选一个已经掌握、符合本次目标的徒手动作。先慢做一遍，再按熟悉的节奏分组练习。"
                         "休息也算在本段时间内，到点结束。出现不适立即停止。")
+        exercises = (payload.get("workflow") or {}).get("repeat_exercises")
+        if exercises:
+            name = "复习" + exercises[0] + ("等动作" if len(exercises) > 1 else "")
+            instructions = ("上次记录的动作有" + "、".join(exercises) + "。在本段时间内按原顺序复习，"
+                            "休息也计入时长。无需追赶上次的组数和重量，出现不适立即停止。")
     elif use_court:
         name = "场上基本技术练习"
         instructions = "选一个已经学会的基础动作，按熟悉节奏练习，记录完成情况；不要自行增加强度。"
@@ -47,7 +52,7 @@ def generate_demo(payload):
         name = "无场地技术回顾"
         instructions = "在安全空间观看或回顾一个熟悉的基础动作，口述关键步骤；不要求挥拍、投篮或搭档。"
     return {
-        "answer": f"已按当前条件生成一份 {minutes} 分钟的{sport_name}计划草稿，尚未生效。你可以检查每一项，再点击确认。演示模式用于验证流程。",
+        "answer": f"{minutes} 分钟的{sport_name}计划草稿已生成，尚未生效。核对后可回复“确认采用这份计划”。",
         "plan": {"title": f"{sport_name} · {minutes} 分钟训练安排", "rationale": rationale, "sport": profile["sport"], "blocks": [
             {"name": "准备与状态检查", "minutes": warm, "instructions": "检查环境、器材和当前状态；存在不适时不要开始训练。", "requires_partner": False, "requires_court": False},
             {"name": name, "minutes": main, "instructions": instructions, "requires_partner": False, "requires_court": use_court},

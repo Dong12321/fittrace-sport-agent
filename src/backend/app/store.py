@@ -82,6 +82,10 @@ class Store:
                 );
                 CREATE TABLE IF NOT EXISTS auth_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS sport_profiles (user_id TEXT NOT NULL,sport TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(user_id,sport));
+                CREATE TABLE IF NOT EXISTS chat_rules (
+                    user_id TEXT NOT NULL, sport TEXT NOT NULL, version INTEGER NOT NULL, body TEXT NOT NULL,
+                    PRIMARY KEY(user_id, sport)
+                );
                 CREATE TABLE IF NOT EXISTS equipment (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS equipment_images (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,content BLOB NOT NULL,media_type TEXT NOT NULL,created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS session_keys (user_id TEXT NOT NULL,idem TEXT NOT NULL,request TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(user_id,idem));
@@ -149,6 +153,28 @@ class Store:
             row=db.execute("SELECT body FROM sport_profiles WHERE user_id=? AND sport=?",(self.user_id,sport)).fetchone()
         return self.save_profile(json.loads(row[0]) if row else Profile(sport=sport,name=current["name"]).model_dump())
 
+    def _chat_rules(self, db, sport):
+        row = db.execute("SELECT version,body FROM chat_rules WHERE user_id=? AND sport=?",
+                         (self.user_id, sport)).fetchone()
+        return {"version": row[0], "values": json.loads(row[1])} if row else {"version": 0, "values": {}}
+
+    def chat_rules(self, sport):
+        with self.connection() as db:
+            return self._chat_rules(db, sport)
+
+    def confirm_rule(self, run_id, sport, mode):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT body FROM runs WHERE id=? AND user_id=?", (run_id, self.user_id)).fetchone()
+            run = json.loads(row[0]) if row else {}
+            proposal = run.get("rule_proposal")
+            if (not proposal or run.get("sport") != sport or run.get("knowledge_mode") != mode
+                    or self.profile()["sport"] != sport or self._chat_rules(db, sport)["version"] != proposal["version"]):
+                raise Conflict("个人规则已更新，请重新核对。")
+            db.execute("INSERT OR REPLACE INTO chat_rules VALUES (?,?,?,?)",
+                       (self.user_id, sport, proposal["version"] + 1, json.dumps(proposal["values"], ensure_ascii=False)))
+            return proposal["description"]
+
     def _active(self, db, sport=None):
         sport = sport or self.profile()["sport"]
         rows = db.execute("SELECT body FROM plans WHERE user_id=? ORDER BY created_at DESC, rowid DESC",(self.user_id,)).fetchall()
@@ -158,8 +184,12 @@ class Store:
         with self.connection() as db:
             return self._active(db,sport)
 
-    def sessions(self, limit=100):
+    def sessions(self, limit=100, *, sport=None):
         with self.connection() as db:
+            if sport:
+                return [json.loads(r[0]) for r in db.execute(
+                    "SELECT body FROM sessions WHERE user_id=? AND json_extract(body, '$.sport')=? "
+                    "ORDER BY created_at DESC,rowid DESC LIMIT ?", (self.user_id, sport, limit))]
             return [json.loads(r[0]) for r in db.execute("SELECT body FROM sessions WHERE user_id=? ORDER BY created_at DESC, rowid DESC LIMIT ?", (self.user_id,limit))]
 
     def runs(self, limit=30):
@@ -337,7 +367,7 @@ class Store:
             return self._pending_draft(db, draft_id, sport) is not None
 
     def save_draft(self, draft, base_version, constraints, *, temporary_availability=(),
-                   temporary_equipment=(), temporary_minutes=False, revision_of=None):
+                   temporary_equipment=(), temporary_minutes=False, revision_of=None, rule_period=None):
         for block in draft["blocks"]:
             check_equipment(block, constraints)
         draft = dict(draft, id=str(uuid4()), version=base_version + 1, status="draft", base_version=base_version, constraints=constraints)
@@ -350,6 +380,8 @@ class Store:
             draft["temporary_equipment"] = sorted(temporary_equipment)
         if temporary_minutes:
             draft["temporary_minutes"] = True
+        if rule_period in {"weekday", "weekend"}:
+            draft["rule_period"] = rule_period
         with self.connection() as db:
             if revision_of:
                 db.execute("BEGIN IMMEDIATE")
@@ -384,6 +416,8 @@ class Store:
             limits = plan["constraints"]
             # Older drafts have no explicit one-off exceptions. Keep the original checks for them.
             ceiling = limits["available_minutes"]
+            if period := plan.get("rule_period"):
+                ceiling = min(ceiling, self._chat_rules(db, plan["sport"])["values"].get(period, ceiling))
             if not plan.get("temporary_minutes"):
                 ceiling = min(ceiling, profile["available_minutes"])
             if sum(b["minutes"] for b in plan["blocks"]) > ceiling:
@@ -433,6 +467,20 @@ class Store:
         db.execute("INSERT INTO session_keys VALUES (?,?,?,?)",(self.user_id,body["idempotency_key"],canonical,json.dumps(saved,ensure_ascii=False)))
         return saved
 
+    def edit_training_proposal(self, run_id, changes):
+        """Edit the pending form, never the session or an executed tool."""
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT body FROM runs WHERE id=? AND user_id=?", (run_id, self.user_id)).fetchone()
+            run = json.loads(row[0]) if row else {}
+            item = run.get("tool_action", {})
+            if item.get("name") != "record_training_session" or item.get("status") != "pending":
+                raise Conflict("没有可修改的训练记录草稿。")
+            item.update({k: changes[k] for k in ("minutes", "difficulty", "notes") if k in changes})
+            db.execute("UPDATE runs SET body=? WHERE id=? AND user_id=?",
+                       (json.dumps(run, ensure_ascii=False), run_id, self.user_id))
+            return item
+
     def resolve_training_tool(self, run_id, decision, values=None):
         from .models import SessionRequest
         started = time.perf_counter()
@@ -451,8 +499,15 @@ class Store:
                 if same_decision and (decision == "cancel" or action.get("confirmed_values") == values):
                     return run
                 raise Conflict("该操作已处理，请刷新查看结果。")
+            prior_answer = run.pop("other_results", None)
+            # A chat reply has its own receipt. Keep the original preview for the
+            # transcript while legacy clients and button users read the final answer.
+            if prior_answer is not None:
+                run["proposal_answer"] = run.get("answer", "")
             if decision == "confirm":
-                request = SessionRequest.model_validate({**values, "sport": run["sport"], "idempotency_key": f"chat-tool-{run_id}"})
+                # Only include structured measurements from the owner's visible pending proposal.
+                request = SessionRequest.model_validate({**action.get("details", {}), **values, "sport": run["sport"],
+                                                         "idempotency_key": f"chat-tool-{run_id}"})
                 saved = self._insert_session(db, request.model_dump())
                 action.update(status="executed", session_id=saved["id"], confirmed_values=values)
                 run.update(status="completed", answer=f"训练已记录，共 {saved['minutes']} 分钟，主观难度 {saved['difficulty']}/10。")
@@ -463,6 +518,11 @@ class Store:
                 run.update(status="cancelled", answer="已取消这次训练记录。")
                 node, summary = "tool_cancel", "用户取消待执行工具"
                 output = {"tool": action["name"]}
+            if prior_answer:
+                run["answer"] = prior_answer + "\n\n" + run["answer"]
+            for task in run.get("tasks", []):
+                if task["kind"] == "record":
+                    task["status"] = "confirmed" if decision == "confirm" else "cancelled"
             pending = next((step for step in run["trace"] if step["node"] == "tool_interrupt"), {})
             run["trace"].append(trace(node, started, summary, parent_span_id=pending.get("span_id"),
                                       status="cancelled" if decision == "cancel" else "ok",
@@ -589,6 +649,7 @@ class Store:
                 for table in ("plans","sessions","runs","llm_usage_ledger"):
                     db.execute(f"UPDATE {table} SET user_id=? WHERE user_id='legacy'",(user["id"],))
                 db.execute("UPDATE sport_profiles SET user_id=? WHERE user_id='legacy'",(user["id"],))
+                db.execute("UPDATE chat_rules SET user_id=? WHERE user_id='legacy'",(user["id"],))
                 # The legacy local profile is adopted, rather than silently replacing user data.
                 db.execute("UPDATE users SET selected_sport=? WHERE id=?",(legacy["sport"],user["id"]))
                 for r in db.execute("SELECT request,body FROM sessions WHERE user_id=?",(user["id"],)).fetchall():
