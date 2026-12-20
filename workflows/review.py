@@ -9,9 +9,9 @@ from pathlib import Path
 EVALS = Path(__file__).resolve().parents[1] / "evals"
 BASELINE = json.loads((EVALS / "baselines/offline-20261219.json").read_bytes())
 ORIGINAL_TESTS = json.loads((EVALS / "baselines/tests-20261218.json").read_bytes())
-# These are scoped out of the current training-plan task, not counted as passes.
-# The strict boundary command still fails on either. See tasks/BACKLOG.md.
-TRACKED_OTHER_TASKS = {"W03", "E01"}
+# Only unresolved cases outside the current scope may remain non-blocking.
+# P01 and W03 are now required even though the frozen reference failed them.
+TRACKED_OTHER_TASKS = {"E01"}
 
 
 def require_original_tests(suite, current):

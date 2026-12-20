@@ -26,7 +26,8 @@ PLAN_TESTS = [
     f"{TESTS}/backend/test_plan_limits.py", f"{TESTS}/integration/test_plan_contract.py",
     f"{TESTS}/backend/test_plan_availability.py", f"{TESTS}/backend/test_plan_request.py",
     f"{TESTS}/integration/test_plan_constraints.py", f"{TESTS}/integration/test_intake_prerequisites.py",
-    f"{TESTS}/integration/test_coaching_workflow.py", f"{TESTS}/backend/test_store.py",
+    f"{TESTS}/integration/test_coaching_workflow.py", f"{TESTS}/integration/test_nutrition_weight.py",
+    f"{TESTS}/backend/test_store.py",
 ]
 
 
@@ -167,7 +168,7 @@ def main():
     if scope in {"full", "evals", "legacy"}:
         lines.append("agent 使用补齐缺项的档案，legacy 单独重放原始输入。两组不能合并计算。")
     if scope in {"full", "evals", "plan", "boundary"}:
-        lines.append("W03、E01 属于其他任务，严格边界检查保留失败。新增失败会阻止通过。")
+        lines.append("P01、W03 必须通过，E01 单独跟踪。严格边界检查要求所有题都通过。")
     lines.extend(["", "| 检查 | 状态 | 证据 | 耗时 |", "|---|---|---|---|"])
     for row in rows:
         known = any(d["still_failing"] for d in row["changes"].values())

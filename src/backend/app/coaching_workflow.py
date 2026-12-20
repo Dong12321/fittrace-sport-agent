@@ -141,6 +141,36 @@ def _uncertain_fields(message):
     return fields
 
 
+_KG = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)", re.I)
+_INTAKE_DETAIL = re.compile(
+    rf"(?:{NUTRITION_PLAN}|\d\s*(?:cm|厘米|岁)|增肌|减脂|保持体能|久坐(?:办公)?|经常走动|"
+    r"体力工作|口味|清淡|家常|素食|过敏|忌口|每周\s*[一二两三四五六七\d]\s*[天次])$",
+    re.I,
+)
+
+
+def _bare_body_weight(message):
+    """Require a direct answer or a single standalone field in a list of intake facts."""
+    # Split “175cm 70kg 30岁” like “175cm，70kg，30岁”, keeping “卧推 60kg” together.
+    text = re.sub(r"(\d\s*(?:cm|厘米|岁|kg|公斤|千克))\s+(?=\d)", r"\1,", message, flags=re.I)
+    fields = [s.strip() for s in re.split(r"[,，、。;；！!\n]", text) if s.strip()]
+    candidates = []
+    for i, field in enumerate(fields):
+        if not (match := _KG.fullmatch(field)):
+            continue
+        # An adjacent “卧推” or “做了3组” can qualify the number on either side.
+        neighbors = fields[max(0, i - 1):i] + fields[i + 1:i + 2]
+        other = [s for s in neighbors if not _INTAKE_DETAIL.search(s)]
+        if other:
+            # In “175cm，70kg，卧推 60kg”, the exercise already has its own weight.
+            if len(neighbors) != 2 or len(other) != 1:
+                continue
+            if not _KG.search(other[0]) or _KG.fullmatch(other[0]):
+                continue
+        candidates.append(match)
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def _extract(message, *, allow_body_units=False):
     values, invalid, invalid_fields = {}, [], []
     numbers = {
@@ -156,12 +186,14 @@ def _extract(message, *, allow_body_units=False):
         minutes = r"(?:只有|只剩|剩下|可用|能练|改成|改为|控制在|安排)\s*(-?\d+)\s*分钟"
         numbers["available_minutes"] = (minutes, *numbers["available_minutes"][1:])
     if allow_body_units:
-        # Units are required for bare measurements; exercise loads are never body weight.
+        # Explicit corrections take precedence over any unlabelled kilograms.
         numbers["height_cm"] = (r"身高\s*[:：]?\s*(-?\d+(?:\.\d+)?)|(?<![\w.])(-?\d+(?:\.\d+)?)\s*(?:cm|厘米)", 100, 250, "身高应为 100–250 厘米")
-        numbers["weight_kg"] = (r"体重\s*[:：]?\s*(-?\d+(?:\.\d+)?)|(?<![\w.])(-?\d+(?:\.\d+)?)\s*(?:kg|公斤)(?![\w])", 25, 400, "体重应为 25–400 公斤")
+        numbers["weight_kg"] = (r"(?<!目标)体重\s*(?:是|为|改为|改成|[:：])?\s*(-?\d+(?:\.\d+)?)", *numbers["weight_kg"][1:])
     for field, (pattern, lower, upper, warning) in numbers.items():
         source = timed if field == "available_minutes" else message
         matches = list(re.finditer(pattern, source))
+        if field == "weight_kg" and allow_body_units and not matches and (weight := _bare_body_weight(message)):
+            matches = [weight]
         if field == "available_minutes" and len(matches) > 1:
             # Component durations do not replace the user's total time budget.
             matches = [m for m in matches if not re.search(
@@ -171,7 +203,7 @@ def _extract(message, *, allow_body_units=False):
             match = matches[-1]
             value = float(next(group for group in match.groups() if group is not None))
             # A labelled value in unsupported units must not become an apparent metric fact.
-            suffix = source[match.end():].lstrip()
+            suffix = match.string[match.end():].lstrip()
             if field == "height_cm" and suffix.startswith(("米", "m")) or field == "weight_kg" and suffix.startswith(("斤", "磅", "lb")):
                 invalid.append(warning + "，请使用 cm 或 kg")
                 invalid_fields.append(field)
@@ -220,7 +252,8 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
               and (asks_for_revision(message) or not (asks_for_plan(message) or "制定" in message)))
     pending = pending_workflow(store, sport, knowledge_mode, revise=bool(revise))
     full_nutrition = bool(re.search(NUTRITION_PLAN, message))
-    values, invalid, invalid_fields = _extract(message, allow_body_units=full_nutrition or bool(pending and pending.get("kind") == "nutrition"))
+    pending_nutrition = bool(pending and pending["kind"] == "nutrition")
+    values, invalid, invalid_fields = _extract(message, allow_body_units=full_nutrition or pending_nutrition)
     if intent in {"safety", "training_record"}:
         return None
     cancel = intent == "cancel_draft" or bool(re.search(r"先不做|不用制定|不做计划了|停止制定", message))
@@ -238,8 +271,11 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
             and (action == 'plan' or intent in {'plan_create', 'plan_adjust'})):
         values['goal'] = request['goal']
     # One-meal suggestions stay immediately usable; only a full personalised plan needs intake.
-    meal_utility = action == "meal" or bool(re.search(r"吃什么|怎么吃|推荐.{0,8}(?:晚餐|午餐|早餐)|(?:早餐|午餐|晚餐).{0,8}(?:搭配|推荐)|搭配.{0,8}(?:早餐|午餐|晚餐)", message))
-    if meal_utility and not full_nutrition and not (pending and (values or invalid)):
+    single_meal = bool(re.search(r"吃什么|怎么吃|推荐.{0,8}(?:晚餐|午餐|早餐)|(?:早餐|午餐|晚餐).{0,8}(?:搭配|推荐)|搭配.{0,8}(?:早餐|午餐|晚餐)", message))
+    # A reported load can keep intake open without replacing a known weight or clearing an error.
+    ambiguous_weight = (pending_nutrition and intent == "sport_qa" and not request["task"]
+                        and not single_meal and _KG.search(message) and not re.search(r"[?？]|吗|怎么|如何", message))
+    if (action == "meal" or single_meal) and not full_nutrition and not (pending and (values or invalid or ambiguous_weight)):
         return None
     explicit_meal = full_nutrition
     explicit_training = action == "plan" or intent in {"plan_create", "plan_adjust"}
@@ -260,7 +296,8 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
         if not (answers_training or relevant_facts or asks_for_revision(message)):
             if pending.get("status") == "ready" or (not explicit_training and (values or invalid)):
                 pending = None
-    relevant_answer = bool(pending and (values or invalid or answers_training or re.search(r"继续|就这样|按上述|不知道|不清楚|不想提供", message)))
+    relevant_answer = bool(pending and (values or invalid or answers_training or ambiguous_weight
+                                        or re.search(r"继续|就这样|按上述|不知道|不清楚|不想提供", message)))
     if not (explicit_meal or explicit_training or relevant_answer):
         return None
     if relevant_answer and not explicit_meal and action != "plan" and not re.search(r"训练计划|训练安排|改成训练", message):

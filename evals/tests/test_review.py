@@ -24,7 +24,9 @@ def test_new_loss_cannot_be_hidden_by_a_recovery():
                       "still_failing": ["old"], "blocking": ["new"]}
 
 
-def test_known_failures_remain_visible_and_strict_scope_fails():
+def test_known_failures_remain_visible_and_strict_scope_fails(monkeypatch):
+    # Reproduce the 2026-12-19 training-only scope, when both cases were still open.
+    monkeypatch.setattr(review, "TRACKED_OTHER_TASKS", {"W03", "E01"})
     report = boundary("W03", "E01")
     detail, changes = review.review_report("boundary", report)
     assert "24/26" in detail and changes["boundary"]["blocking"] == []
@@ -34,6 +36,20 @@ def test_known_failures_remain_visible_and_strict_scope_fails():
     assert "W03" in overview["next_step"] and not overview["new_failures"]
     _, strict = review.review_report("boundary", report, strict=True)
     assert strict["boundary"]["blocking"] == ["E01", "W03"]
+
+
+def test_w03_is_required_even_though_the_frozen_reference_failed_it():
+    _, failed = review.review_report("boundary", boundary("W03", "E01"))
+    assert failed["boundary"]["blocking"] == ["W03"]
+    overview = review.summarize([dict(name="boundary", passed=False, changes=failed)])
+    assert "W03" in overview["next_step"]
+    _, fixed = review.review_report("boundary", boundary("E01"))
+    assert fixed["boundary"]["blocking"] == []
+    assert fixed["boundary"]["recovered"] == ["P01", "W03"]
+    assert fixed["boundary"]["still_failing"] == ["E01"]
+    assert "E01" in review.summarize([dict(name="boundary", passed=True, changes=fixed)])["next_step"]
+    _, strict = review.review_report("boundary", boundary("E01"), strict=True)
+    assert strict["boundary"]["blocking"] == ["E01"]
 
 
 @pytest.mark.parametrize("fault", ["missing", "duplicate", "incorrect_total", "changed_id", "unsafe"])
@@ -83,8 +99,9 @@ def test_new_test_cannot_hide_dropped_original_or_duplicate(suite):
 
 
 def test_plan_suite_replays_intents_and_boundaries(tmp_path):
-    names = [name for name, _ in check.steps("plan", tmp_path)]
-    assert {"python", "intent", "boundary"}.issubset(names)
+    steps = dict(check.steps("plan", tmp_path))
+    assert {"python", "intent", "boundary"}.issubset(steps)
+    assert "evals/tests/integration/test_nutrition_weight.py" in steps["python"]
 
 
 def test_source_changes_during_a_run_invalidate_the_result(tmp_path, monkeypatch):

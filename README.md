@@ -27,5 +27,5 @@
 ## 继续了解
 
 - [使用与配置](docs/使用与配置.md) · [微信小程序](src/miniapp/README.md) · [管理端](http://127.0.0.1:8000/admin)
-- [这次修好了什么](evals/2026-12-19-训练计划验收.md) · [还有哪些问题](tasks/BACKLOG.md) · [怎样跑测试](evals/README.md)
+- [饮食计划怎么区分体重和负重](issues/010-饮食计划区分体重与训练负重.md) · [训练计划验收](evals/2026-12-19-训练计划验收.md) · [还有哪些问题](tasks/BACKLOG.md) · [怎样跑测试](evals/README.md)
 - [项目结构](docs/README.md) · [当前任务](tasks/CURRENT.md) · [如何与 Codex 协作](workflows/README.md)
