@@ -209,3 +209,125 @@ test('old experience entry redirects without a backend and preserves navigation 
   assert.equal(p.data.error, '');
   assert.equal(navigation.url, '/pages/chat/index');
 });
+
+test('one chat and one submit, closing a sheet keeps local picks and account change clears them', async () => {
+  const run = {sport:'basketball', run_id:'r1', message:'帮我安排运球训练', answer:'缺少条件', other_answer:'',
+    interaction:{type:'form', fields:[
+      {key:'equipment',type:'many',options:['篮球','徒手'],exclusive:['徒手']},
+      {key:'injury_status',type:'one',options:['无伤痛','有伤痛或医嘱限制']},
+      {key:'has_partner',type:'one',options:['自己练'],optional:true},
+    ], submit:'生成训练计划'}};
+  const state = {profile:{sport:'basketball'}, runs:[], active_plan:null};
+  let token = 'one';
+  const posts = [];
+  const api = {token:()=>token, async call(url, options) {
+    if (url === '/state') return state;
+    posts.push([url,clone(options.data)]);
+    if (url === '/chat') {state.runs=[run]; return run;}
+    const done = {sport:'basketball', run_id:'r2', continuation_of:'r1', message:'内部动作', display_message:run.message,
+      draft_plan:{id:'plan'},answer:'草稿'};
+    state.runs = [done, run]; return done;
+  }};
+  const p = page('pages/chat/index.js',api);
+  await p.refresh();
+  await p.send(run.message);
+  assert.equal(p.data.sheet.open,true);
+  assert.equal(p.data.sheet.remaining,2);
+  p.changePick(event({field:0,item:1}));
+  p.closeSelection();
+  await p.refresh();
+  assert.equal(p.data.sheet.open,false);
+  p.openSelection(event());
+  assert.deepEqual(p.data.sheet.values,{equipment:['徒手']});
+  p.changePick(event({field:0,item:0}));
+  p.changePick(event({field:1,item:0}));
+  assert.equal(p.data.sheet.remaining,0);
+  await Promise.all([p.submitPicks(event()),p.submitPicks(event())]);
+  assert.equal(posts.length,2);
+  assert.deepEqual(posts[1],['/chat/r1/select',{knowledge_mode:'rag',values:{equipment:['篮球'],injury_status:'无伤痛'}}]);
+  assert.equal(p.data.runs.length,1);
+  assert.equal(p.data.runs[0].message,run.message);
+  assert.equal(p.data.runs[0].draft_plan.id,'plan');
+  assert.equal(p.data.sheet,null);
+  state.runs=[run];
+  await p.refresh(); p.openSelection(event());
+  p.changePick(event({field:0,item:1}));
+  token = 'two'; state.runs = [];
+  await p.refresh();
+  assert.equal(p.data.sheet,null);
+  assert.deepEqual(p.data.runs,[]);
+});
+
+test('native number picker, exclusive choices and risk exit do not invent information', async () => {
+  const run = {sport:'fitness',run_id:'r1',message:'计划', interaction:{type:'form',fields:[
+    {key:'age',type:'number',options:[],min:18,max:100,step:1},
+    {key:'restrictions',type:'many',options:['无忌口','不吃蛋'],exclusive:['无忌口'],custom:true},
+    {key:'injury_status',type:'one',options:['无伤痛','有伤痛或医嘱限制']},
+  ]}};
+  const api = {token:()=> 'one',call: async()=>({profile:{sport:'fitness'},runs:[run],active_plan:null})};
+  const p = page('pages/chat/index.js',api);
+  await p.refresh();
+  assert.deepEqual(p.data.sheet.values,{});
+  p.pickNumber(event({field:0},'10'));
+  p.changePick(event({field:1,item:0}));
+  p.changePick(event({field:1,item:'other'}));
+  p.changePick({...event({field:1},'花生'),type:'input'});
+  assert.deepEqual(p.data.sheet.values,{age:28,restrictions:['花生']});
+  p.changePick(event({field:2,item:1}));
+  assert.deepEqual(p.data.sheet.values,{injury_status:'有伤痛或医嘱限制'});
+  assert.equal(p.data.sheet.button,'查看安全提示');
+});
+
+test('selection survives a network error and a successful receipt survives a failed refresh', async () => {
+  const run = {sport:'fitness',run_id:'a',message:'想练卧推',interaction:{type:'choice',options:['讲解']}};
+  let online = true;
+  const api = {token:()=> 'test',async call(url) {
+    if (!online) throw new Error('网络暂不可用');
+    if (url==='/state') return {profile:{sport:'fitness'},runs:[run],active_plan:null};
+    online = false;
+    return {sport:'fitness',run_id:'b',continuation_of:'a',display_message:run.message,answer:'讲解结果'};
+  }};
+  const p = page('pages/chat/index.js',api);
+  await p.refresh(); p.openSelection(event()); online=false;
+  await p.submitPicks(event({choice:'讲解'}));
+  assert.ok(p.data.sheet.open);
+  assert.match(p.data.error,/网络/);
+  online=true;
+  await p.submitPicks(event({choice:'讲解'}));
+  assert.equal(p.data.sheet,null);
+  assert.equal(p.data.runs[0].answer,'讲解结果');
+  assert.match(p.data.error,/网络/);
+});
+
+test('coach preselects suggestions and sends only a confirmed fact on the quick path', async () => {
+  const run = {sport:'fitness',run_id:'first',message:'安排训练',interaction:{type:'form',title:'确认条件',
+    recommendation:{model:true,lines:['提升力量'],defaults:{equipment:['徒手'],goal:'提升力量'},
+      optional:[],pending:['injury_status']},fields:[
+      {key:'goal',type:'one',options:['保持体能','提升力量']},
+      {key:'equipment',type:'many',options:['哑铃','徒手'],exclusive:['徒手']},
+      {key:'injury_status',type:'one',options:['无伤痛','有伤痛或医嘱限制']},
+    ]}};
+  const state = {profile:{sport:'fitness'},runs:[],active_plan:null};
+  const posts=[];
+  const api = {token:()=> 'one',async call(url, options) {
+    if (url==='/state') return state;
+    posts.push(clone(options.data));
+    if (url==='/chat') {state.runs=[run];return run;}
+    const done = {sport:'fitness',run_id:'next',continuation_of:'first',display_message:run.message,draft_plan:{id:'p'}};
+    state.runs.unshift(done);return done;
+  }};
+  const p=page('pages/chat/index.js',api);
+  await p.refresh(); await p.send(run.message);
+  assert.equal(posts[0].auto_prepare,true);
+  assert.equal(p.data.sheet.direct,'injury_status');
+  assert.equal(p.data.sheet.fields.filter(f=>f.show).length,1);
+  p.changeView(event({view:'edit'}));
+  assert.deepEqual(p.data.sheet.values,{goal:'提升力量',equipment:['徒手']});
+  p.changePick(event({field:1,item:0}));
+  assert.deepEqual(p.data.sheet.values.equipment,['哑铃']);
+  p.changeView(event({view:'quick',reset:'yes'}));
+  await p.submitPicks(event({option:'0'}));
+  assert.deepEqual(posts[1],{knowledge_mode:'rag',quick:true,values:{injury_status:'无伤痛'}});
+  assert.equal(p.data.runs.length,1);
+  assert.equal(p.data.sheet,null);
+});

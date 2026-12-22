@@ -13,9 +13,11 @@ from . import chat_actions, conversation, personal_rules
 from .tracing import attempt_spans, complete_span, trace
 from .mcp_client import read_context
 from .models import GeneratedResult
-from .plan_limits import PlanLimitError, check_block, equipment_set
+from .plan_limits import EquipmentLimitError, PlanLimitError, check_block, equipment_set
 from .providers import BailianError, capture_usage
-from .store import Store
+from .store import Conflict, Store
+from .simple_plan import asks_again, no_gear_plan
+from .assistance import normalize_measurements, prepare_recommendations
 from .coaching_workflow import NUTRITION_PLAN, pending_workflow, prepare_workflow
 from .understanding import understand_request, clarification
 from .streaming import current as chat_stream, STAGES
@@ -23,6 +25,9 @@ from .streaming import current as chat_stream, STAGES
 
 class AgentState(TypedDict, total=False):
     turn: dict
+    selection: dict | None
+    auto_prepare: bool
+    continuation_of: str | None
     reads: list
     teaching_topic: str | None
     draft_help: bool
@@ -201,6 +206,23 @@ def build_graph():
         store = s["store"]
         started = time.perf_counter()
         history = conversation_runs(store, s["sport"], s["knowledge_mode"])
+        if chosen := s.get("selection"):
+            # Only finish outstanding work. Replaying the first text could repeat a
+            # record, rule, trend or meal which already has a receipt.
+            primary = chosen.get("training") or chosen.get("nutrition")
+            intent = primary.get("plan_intent", "sport_qa") if primary else "progress_review"
+            shortcut = s["action"]
+            turn = conversation.analyze("", [], s["sport"], shortcut)
+            decision = IntentResult(intent, confidence=1, method="selection")
+            conversation.route(turn, "", intent, decision, shortcut, False)
+            turn["rules"] = store.chat_rules(s["sport"])["values"]
+            turn["fixed_selection"] = True
+            if not primary:
+                turn.update(trend=chosen["trend"], trend_choice=chosen["trend_choice"], direct=True)
+            return {"intent": intent, "draft_help": False, "turn": turn, "secondary_intents": [],
+                    "trace": s["trace"] + [trace("intent", started, "按卡片继续原任务",
+                        input={"original_query": s["message"]}, output={**decision.trace_metadata(),
+                        "routed_intent": intent, "requested_actions": turn["requested"]})]}
         turn = conversation.analyze(s["message"], history, s["sport"], s.get("action"))
         if (history and history[0].get("intent") == "training_record" and not history[0].get("tool_action")
                 and re.fullmatch(r"(?:请|帮我|给我)*(?:记下|记一下|记录|打卡|登记)[吧。！!]*", s["message"])):
@@ -280,7 +302,7 @@ def build_graph():
         return {"generated": {"answer": answer, "plan": None}, "evidence": [], "draft_plan": None,
                 "model": "product_help", "trace": s["trace"] + [trace("draft_help", None, "说明如何不采用草稿，未执行操作")]}
 
-    def workflow_node(s):
+    async def workflow_node(s):
         store = s["store"]
         started = time.perf_counter()
         turn = s["turn"]
@@ -297,12 +319,20 @@ def build_graph():
         if turn["record"] and "plan" in turn["requested"]:
             message = chat_actions.plan_part(message)
         nutrition_task = None
-        if turn["parallel_nutrition"]:
-            nutrition_task = prepare_workflow(store, s["message"], "sport_qa", "meal", s["profile"],
+        if selection := s.get("selection"):
+            workflow = selection.get("training") or selection["nutrition"]
+            if selection.get("training"):
+                nutrition_task = selection.get("nutrition")
+        elif turn["parallel_nutrition"]:
+            nutrition_message = normalize_measurements(s["message"]) if s.get("auto_prepare") else s["message"]
+            nutrition_task = prepare_workflow(store, nutrition_message, "sport_qa", "meal", s["profile"],
                                               request={"task": "plan"}, knowledge_mode=s["knowledge_mode"])
             message = re.sub(NUTRITION_PLAN, "", message)
             shortcut = "plan"
-        workflow = prepare_workflow(store, message, s["intent"], shortcut, s["profile"], request=frame, knowledge_mode=s['knowledge_mode'])
+        if not selection:
+            if s.get("auto_prepare") and re.search(NUTRITION_PLAN, message):
+                message = normalize_measurements(message)
+            workflow = prepare_workflow(store, message, s["intent"], shortcut, s["profile"], request=frame, knowledge_mode=s['knowledge_mode'])
         if not workflow:
             return {"workflow": None, "effective_message": s["message"], "trace": s["trace"] + [trace("workflow", started, "当前任务不需要收集计划条件", status="skipped")]}
         if workflow["status"] == "cancelled":
@@ -320,6 +350,15 @@ def build_graph():
                 if "goal" not in workflow["missing"]:
                     workflow["missing"].insert(0, "goal")
                     workflow["invalid_fields"].append("goal")
+        if s.get("auto_prepare") and not selection:
+            preparation_started = time.perf_counter()
+            prepared = await prepare_recommendations(workflow, nutrition_task, profile=s["profile"],
+                sessions=s["sessions"], message=s["message"], provider=s["provider"])
+            if prepared:
+                s["substeps"].append(trace("prepare_choices", preparation_started, "整理本次条件和待确认信息",
+                    output=prepared, parent_span_id=s["span_id"]))
+                if prepared["ready"]:
+                    turn["fixed_selection"] = True
         if workflow["kind"] == "training":
             personal_rules.limit_training(workflow, message, turn["rules"])
             if workflow.get("repeat_exercises"):
@@ -418,12 +457,27 @@ def build_graph():
         started = time.perf_counter()
         payload = {k: s.get(k) for k in ("message", "intent", "secondary_intents", "profile", "active_plan", "sessions", "evidence")}
         payload["workflow"] = s.get("workflow")
+        if (payload["workflow"] or {}).get("kind") == "training":
+            payload["allowed_equipment"] = sorted(equipment_set(s["profile"].get("equipment")))
+        if s.get("nutrition_workflow") and s["nutrition_workflow"]["status"] == "ready":
+            payload["nutrition_workflow"] = s["nutrition_workflow"]
         payload['request_understanding'] = s.get('request_understanding')
         payload["message"] = s.get("effective_message", s["message"])
         if payload["active_plan"] and payload["active_plan"]["sport"] != s["profile"]["sport"]:
             payload["active_plan"] = None
+        history = conversation_runs(store, s["sport"], s["knowledge_mode"])
+        if payload.get("workflow") and (s.get("auto_prepare") or s.get("selection")):
+            # An unanswered preview, superseded draft or unselected default is not a
+            # current constraint. The checked workflow carries the full working set.
+            history = [run for run in history if run["run_id"] != s.get("continuation_of")
+                       and not run.get("workflow") and not run.get("nutrition_workflow")
+                       and not run.get("draft_plan") and run.get("status") == "completed"
+                       and run.get("intent") != "clarify"]
+            for key in ("workflow", "nutrition_workflow"):
+                if payload.get(key):
+                    payload[key] = {k: v for k, v in payload[key].items() if k != "recommendation"}
         payload["history"] = [{"message": run["message"], "answer": run["answer"]}
-                              for run in reversed(conversation_runs(store, s["sport"], s["knowledge_mode"]))][-6:]
+                              for run in reversed(history[:6])]
         if s.get("tool_results"):
             payload["tool_results"] = s["tool_results"]
         topic = s.get("teaching_topic")
@@ -440,10 +494,16 @@ def build_graph():
         )
         utility = bool(utility) and not topic and not s["turn"]["review"] and not s["turn"]["teaching"] and (s.get("workflow") or {}).get("kind") != "nutrition"
         available = {r["name"] for r in s.get("tool_results", []) if r["result"].get("status") == "ok"}
-        if s["turn"]["denied"]:
+        training = (s.get("workflow") or {}).get("kind") == "training"
+        health = classify_by_rules(s["profile"].get("injury_status", "")) if training else None
+        if training and health and health.primary_intent == "safety":
+            result, method = {"answer": "档案里有伤痛或训练限制，已暂停普通训练安排。请先和专业人员确认适合的活动。", "plan": None}, "safety"
+        elif s["turn"]["denied"]:
             result, method = {"answer": "只能查询你本人当前专项的资料。", "plan": None}, "owner_scope"
         elif s.get("workflow") and any(ACTIONS[k] not in available for k in ["info", "constraints", s["action"]]):
             result, method = {"answer": "计划条件核对失败，未生成计划。请稍后重试。", "plan": None}, "tool_failure"
+        elif (s.get("workflow") or {}).get("general_menu"):
+            result, method = {"answer": "以下是通用三餐参考，未估算个人热量或份量。", "plan": None}, "tool_result"
         elif s.get("workflow") and s["workflow"]["kind"] == "nutrition" and s["provider"] == "demo":
             result, method = {"answer": "按已核对的饮食条件，下面是一日配餐示例。", "plan": None}, "demo"
         elif s["turn"]["direct"] and not s.get("workflow"):
@@ -462,17 +522,26 @@ def build_graph():
             if stream and topic:
                 stream.teaching_guard = _TRAINING_QUANTITY
             result = await generate_bailian(payload)
-            if result.get("plan") and s["intent"] in ("plan_create", "plan_adjust"):
+            reask = bool(s.get("auto_prepare") or s.get("selection")) and asks_again(result, s.get("workflow"))
+            if (result.get("plan") or reask) and s["intent"] in ("plan_create", "plan_adjust"):
                 try:
+                    if reask:
+                        raise ValueError("本次目标和限制已整理完毕，直接按已有条件给计划，不再追问。")
                     checked = GeneratedResult.model_validate({k: v for k, v in result.items() if k != "_provider"})
                     validate_plan(checked.plan, s["profile"], s["evidence"])
                 except ValueError as error:
                     repair_started = time.perf_counter()
                     prior_attempts = result.get("_provider", {}).get("attempts", [])
                     result = await generate_bailian({**payload, "validation_feedback": str(error),
-                        "repair_instruction": "上次草稿未通过校验。仅修正一次；严格满足时间总和、器材、专项和引用约束。"})
+                        "repair_instruction": "上次草稿未通过校验。只修正一次，严格执行时间、专项和引用约束。器材冲突时换成不需要器械的动作，不能让用户再确认。"})
                     if result.get("_provider"):
                         result["_provider"]["attempts"] = prior_attempts + result["_provider"].get("attempts", [])
+                    if asks_again(result, s.get("workflow")) and (reask or isinstance(error, PlanLimitError)):
+                        option = no_gear_plan(s["profile"], s["workflow"], s["sessions"])
+                        if option:
+                            result.update(plan=option, answer="按已知条件改用无需额外器械的基础练习，确认后生效。")
+                            s["substeps"].append(trace("equipment_alternative", None, "停止重复追问，改用独立徒手方案",
+                                parent_span_id=s["span_id"], output={"method": "local_no_gear"}))
                     s["substeps"].append(trace("generation_repair", repair_started, "向模型反馈校验错误，执行一次修正", parent_span_id=s["span_id"],
                         output={"reason": str(error), "max_repairs": 1}))
             method = "bailian"
@@ -511,13 +580,25 @@ def build_graph():
             try:
                 total = validate_plan(result.plan, s["profile"], s["evidence"])
             except PlanLimitError as exc:
-                # A failed proposal (including an already retried remote proposal) is
-                # not a usable draft. Suppress its text as well as the write.
-                answer = f"{exc} 当前生效计划和档案均未改变。可以重新拟定一份符合本次条件的计划。"
-                return {"generated": {"answer": answer, "plan": None}, "draft_plan": None,
-                        "workflow": {**(s.get("workflow") or {}), "status": "blocked"},
-                        "trace": s["trace"] + [trace("validate", started, "已拦截条件冲突的计划", status="error",
-                            output={"valid": False, "reason": str(exc), "draft_id": None})]}
+                # Discard every rejected block. A new equipment-free practice cannot
+                # borrow permissions or copy actions from the original proposal.
+                gear = isinstance(exc, EquipmentLimitError)
+                after_repair = any(t["node"] == "generation_repair" for t in s["trace"])
+                option = None
+                if s.get("workflow") and ((gear and (s.get("selection") or after_repair))
+                                          or s.get("auto_prepare") and after_repair):
+                    option = no_gear_plan(s["profile"], s["workflow"], s["sessions"])
+                if not option:
+                    retry = {"retry_field": "equipment"} if gear else {}
+                    answer = f"{exc} 当前生效计划和档案均未改变。可以重新拟定一份符合本次条件的计划。"
+                    return {"generated": {"answer": answer, "plan": None}, "draft_plan": None,
+                            "workflow": {**(s.get("workflow") or {}), "status": "blocked", **retry},
+                            "trace": s["trace"] + [trace("validate", started, "已拦截条件冲突的计划", status="error",
+                                output={"valid": False, "reason": str(exc), "draft_id": None})]}
+                result = GeneratedResult(answer="已换成无需额外器材的基础练习，确认后生效。", plan=option)
+                total = validate_plan(result.plan, s["profile"], s["evidence"])
+                s["substeps"].append(trace("equipment_alternative", None, "已独立核对徒手替代方案",
+                    parent_span_id=s["span_id"], output={"reason": str(exc), "method": "local_no_gear"}))
             base = s["active_plan"]["version"] if s["active_plan"] else 0
             # A one-off exception must originate in the user's intake, never the model.
             saved = s["context_snapshot"]["profile"]
@@ -533,12 +614,16 @@ def build_graph():
                                           base, s["profile"], temporary_availability=temporary,
                                           temporary_equipment=extra, temporary_minutes=longer,
                                           revision_of=(s.get("workflow") or {}).get("revision_of"),
-                                          rule_period=(s.get("workflow") or {}).get("rule_period"))
+                                          rule_period=(s.get("workflow") or {}).get("rule_period"),
+                                          selection_source=(s["continuation_of"], s["knowledge_mode"], saved)
+                                          if s.get("continuation_of") else None)
             if s["provider"] != "demo" and (s["turn"]["record"] or s.get("reads")
                     or any(a in s.get("actions", []) for a in ("meal", "video", "trend"))
                     or re.search(r"已(?:经)?(?:确认|保存|采用|生效|记录|更新档案)", result.answer)):
                 # Summarize side effects from receipts only. Plan details are in the validated card.
-                result.answer = f"{total} 分钟的训练草稿已生成，尚未生效。核对后可回复“确认采用这份计划”。"
+                result.answer = f"{total} 分钟的训练草稿已生成，尚未生效。"
+            if (s.get("nutrition_workflow") or {}).get("general_menu"):
+                result.answer += "\n饮食部分为通用三餐参考，未估算个人热量或份量。"
             if (s.get("workflow") or {}).get("rule_notice"):
                 result.answer += "\n" + s["workflow"]["rule_notice"]
             if (s.get("workflow") or {}).get("exercise_notice"):
@@ -582,6 +667,9 @@ def build_graph():
                     "validate": "生成结果未通过结构或训练条件校验，没有确认计划。",
                     "rewrite": "输入条件无法用于本地计划，请使用 5–180 分钟的明确时长。",
                 }.get(name, "本次任务执行失败，请查看轨迹后重试。")
+                stale = isinstance(exc, Conflict) and s.get("continuation_of")
+                if stale:
+                    message = str(exc)
                 if hasattr(exc,"attempts"):
                     message=str(exc)
                 attempts = getattr(exc, "attempts", [])
@@ -602,7 +690,8 @@ def build_graph():
                                 "workflow": s.get("workflow"), "tool_results": s.get("tool_results", []), "model": s.get("model"),
                                 'request_understanding': s.get('request_understanding'), 'context_snapshot': s.get('context_snapshot'),
                                 "knowledge_mode": s["knowledge_mode"], "status": "failed"}
-                raise AgentRunError(s["run_id"], message, 422 if name == "rewrite" else 502, failed_run=failed_run) from exc
+                raise AgentRunError(s["run_id"], message, 409 if stale else 422 if name == "rewrite" else 502,
+                                    failed_run=failed_run) from exc
         return run
 
     def pause_for_tool(s):
@@ -640,7 +729,8 @@ def build_graph():
 _GRAPH = build_graph()
 
 
-async def run_chat(store, message, provider, knowledge_mode="rag", *, action=None, live_external=None, reply_to=None):
+async def run_chat(store, message, provider, knowledge_mode="rag", *, action=None, live_external=None, reply_to=None,
+                   selection=None, continuation=None, auto_prepare=False):
     started = time.perf_counter()
     run_id = str(uuid4())
     task_trace = {"trace_id": run_id, "root_span_id": uuid4().hex, "start_ms": time.time() * 1000, "version": 2}
@@ -657,8 +747,22 @@ async def run_chat(store, message, provider, knowledge_mode="rag", *, action=Non
     common = {"run_id": run_id, "message": message, "provider": provider, "sport": sport,
               "knowledge_mode": knowledge_mode, "trace_meta": task_trace, "draft_plan": None,
               "secondary_intents": [], "tool_results": [], "evidence": []}
+    if auto_prepare:
+        common["auto_prepare"] = True
+    if continuation:
+        if continuation["sport"] != sport or continuation["knowledge_mode"] != knowledge_mode:
+            raise Conflict("任务范围已经变化，请查看当前对话。")
+        common.update(continuation_of=continuation["run_id"],
+                      display_message=continuation.get("display_message") or continuation["message"])
     rule_task = confirmation = None
-    if not action and not re.search(conversation.ASK_OTHER, message):
+    if continuation and (selection or {}).get("rule_choice"):
+        reply = await chat_actions.handle_reply(store, message, history, continuation["run_id"])
+        if not reply or reply.get("intent") != "rule":
+            raise Conflict("规则已变化，请查看最新结果。")
+        step = trace("conversation_reply", started, "按本人点选结果处理规则",
+                     parent_span_id=task_trace["root_span_id"], output={"tasks": reply["tasks"]})
+        return persist({**common, **reply, "model": "local", "trace": [step]}, [])
+    if not action and not continuation and not re.search(conversation.ASK_OTHER, message):
         safety = classify_by_rules(message)
         safe_to_act = not safety or safety.primary_intent != "safety"
         reply = await chat_actions.handle_reply(store, message, history, reply_to) if safe_to_act else None
@@ -682,10 +786,13 @@ async def run_chat(store, message, provider, knowledge_mode="rag", *, action=Non
         try:
             result = await _GRAPH.ainvoke(
                 {"message": message, "provider": provider, "knowledge_mode": knowledge_mode, "run_id": run_id,
-                 "sport": sport, "task_trace": task_trace, "action": action,
+                 "sport": sport, "task_trace": task_trace, "action": action, "selection": selection, "auto_prepare": auto_prepare,
+                 "continuation_of": common.get("continuation_of"),
                  "live_external": provider == "bailian" if live_external is None else live_external},
                 {"recursion_limit": 20}, context={"store": store})
         except AgentRunError as error:
+            if continuation:
+                error.failed_run.update(continuation_of=continuation["run_id"], display_message=common["display_message"])
             persist(error.failed_run, usage)
             raise
     turn = result["turn"]

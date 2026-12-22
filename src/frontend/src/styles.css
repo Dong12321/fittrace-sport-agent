@@ -341,7 +341,7 @@ h1 { font-size: 32px; line-height: 1.25; }
 .inline-draft details p { font-size:14px; color:var(--secondary); line-height:1.6; margin:0 0 10px; }
 .draft-controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:10px; }
 .draft-controls .button { font-size:14px; min-height:40px; padding:8px 14px; }
-.draft-controls span { color:var(--secondary); font-size:12px; }
+.draft-controls > span { color:var(--secondary); font-size:12px; }
 @media(max-width:850px) {
   .conversation { max-height:calc(100dvh - 232px); }
   .conversation .chat-shortcuts { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
@@ -366,7 +366,7 @@ h1 { font-size: 32px; line-height: 1.25; }
   .inline-draft details[open] summary span::before { content:'− '; }
   .inline-draft summary b { flex-shrink:0; margin-left:0; }
   .draft-controls .button { flex:1 1 auto; }
-  .draft-controls span { text-align:center; width:100%; }
+  .draft-controls > span { text-align:center; width:100%; }
 }
 @media(max-width:360px) {
   .conversation .chat-shortcuts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }

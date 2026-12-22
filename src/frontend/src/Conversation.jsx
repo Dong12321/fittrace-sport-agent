@@ -33,32 +33,38 @@ export function TaskSummary({tasks = []}) {
   </div>;
 }
 
-function DraftCard({draft, confirm, busy}) {
+function DraftCard({draft, confirm, busy, adopted, children}) {
   return <section className="inline-draft chat-tool-card" aria-label="本次训练草稿">
-    <div className="section-head"><h3>待确认的训练</h3><strong>{draft.total_minutes} 分钟</strong></div>
+    <div className="section-head"><h3>{adopted ? '已采用的训练' : '本次训练草稿'}</h3><strong>{draft.total_minutes} 分钟</strong></div>
+    <div className="draft-reason">{draft.rationale}</div>
     {draft.blocks.map((block, index) =>
-      <details key={index}>
+      <details key={index} open={index === 1 || draft.blocks.length === 1}>
         <summary><span>{block.name}</span><b>{block.minutes} 分钟</b></summary>
         <p>{block.instructions}</p>
       </details>)}
-    <div className="draft-controls">
+    {!adopted && <div className="draft-controls">
       <button type="button" className="button primary" disabled={busy} onClick={() => confirm(draft)}>确认采用这份计划</button>
-      <span>也可以直接说想改哪里</span>
-    </div>
+      {children}
+      <span>仅本次有效，不修改长期档案</span>
+    </div>}
   </section>;
 }
 
-export function ReplyTools({message, draft, confirm, send, resolveTool, busy, openGrowth, openProfile}) {
-  const {tool, runId, workflow, draftId, rule} = message;
+export function ReplyTools({message, draft, confirm, send, resolveTool, busy, openGrowth, openId, setOpenId, onSelect}) {
+  const {tool, runId, interaction, draftId, rule} = message;
   return <>
-    {draft && draftId === draft.id && <DraftCard draft={draft} confirm={confirm} busy={busy}/>}
-    <ChatTools items={message.toolResults} onGrowth={openGrowth}/>
+    {draft && draftId === draft.id && <DraftCard draft={draft} confirm={confirm} busy={busy} adopted={draft.status === "active"}>
+      {message.adjustment && <PlanWorkflow key={runId} spec={message.adjustment} runId={runId}
+        busy={busy} openId={openId} setOpenId={setOpenId} onSelect={onSelect}/>}
+    </DraftCard>}
+    <ChatTools items={message.toolResults} onGrowth={openGrowth} pickingTrend={interaction?.type === 'trend'}/>
     {tool && <TrainingTool key={JSON.stringify([runId, tool.minutes, tool.difficulty, tool.notes])}
       item={tool} busy={busy} onResolve={(decision, values) => resolveTool(runId, decision, values)}/>}
     {rule && <div className="draft-controls" aria-label="确认个人规则">
       <button type="button" disabled={busy} className="button primary" onClick={() => send('确认保存规则')}>确认保存规则</button>
       <button type="button" disabled={busy} className="button secondary" onClick={() => send('取消这条规则')}>放弃修改</button>
     </div>}
-    <PlanWorkflow workflow={workflow} onProfile={openProfile}/>
+    {interaction && <PlanWorkflow key={runId} spec={interaction} runId={runId} busy={busy}
+      openId={openId} setOpenId={setOpenId} onSelect={onSelect}/>}
   </>;
 }

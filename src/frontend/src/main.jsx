@@ -4,4 +4,5 @@ import App from './App.jsx';
 import './styles.css';
 import './mobile.css';
 import './studio.css';
+import './selection.css';
 createRoot(document.getElementById('root')).render(<App/>);

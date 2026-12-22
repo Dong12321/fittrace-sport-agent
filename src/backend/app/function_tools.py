@@ -316,6 +316,9 @@ async def _execute_tool(action, raw, mode, deadline, *, message, sport, profile,
             explicit = fallback_arguments("trend", message, sport)["exercise"]
             if explicit:
                 arguments.exercise = explicit
+            if turn.get("trend_choice"):
+                arguments.exercise = turn["trend_choice"]
+                arguments.days = turn["trend"]["arguments"].get("days", arguments.days)
         if action == "meal":
             targets = [] if turn and turn.get("daily_menu") else meal_targets(message)
             if turn and len(targets) == 1:
@@ -331,6 +334,8 @@ async def _execute_tool(action, raw, mode, deadline, *, message, sport, profile,
                 excluded.extend(terms)
                 arguments.vegetarian |= vegetarian
             arguments.exclusions = list(dict.fromkeys(excluded))
+            if collected.get("taste") in ("素食", "纯素", "全素"):
+                arguments.vegetarian = True
             if turn:
                 arguments.preferred = _meal_choices(message)
                 prior = turn.get("previous_meal") or {}
@@ -397,7 +402,8 @@ async def execute_tools(actions, *, message, sport, profile, provider, store, li
         if remaining <= 0:
             reason = "deadline"
             break
-        mode = "model" if provider == "bailian" else "local"
+        # The selection endpoint has already bound an exact set of read-only tools.
+        mode = "model" if provider == "bailian" and not (turn or {}).get("fixed_selection") else "local"
         calls = local_calls
         if mode == "model":
             started = time.perf_counter()

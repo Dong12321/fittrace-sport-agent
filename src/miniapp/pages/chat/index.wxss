@@ -1,0 +1,29 @@
+.sheet-mask { position: fixed; inset: 0; left: 0; right: 0; top: 0; bottom: 0; background: rgba(14,32,24,.36); z-index: 10; }
+.sheet {
+  position: fixed; z-index: 11; bottom: 0; left: 0; right: 0; background: white;
+  border-radius: 40rpx 40rpx 0 0; max-height: 90vh; display: flex; flex-direction: column;
+}
+.sheet-head { flex: none; padding: 36rpx 32rpx 20rpx; display: flex; justify-content: space-between; border-bottom: 1rpx solid #e3eae5; }
+.sheet .heading { margin-bottom: 4rpx; font-size: 38rpx; }
+.close { flex: none; width: 72rpx; height: 72rpx; margin: 0; padding: 0; border-radius: 50%; line-height: 72rpx; font-size: 46rpx; color: #567263; }
+.sheet-scroll { flex: 1 1 auto; min-height: 0; max-height: 58vh; }
+.question { margin: 32rpx; }
+.question-name { font-size: 30rpx; font-weight: 600; margin-bottom: 16rpx; }
+.tip { color: #587061; line-height: 1.55; font-size: 26rpx; font-weight: 400; }
+.pick-row { display: flex; gap: 14rpx; flex-wrap: wrap; margin: 12rpx 0; }
+.pick,.resume { margin: 0; padding: 14rpx 22rpx; color: #284337; font-size: 28rpx; line-height: 1.4; min-height: 80rpx;
+  min-width: 86rpx; border-radius: 20rpx; background: #f5f7f6; display: flex; align-items: center; justify-content: center; }
+.pick.selected,.sheet .primary { background: #245442; color: white; }
+.pick::after,.close::after { border: 0; }
+.resume { justify-content: space-between; background: #e9f1ec; }
+.sheet-foot { flex: none; border-top: 1rpx solid #e3eae5; text-align: center; padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom)); }
+.sheet-foot button.primary { margin: 16rpx 0 0; border-radius: 22rpx; }
+.sheet-foot button.primary[disabled] { background: #e7eee9; color: #51695c; }
+.numeric { display: flex; align-items: center; }
+.numeric input { flex: 1; }
+.numeric-menu { padding: 20rpx; }
+
+.preview { background: #eff6f0; border-radius: 20rpx; padding: 24rpx; font-size: 30rpx; line-height: 1.65; }
+.sheet-links { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+button.text-action { display: inline-block; color: #175944; background: transparent; line-height: 2.2; margin: 0; padding: 0; font-size: 28rpx; }
+button.text-action::after { border: 0; }

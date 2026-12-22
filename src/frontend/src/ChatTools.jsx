@@ -4,11 +4,11 @@ import {LineChart} from './Training.jsx';
 const mealNames = {breakfast:'早餐', lunch:'午餐', dinner:'晚餐'};
 const videoStatus = {preview:'演示模式提供搜索入口。', unavailable:'视频服务暂时不可用，可到平台继续搜索。', empty:'暂无匹配的教学视频，可到平台调整搜索词。'};
 
-export default function ChatTools({items = [], onGrowth}) {
+export default function ChatTools({items = [], onGrowth, pickingTrend}) {
   return items.filter(item => item.result).map(({name, result}, index) => {
     const key = name + '-' + index;
     if (name === 'get_training_trend') {
-      if (result.status === 'unavailable') return null;
+      if (result.status === 'unavailable' || (pickingTrend && result.status === 'ambiguous')) return null;
       const title = result.label || result.exercise || '训练趋势';
       return <section className="chat-tool-card" key={key}>
         <div className="section-head"><h3>{title}</h3><span className="muted">近 {result.days} 天</span></div>

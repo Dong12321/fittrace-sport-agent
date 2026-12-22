@@ -2,7 +2,11 @@
 export function conversationState(state, mode) {
   const sport = state.profile.sport;
   const allRuns = Array.isArray(state.runs) ? state.runs : [];
-  const runs = allRuns.filter(r => r.sport === sport && (r.knowledge_mode || 'rag') === mode);
+  const runs = allRuns.filter(r => r.sport === sport && (r.knowledge_mode || 'rag') === mode
+    && !(r.continuation_of && r.status === 'failed'));
+  const answered = new Set(runs.map(r => r.continuation_of).filter(Boolean));
+  const ids = new Set(runs.map(r => r.run_id));
+  const revised = new Set(runs.map(r => r.draft_plan?.revision_of).filter(Boolean));
   const active = state.active_plan?.sport === sport ? state.active_plan : null;
   const lastPlan = runs.find(r => r.draft_plan || r.intent === 'cancel_draft' || r.applied_plan_id
     || (r.workflow?.kind === 'training' && r.workflow.status === 'waiting_information'));
@@ -13,14 +17,30 @@ export function conversationState(state, mode) {
   const resolvedByChat = new Set(runs.map(r => r.record_reply_to).filter(Boolean));
   const messages = runs.slice().reverse().flatMap(run => {
     const hasReceipt = resolvedByChat.has(run.run_id);
-    const text = hasReceipt ? run.proposal_answer || run.answer : run.answer;
-    const tasks = hasReceipt ? run.tasks?.filter(t => t.kind !== 'record') : run.tasks;
-    return [
-      {role: 'user', text: run.message || ''},
-      {role: 'agent', text: text || '', evidence: run.evidence, runId: run.run_id,
-       tool: hasReceipt ? undefined : run.tool_action, toolResults: run.tool_results, workflow: run.workflow, tasks,
-       draftId: run.draft_plan?.id, rule: run.run_id === latest?.pending_rule ? run.rule_proposal : null},
-    ];
+    const related = answered.has(run.run_id);
+    const interaction = latest === run ? run.interaction : null;
+    const superseded = revised.has(run.draft_plan?.id);
+    const adopted = !!active && active.id === run.draft_plan?.id;
+    const rawText = superseded ? '' : hasReceipt ? run.proposal_answer || run.answer :
+      run.card_answer ?? (run.interaction && (interaction || related) ? run.other_answer : run.answer);
+    const text = adopted ? (rawText || '').replace(/[^。！\n]*(?:尚未生效|确认后生效|确认后只对这份计划生效)[^。！\n]*[。！]?/g, '').trim() : rawText;
+    const tasks = run.tasks?.filter(t => !(hasReceipt && t.kind === 'record')
+      && !(superseded && t.kind === 'plan') && !(related && t.status === 'waiting_information'))
+      .map(t => adopted && t.kind === 'plan' ? {...t, status:'confirmed'} : t);
+    const rows = [];
+    if (!run.continuation_of || !ids.has(run.continuation_of)) {
+      rows.push({role: 'user', text: run.display_message || run.message || ''});
+    }
+    // A completed sheet replaces its placeholder, not a parallel meal, read or record receipt.
+    const tools = run.tool_results?.filter(t => !(related && t.name === 'get_training_trend' && t.result?.status === 'ambiguous'));
+    const hasCard = tools?.some(t => ['suggest_training_meal', 'get_training_trend', 'search_tutorial_videos'].includes(t.name));
+    if (related && !hasCard && !text && (!run.draft_plan || superseded) && !run.tool_action &&
+        (!run.rule_proposal || run.interaction?.type === 'rule')) return rows;
+    rows.push({role: 'agent', text: text || '', evidence: run.evidence, runId: run.run_id, interaction,
+      tool: hasReceipt ? undefined : run.tool_action, toolResults: tools, workflow: run.workflow, tasks,
+      adjustment: latest === run && draft && run.draft_plan?.id === draft.id && !interaction ? run.adjustment : null,
+      draftId: superseded ? null : run.draft_plan?.id, rule: run.run_id === latest?.pending_rule && !run.interaction ? run.rule_proposal : null});
+    return rows;
   });
   return {messages, draft, replyTo: latest?.run_id ?? ''};
 }

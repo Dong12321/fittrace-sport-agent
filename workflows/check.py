@@ -27,7 +27,8 @@ PLAN_TESTS = [
     f"{TESTS}/backend/test_plan_availability.py", f"{TESTS}/backend/test_plan_request.py",
     f"{TESTS}/integration/test_plan_constraints.py", f"{TESTS}/integration/test_intake_prerequisites.py",
     f"{TESTS}/integration/test_coaching_workflow.py", f"{TESTS}/integration/test_nutrition_weight.py",
-    f"{TESTS}/integration/test_conversation.py",
+    f"{TESTS}/integration/test_conversation.py", f"{TESTS}/integration/test_selection.py",
+    f"{TESTS}/integration/test_return_to_training.py",
     f"{TESTS}/backend/test_store.py",
 ]
 

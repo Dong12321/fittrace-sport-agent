@@ -105,6 +105,8 @@ export default function App(){
  const knowledgeMode='rag', replyTo=useRef('');
  const [drawer,setDrawer]=useState(''), [folded,setFolded]=useState(false);
  const [live,setLive]=useState(null);
+ const [openId,setOpenId]=useState('');
+ const picking=useRef(false);
  const controller=useRef(null), follow=useRef(true);
  useEffect(()=>()=>controller.current?.abort(),[]);
  useEffect(()=>{
@@ -152,20 +154,48 @@ export default function App(){
      await refresh(true);
    });
  }
+ function acceptReply(result,mode){
+   replyTo.current=result.run_id;
+   const runs=[result,...list(state.runs).filter(r=>r.run_id!==result.run_id)];
+   const next = conversationState({...state,runs},mode);
+   setState(s=>({...s,runs}));
+   setMessages(next.messages);
+   setDraft(next.draft);
+   setOpenId(result.interaction?.type==='form'?result.run_id:'');
+ }
+ async function selectConditions(runId,values,quick=false,adjust=false){
+   if(busy||picking.current||replyTo.current!==runId)return;
+   picking.current=true;
+   setBusy('selection');
+   setError('');
+   try{
+     const result=await post('/chat/'+encodeURIComponent(runId)+'/select',{knowledge_mode:knowledgeMode,values,quick,adjust});
+     acceptReply(result,knowledgeMode);
+     try{await refresh(true)}catch{setError('已收到结果，其他页面稍后刷新。')}
+   }catch(e){
+     if([401,409].includes(e.status)){
+       setOpenId('');
+       if(e.status===401)await initialize();
+       else {await refresh(true);setError(e.message)}
+     }else throw e;
+   }finally{picking.current=false;setBusy('')}
+ }
  async function send(value, mode=knowledgeMode, quickAction){
    const message=(value||text).trim();
    if(!message||busy||controller.current)return;
+   if(window.matchMedia('(pointer: coarse)').matches)composerInput.current?.blur();
    const request=new AbortController();
    controller.current=request;
    let partial='';
    follow.current=true;
-   setText('');
+   if(!value)setText('');
+   setOpenId('');
    setMessages(m=>[...m,{role:'user',text:message}]);
    setLive({label:'正在连接教练',text:''});
    await action('chat',async()=>{
      let result;
      try{
-       result=await chatStream({message,reply_to:replyTo.current,knowledge_mode:mode,action:quickAction},request.signal,(kind,data)=>{
+       result=await chatStream({message,auto_prepare:true,reply_to:replyTo.current,knowledge_mode:mode,action:quickAction},request.signal,(kind,data)=>{
          if(request.signal.aborted)return;
          if(kind==='delta'){
            partial+=data.text;
@@ -186,17 +216,14 @@ export default function App(){
        setLive(null);
      }
      // The operation may already have committed. Keep its receipt even if refreshing fails.
-     replyTo.current=result.run_id;
-     const next = conversationState({...state, runs:[result,...list(state.runs)]}, mode);
-     setMessages(next.messages);
-     setDraft(next.draft);
+     acceptReply(result,mode);
      try {
        await refresh(true,mode);
      } catch(e) {
        setError('已收到这次答复，其他页面暂未刷新。请核对结果再继续。');
      }
    });
-   composerInput.current?.focus({preventScroll:true});
+   if(window.matchMedia('(pointer: fine)').matches)composerInput.current?.focus({preventScroll:true});
  }
  function openGrowth(){setTab('profile');setSub('growth');window.scrollTo(0,0)}
  async function confirm(plan){await action('confirm',async()=>{await post(`/plans/${plan.id}/confirm`,{expected_version:plan.base_version??plan.version-1});setDraft(null);await refresh(true);setNotice('计划已采用，训练后回来记录实际完成情况。')})}
@@ -265,25 +292,27 @@ export default function App(){
      </header><div className={`page ${tab==='chat'?'chat-page':''}`}><Alert error={error}/>{notice&&<div className="notice" role="status">✓ {notice}</div>}
  {tab==='chat'&&<><div className="conversation-layout"><section className="panel conversation"><div className="conversation-head">{messages.length?<FindMessage key={sport} messages={messages} onJump={jumpTo}/>:<h1><Badge/>循练教练</h1>}</div><div ref={historyBox} onScroll={e=>{const b=e.currentTarget;follow.current=b.scrollHeight-b.clientHeight-b.scrollTop<72}} className={messages.length?"chat-history":"chat-history first-chat"} aria-live="polite">{!messages.length&&<div className="welcome chat-welcome">
   <div className="chat-cover"><h2>今天想练什么？</h2><p>{SPORTS[sport]} · {LEVELS[p.level]}</p></div>
-  <div className="prompts">{prompts.map(question=><button disabled={!!busy} key={question} onClick={()=>preset(question)}>{question}</button>)}</div>
+  <div className="prompts">{prompts.map(question=><button disabled={!!busy} key={question} onClick={()=>send(question)}>{question}</button>)}</div>
 </div>}{messages.map((m,i)=><article data-msg={i} className={`message ${m.role}`} key={i}><div>{m.role==='agent'&&<div className="author"><Badge/>循练教练</div>}{m.note?<>{m.text&&<AnswerText text={m.text}/>}<div className="stream-note">{m.note}<button className="text-link" disabled={!!busy} onClick={()=>preset(m.retry)}>放回输入框</button></div></>:m.role==='agent'?<>
       <TaskSummary tasks={m.tasks}/>
-      <ChatAnswer message={m} onOpen={openDoc}/>
-      <ReplyTools message={m} draft={draft} confirm={confirm} send={send} busy={!!busy}
-        resolveTool={resolveTool} openGrowth={openGrowth} openProfile={()=>{setTab('profile');setSub('overview')}}/>
+      {!(m.draftId && m.draftId===active?.id) && (m.text || m.evidence?.length>0)&&<ChatAnswer message={m} onOpen={openDoc}/>}
+      {busy==='selection' && m.interaction && openId!==m.runId && <div className="stream-note" role="status"><span className="spinner"/>正在处理选择…</div>}
+      <ReplyTools message={m} draft={active} confirm={confirm} send={send} busy={!!busy}
+        resolveTool={resolveTool} openGrowth={openGrowth} openId={openId} setOpenId={setOpenId} onSelect={selectConditions}/>
+      {m.draftId && m.draftId===active?.id && (m.text || m.evidence?.length>0) && <details className="draft-extra" open={m.tasks?.length>1}><summary>教练说明与参考资料</summary><ChatAnswer message={m} onOpen={openDoc}/></details>}
     </>:<p>{m.text}</p>}</div></article>)}{live&&<article className="message agent live-answer">
   <div><div className="author"><Badge/>循练教练</div>
     <div className="stream-note" role="status"><span className="spinner"/>{live.label}</div>
     {live.text&&<AnswerText text={live.text}/>}
   </div>
 </article>}</div><div className="write-area"><div className="chat-shortcuts" role="group" aria-label="快捷入口">
-  <button type="button" disabled={!!busy} onClick={()=>preset('根据我的训练条件，帮我拟一份下一次训练计划。')}><Glyph name="records"/>拟训练计划</button>
+  <button type="button" disabled={!!busy} onClick={()=>send('根据我的训练条件，帮我拟一份下一次训练计划。',knowledgeMode,'plan')}><Glyph name="records"/>拟训练计划</button>
   <button type="button" onClick={openGrowth}><Glyph name="growth"/>看训练趋势</button>
-  <button type="button" disabled={!!busy} onClick={()=>preset('帮我搭配一顿训练后的晚餐')}><Glyph name="meal"/>饮食搭配</button>
-  <button type="button" disabled={!!busy} onClick={()=>preset('帮我找'+videoTopic+'的教学视频')}><Glyph name="video"/>找教学视频</button>
+  <button type="button" disabled={!!busy} onClick={()=>send('帮我搭配一顿训练后的晚餐',knowledgeMode,'meal')}><Glyph name="meal"/>饮食搭配</button>
+  <button type="button" disabled={!!busy} onClick={()=>send('帮我找'+videoTopic+'的教学视频',knowledgeMode,'video')}><Glyph name="video"/>找教学视频</button>
 </div><form className="composer" onSubmit={e=>{e.preventDefault();send()}}><textarea ref={composerInput} value={text} onChange={e=>setText(e.target.value)} aria-label="给循练发消息" placeholder="问动作、聊计划，或分享训练感受…" rows={2} maxLength={4000} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/><div><small className="composer-shortcuts"><kbd>Enter</kbd> 发送 <span><kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span></small>{live?<button type="button" className="stop-stream" onClick={()=>controller.current?.abort()}><span/>停止生成</button>:<button aria-label="发送消息" disabled={!text.trim()||!!busy}><Icon name="send"/></button>}</div></form><p className="chat-disclaimer">训练建议仅供参考，请结合自身状态调整。</p></div></section>
  <aside className="context-column">
-   <div className="context-top"><strong>训练概览</strong><button className="rail-close" aria-label="收起训练概览" onClick={()=>setDrawer('')}><Glyph name="close"/></button></div><section className="panel compact-card profile-summary"><CourtLines sport={sport}/><div className="section-head"><h3>{SPORTS[sport]}档案</h3><button className="text-link" aria-label="编辑档案" onClick={()=>navigate('profile')}><Glyph name="edit"/></button></div><strong>{p.goal}</strong><div className="mini-stats"><span><b>{p.available_minutes}</b> 分钟 / 次</span><span><b>{p.days_per_week}</b> 天 / 周</span></div><div className="tag-row"><span className="tag">{LEVELS[p.level]}</span><span className="tag">{p.has_court?'有训练场地':'暂无专项场地'}</span></div></section><div ref={planArea}><Plan plan={active} onConfirm={confirm} busy={!!busy} onStart={()=>{setDrawer('');preset('根据我的训练条件，帮我拟一份下一次训练计划。')}}/></div>
+   <div className="context-top"><strong>训练概览</strong><button className="rail-close" aria-label="收起训练概览" onClick={()=>setDrawer('')}><Glyph name="close"/></button></div><section className="panel compact-card profile-summary"><CourtLines sport={sport}/><div className="section-head"><h3>{SPORTS[sport]}档案</h3><button className="text-link" aria-label="编辑档案" onClick={()=>navigate('profile')}><Glyph name="edit"/></button></div><strong>{p.goal}</strong><div className="mini-stats"><span><b>{p.available_minutes}</b> 分钟 / 次</span><span><b>{p.days_per_week}</b> 天 / 周</span></div><div className="tag-row"><span className="tag">{LEVELS[p.level]}</span><span className="tag">{p.has_court?'有训练场地':'暂无专项场地'}</span></div></section><div ref={planArea}><Plan plan={active} onConfirm={confirm} busy={!!busy} onStart={()=>{setDrawer('');send('根据我的训练条件，帮我拟一份下一次训练计划。',knowledgeMode,'plan')}}/></div>
  <Week sessions={state?.sessions} sport={sport} onRecords={()=>navigate('records')}/></aside></div></>}
  {tab==='records'&&<Records key={sport} state={state} sport={sport} busy={busy} action={action} refresh={refresh} setNotice={setNotice} onReview={()=>{setTab('chat');send('请根据我刚记录的训练反馈复盘，并说明下一次应该调整什么。')}} onGrowth={openGrowth}/>}
  {tab==='profile'&&<><TrainingStrip sport={sport} profile={p}/><div className="subnav"><button className={sub==='overview'?'active':''} onClick={()=>setSub('overview')}>训练条件</button><button className={sub==='showcase'?'active':''} onClick={()=>setSub('showcase')}>{sport==='fitness'?'力量档案':'我的装备'}</button><button className={sub==='growth'?'active':''} onClick={()=>setSub('growth')}>成长趋势</button></div>{sub==='overview'&&<form className="panel profile-form" onSubmit={saveProfile}><div className="form-grid"><Field label="怎么称呼你"><input required maxLength={40} value={profile.name} onChange={e=>setProfile({...profile,name:e.target.value})}/></Field><Field label="自评水平"><select value={profile.level} onChange={e=>setProfile({...profile,level:e.target.value})}>{Object.entries(LEVELS).map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></Field><Field label="每次可用时间（分钟）"><input required type="number" min="5" max="180" value={profile.available_minutes} onChange={e=>setProfile({...profile,available_minutes:+e.target.value})}/></Field><Field label="每周训练天数"><input required type="number" min="1" max="7" value={profile.days_per_week} onChange={e=>setProfile({...profile,days_per_week:+e.target.value})}/></Field><Field label="你现在最想改善什么？" wide><textarea required rows={3} maxLength={500} value={profile.goal} onChange={e=>setProfile({...profile,goal:e.target.value})}/></Field><Field label="可用器材与训练环境" wide><input maxLength={300} value={profile.equipment} onChange={e=>setProfile({...profile,equipment:e.target.value})} placeholder={sport==='fitness'?'例如：健身房、哑铃、卧推凳':'例如：球拍、球鞋、球场'}/></Field></div><ProfileDetails profile={profile} onChange={setProfile}/><div className="checkbox-row"><label><input type="checkbox" checked={profile.has_court} onChange={e=>setProfile({...profile,has_court:e.target.checked})}/>有可用训练场地</label><label><input type="checkbox" checked={profile.has_partner} onChange={e=>setProfile({...profile,has_partner:e.target.checked})}/>有训练搭档</label></div><div className="form-footer"><p className="muted">{SPORTS[sport]}的条件单独保存，切换项目后使用对应档案。</p><Button className="primary" disabled={!!busy}>保存训练档案</Button></div></form>}{sub==='showcase'&&<Showcase key={sport} sport={sport} action={action} busy={busy} setNotice={setNotice}/ >}{sub==='growth'&&<Growth key={sport} sport={sport}/>}</>}

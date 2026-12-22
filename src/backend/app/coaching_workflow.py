@@ -38,6 +38,10 @@ def pending_workflow(store, sport, knowledge_mode=None, *, revise=False, prefer=
             previous = next((r for r in turns if r["run_id"] == target), None)
             if previous and key == "nutrition" and previous.get("nutrition_workflow"):
                 previous = {"workflow": previous["nutrition_workflow"]}
+    if (previous and (previous.get("workflow") or {}).get("status") == "blocked"
+            and previous["workflow"].get("retry_field") == "equipment"):
+        return {**previous["workflow"], "status": "waiting_information", "missing": ["equipment"],
+                "invalid_fields": ["equipment"]}
     if previous and (previous.get("workflow") or {}).get("status") == "waiting_information":
         return previous["workflow"]
     if previous and revise:
@@ -225,7 +229,12 @@ def _extract(message, *, allow_body_units=False):
                 invalid_fields.append(field)
     if match := re.search(r"(?:每周|一周|周频率)\s*[:：]?\s*([一二两三四五六七])\s*(?:天|次)", message):
         values["days_per_week"] = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7}[match[1]]
-    if re.search(r"无伤痛|无伤病|没有伤痛|没有受伤|没有伤病|没有疼痛|身体无不适", message):
+    health_unknown = re.search(r"(?:不确定|不知道|是否|不清楚|有没有|不能确认|假设|如果|并非|不是)"
+                               r"[^，,。；;！!？?]{0,8}(?:伤痛|受伤|伤病|疼痛|身体不适)|"
+                               r"(?:无伤痛|无伤病|没有伤痛|没有受伤|没有伤病|没有疼痛|身体无不适)(?:吗|[?？])", message)
+    if health_unknown:
+        invalid_fields.append("injury_status")
+    elif re.search(r"无伤痛|无伤病|没有伤痛|没有受伤|没有伤病|没有疼痛|身体无不适", message):
         values["injury_status"] = "无伤痛（用户自述）"
     elif re.search(r"(?:伤病|疼痛|受伤|不适|术后|康复)\s*[:：]", message):
         values["injury_status"] = message[:500]
@@ -352,9 +361,14 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
         if not (answers_training or relevant_facts or asks_for_revision(message)):
             if pending.get("status") == "ready" or (not explicit_training and (values or invalid)):
                 pending = None
-    no_more = training_intake and re.fullmatch(
-        r"\s*(?:其他的?|别的|其余的?)?(?:暂时|都|也|就)?(?:没(?:有)?|无需|不用)(?:什么|啥|别的|其他的?)?"
+    no_more = pending and pending.get("status") == "waiting_information" and re.fullmatch(
+        r"\s*(?:其他的?|别的|其余的?)?(?:暂时|都|也|就)?(?:没(?:有)?|无需|不用|不需要|不想)(?:什么|啥|别的|其他的?)?"
         r"(?:需要|要|再)?补充(?:的|了|的了)?[。！!\s]*", message)
+    if no_more and training_intake and "equipment" in pending["missing"] and "equipment" not in uncertain:
+        # No extra information is not a claim of ownership or medical clearance.
+        # Use a version requiring nothing, keeping all other mandatory fields open.
+        gear = update_equipment("徒手", "")
+        answers_training = True
     relevant_answer = bool(pending and (values or invalid or answers_training or ambiguous_weight or no_more
                                         or re.search(r"继续|就这样|按上述|不知道|不清楚|不想提供", message)))
     if not (explicit_meal or explicit_training or relevant_answer):

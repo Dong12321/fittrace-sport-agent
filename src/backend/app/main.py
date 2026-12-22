@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from project_paths import REPORTS, RUNS, SRC
 from .agent import AgentRunError, run_chat
 from .providers import model_budget
+from .interactions import Selection, adjust_draft, adjustment, compact_answer, describe, resolve
 from .evaluation import BatchRequest, compare_queries, dataset, run_batch
 from .models import ChatRequest, ConfirmRequest, Profile, SessionRequest, AuthRequest, RegisterRequest, EquipmentRequest, EvaluationRequest, ToolConfirmation, KnowledgeMode, StrictModel
 from .mcp_client import execute_confirmed_record
@@ -101,6 +102,14 @@ def public_run(run):
     result = {k:v for k,v in run.items() if k not in ("trace","provider_attempts","trace_meta", "context_snapshot", "links", "other_results")}
     evidence = user_evidence(run.get("evidence", []))
     result.update(answer=readable_references(run.get("answer", ""), evidence), evidence=evidence)
+    if editor := adjustment(run):
+        result["adjustment"] = editor
+    if interaction := describe(run):
+        result["interaction"] = interaction
+        result["other_answer"] = readable_references(compact_answer(run), evidence)
+    if (run.get("tool_action") or {}).get("status") == "pending" and "other_results" in run:
+        other = compact_answer({**run, "answer": run["other_results"]})
+        result["card_answer"] = readable_references(other, evidence)
     if run.get("proposal_answer"):
         result["proposal_answer"] = readable_references(run["proposal_answer"], evidence)
     result["draft_plan"] = user_plan(run.get("draft_plan"), evidence)
@@ -284,14 +293,14 @@ def select_sport(body: SportSelection,db=Depends(user_store)):
     return db.select_sport(body.sport)
 
 
-async def check_chat(request, db, user):
+async def check_chat(request, db, user, *, follow_up=False):
     if not request.message.strip():
         raise HTTPException(422,"请输入问题。")
     rpm = _int_env("SPORT_AGENT_CHAT_RPM", 12, minimum=1)
     rate_limit(_chat_attempts, user["id"], rpm, "对话请求过于频繁，请稍后再试")
     if request.provider == "bailian" and not await run_in_threadpool(db.model_budget, *model_limits(), reserve=False):
         raise HTTPException(429, "今日 AI 调用额度已用完，请明天再试。")
-    if request.provider == "bailian" and user["role"] != "admin":
+    if request.provider == "bailian" and user["role"] != "admin" and not follow_up:
         limit = _int_env("SPORT_AGENT_DAILY_CHAT_LIMIT", 50, minimum=0)
         if not await run_in_threadpool(db.reserve_daily_chat, limit):
             raise HTTPException(429, "今日 AI 对话次数已达上限，请明天再试")
@@ -332,6 +341,8 @@ def model_limits():
 async def execute_chat(request, db):
     try:
         options = {"action": request.action}
+        if request.auto_prepare:
+            options["auto_prepare"] = True
         if request.reply_to is not None:
             options["reply_to"] = request.reply_to
         with model_budget(db, *model_limits()):
@@ -343,6 +354,35 @@ async def execute_chat(request, db):
     except Exception as exc:
         logging.getLogger(__name__).error("Chat run failed: %s",type(exc).__name__)
         raise HTTPException(502,"运行失败，请检查模型配置和本地工具服务；没有回退到演示模式。") from exc
+
+
+@app.post("/api/chat/{run_id}/select")
+async def select_chat(run_id: str, body: Selection, db=Depends(user_store), user=Depends(current_user)):
+    try:
+        with db.claim_selection(run_id, body.knowledge_mode) as source:
+            if body.adjust:
+                draft = source.get("draft_plan")
+                if body.quick or not draft or not db.is_pending_draft(draft["id"], source["sport"]):
+                    raise Conflict("这份草稿已失效，请查看最新结果。")
+                message, action, selected = adjust_draft(source, body.values, db.profile())
+            else:
+                message, action, selected = resolve(source, body.values, db.profile(), quick=body.quick)
+            request = ChatRequest(message=message, provider=source["provider"],
+                                  knowledge_mode=body.knowledge_mode, action=action)
+            # One initial chat credit. Actual model calls are always metered.
+            if not (selected or {}).get("rule_choice"):
+                await check_chat(request, db, user, follow_up=True)
+            with model_budget(db, *model_limits()):
+                run = await run_chat(db, message, request.provider, request.knowledge_mode,
+                                     action=action, selection=selected, continuation=source,
+                                     auto_prepare=source.get("auto_prepare", False))
+            return public_run(run)
+    except Conflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except AgentRunError as exc:
+        raise HTTPException(exc.status_code, exc.public_message) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/api/chat/{run_id}/tool/confirm")

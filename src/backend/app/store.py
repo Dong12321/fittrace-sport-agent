@@ -208,6 +208,40 @@ class Store:
             row = db.execute("SELECT body FROM runs WHERE id=? AND user_id=?", (run_id,self.user_id)).fetchone()
         return json.loads(row[0]) if row else None
 
+    def _check_selection(self, db, run_id, sport, mode):
+        if self.profile()["sport"] != sport:
+            raise Conflict("训练项目已切换，请查看当前对话。")
+        head = db.execute("""
+            SELECT id, body FROM runs WHERE user_id=? AND json_extract(body,'$.sport')=?
+                AND COALESCE(json_extract(body,'$.knowledge_mode'),'rag')=?
+                AND COALESCE(json_extract(body,'$.status'),'') != 'failed'
+            ORDER BY created_at DESC,rowid DESC LIMIT 1""", (self.user_id, sport, mode)).fetchone()
+        if not head or head[0] != run_id:
+            raise Conflict("这张卡片已过期，请查看当前对话。")
+        return head
+
+    @contextmanager
+    def claim_selection(self, run_id, mode):
+        """One pending sheet per conversation head, even with concurrent tabs/workers."""
+        sport = self.profile()["sport"]
+        token = uuid4().hex
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            head = self._check_selection(db, run_id, sport, mode)
+            db.execute("CREATE TABLE IF NOT EXISTS selection_locks (id TEXT PRIMARY KEY, token TEXT, expires INTEGER)")
+            acquired = db.execute("""
+                INSERT INTO selection_locks VALUES (?, ?, strftime('%s','now') + 300)
+                ON CONFLICT(id) DO UPDATE SET token=excluded.token,expires=excluded.expires
+                WHERE selection_locks.expires < CAST(strftime('%s','now') AS INTEGER)
+            """, (run_id, token))
+            if not acquired.rowcount:
+                raise Conflict("正在处理这次选择，请稍候。")
+        try:
+            yield json.loads(head[1])
+        finally:
+            with self.connection() as db:
+                db.execute("DELETE FROM selection_locks WHERE id=? AND token=?", (run_id, token))
+
     def save_run(self, result, *, usage_entries=None):
         result = dict(result, created_at=now())
         with self.connection() as db:
@@ -374,7 +408,8 @@ class Store:
             return self._pending_draft(db, draft_id, sport) is not None
 
     def save_draft(self, draft, base_version, constraints, *, temporary_availability=(),
-                   temporary_equipment=(), temporary_minutes=False, revision_of=None, rule_period=None):
+                   temporary_equipment=(), temporary_minutes=False, revision_of=None, rule_period=None,
+                   selection_source=None):
         for block in draft["blocks"]:
             check_equipment(block, constraints)
         draft = dict(draft, id=str(uuid4()), version=base_version + 1, status="draft", base_version=base_version, constraints=constraints)
@@ -390,8 +425,14 @@ class Store:
         if rule_period in {"weekday", "weekend"}:
             draft["rule_period"] = rule_period
         with self.connection() as db:
-            if revision_of:
+            if revision_of or selection_source:
                 db.execute("BEGIN IMMEDIATE")
+            if selection_source:
+                parent, mode, profile = selection_source
+                self._check_selection(db, parent, draft["sport"], mode)
+                if self.profile() != profile:
+                    raise Conflict("生成期间档案发生变化，未保存这次草稿。")
+            if revision_of:
                 prior = self._pending_draft(db, revision_of, draft["sport"])
                 if not prior or prior["base_version"] != base_version:
                     raise Conflict("待修改的草稿已经更新，请重新查看计划。")

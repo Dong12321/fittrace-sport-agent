@@ -49,7 +49,7 @@ def asks_for_plan(text):
     return bool(re.search(
         r"(?:独自|一个人|自己|单人)(?:能|能否|可以|适合)练(?:些|点)?什么|"
         r"(?:给我|我(?:想)?要|想要|来|求)(?:一?[份个套张节]|一个)?[^，。；,;！？!?]{0,12}"
-        r"(?:训练计划|健身计划|训练方案|训练课表|一份计划|一套计划)", text))
+        r"(?:训练计划|健身计划|复健计划|复训计划|恢复训练计划|训练方案|训练课表|一份计划|一套计划)", text))
 
 
 def asks_for_revision(text):
@@ -85,7 +85,7 @@ def understand_request(message, sport=None, previous=None):
             if not match:
                 continue
             candidate = re.split(r'怎么|如何|怎样', match[1])[0].strip()
-            if candidate and not re.search(r'今天|明天|应该|一下|一会|什么|训练计划|安排|分钟|小时|一刻钟|^我|^(?:运动|健身|羽毛球|篮球)$', candidate) and positive(candidate):
+            if candidate and not re.search(r'今天|明天|应该|一下|一会|什么|训练计划|安排|分钟|小时|一刻钟|^我|^得|^(?:运动|健身|羽毛球|篮球)$', candidate) and positive(candidate):
                 topic = candidate
                 break
     inherited = False

@@ -1,3 +1,6 @@
+from .simple_plan import no_gear_plan
+
+
 def generate_demo(payload):
     """Deterministic fixture mode, not a live model or validated coaching advice."""
     profile = payload["profile"]
@@ -42,6 +45,8 @@ def generate_demo(payload):
                         "休息也算在本段时间内，到点结束。出现不适立即停止。")
         exercises = (payload.get("workflow") or {}).get("repeat_exercises")
         if (payload.get("workflow") or {}).get("return_context"):
+            if not exercises and (plan := no_gear_plan(profile, payload["workflow"], sessions)):
+                return {"answer": "复训草稿已拟好，确认后生效。", "plan": plan}
             name = "逐步恢复 · 动作熟悉"
             rationale = f"本次目标是{profile['goal']}。按现有器材重新熟悉动作，不沿用停练前的负重。"
         if exercises:
@@ -55,7 +60,7 @@ def generate_demo(payload):
         name = "无场地技术回顾"
         instructions = "在安全空间观看或回顾一个熟悉的基础动作，口述关键步骤；不要求挥拍、投篮或搭档。"
     return {
-        "answer": f"{minutes} 分钟的{sport_name}计划草稿已生成，尚未生效。核对后可回复“确认采用这份计划”。",
+        "answer": f"{minutes} 分钟的{sport_name}计划草稿已生成，尚未生效。",
         "plan": {"title": f"{sport_name} · {minutes} 分钟训练安排", "rationale": rationale, "sport": profile["sport"], "blocks": [
             {"name": "准备与状态检查", "minutes": warm, "instructions": "检查环境、器材和当前状态；存在不适时不要开始训练。", "requires_partner": False, "requires_court": False},
             {"name": name, "minutes": main, "instructions": instructions, "requires_partner": False, "requires_court": use_court},

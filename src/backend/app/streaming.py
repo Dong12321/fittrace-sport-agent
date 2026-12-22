@@ -13,7 +13,7 @@ from .presentation import readable_references
 
 current = ContextVar("chat_stream", default=None)
 STAGES = {"intent": "正在理解你的问题", "context": "正在查看档案和训练记录",
-          "retrieve": "正在查找相关资料", "generate": "正在整理回答",
+          "workflow": "正在整理本次安排", "retrieve": "正在查找相关资料", "generate": "正在整理回答",
           "validate": "正在核对回答", "intake_reply": "正在核对计划条件",
           "pause_for_tool": "正在准备记录确认单"}
 # Do not show a partial citation or a record identifier before the final formatter.

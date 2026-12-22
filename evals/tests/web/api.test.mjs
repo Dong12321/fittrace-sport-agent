@@ -146,3 +146,74 @@ test('Auth sends the invite code only with invite registration', async () => {
     ]);
   } finally {globalThis.fetch=original;}
 });
+
+import {selectionState, togglePick} from '../../../src/frontend/src/selection.js';
+
+test('one sheet on a request, one user bubble after multi-step taps, partial results kept once', () => {
+  const state = {profile: {sport: 'fitness'}, runs: []};
+  const view = () => conversationState(state, 'rag').messages;
+  const add = data => state.runs.unshift({sport: 'fitness', display_message: '原始请求', ...data});
+  add({run_id:'initial', message:'原始请求', answer:'你想做什么？', interaction:{type:'choice'}});
+  assert.equal(view().at(-1).interaction.type, 'choice');
+  const meal = {name:'suggest_training_meal', result:{status:'ok'}};
+  add({run_id:'more', continuation_of:'initial', message:'内部动作', answer:'条件？已搭配晚餐', other_answer:'已搭配晚餐',
+    tool_results:[meal], tasks:[{kind:'plan',status:'waiting_information'},{kind:'meal',status:'ok'}], interaction:{type:'form'}});
+  assert.deepEqual(view().map(m=>m.text), ['原始请求','已搭配晚餐']);
+  assert.equal(view().at(-1).interaction.type, 'form');
+  add({run_id:'fail', continuation_of:'more', status:'failed', answer:'网络异常'});
+  assert.equal(view().at(-1).interaction.type, 'form');
+  add({run_id:'last', continuation_of:'more', answer:'已完成', draft_plan:{id:'d',base_version:0}});
+  const messages = view();
+  assert.deepEqual(messages.map(m=>m.text), ['原始请求','已搭配晚餐','已完成']);
+  assert.equal(messages.filter(m=>m.role==='user').length, 1);
+  assert.deepEqual(messages[1].tasks, [{kind:'meal',status:'ok'}]);
+  assert.deepEqual(messages[1].toolResults, [meal]);
+  assert.equal(messages[2].draftId, 'd');
+  assert.ok(messages.every(m=>!m.interaction));
+  state.runs.length = 1;  // Parent fell outside history window.
+  assert.deepEqual(view().map(m=>m.text), ['原始请求','已完成']);
+});
+
+test('trend disambiguation retires its preview and keeps unrelated tool results', () => {
+  const video = {name:'search_tutorial_videos',result:{status:'preview'}};
+  const state = {profile:{sport:'fitness'},runs:[
+    {sport:'fitness',run_id:'2',continuation_of:'1',answer:'记录'},
+    {sport:'fitness',run_id:'1',message:'视频与趋势',interaction:{type:'trend'},other_answer:'视频',
+     tool_results:[{name:'get_training_trend',result:{status:'ambiguous'}},video]},
+  ]};
+  const {messages} = conversationState(state,'rag');
+  assert.deepEqual(messages.map(m=>m.text), ['视频与趋势','视频','记录']);
+  assert.deepEqual(messages[1].toolResults,[video]);
+});
+
+test('no guessed health, mutually exclusive kit choices, numeric checks and risk shortcut', () => {
+  const kit = {key:'equipment',type:'many',exclusive:['徒手','健身房常用器械']};
+  const fields = [kit, {key:'injury_status',type:'one'}, {key:'has_partner',type:'one',optional:true},
+    {key:'weight_kg',type:'number',min:25,max:400,step:0.1}];
+  const state = values => selectionState({fields},values);
+  assert.equal(state({}).remaining,3);
+  assert.deepEqual(togglePick(kit,['哑铃'],'徒手'),['徒手']);
+  assert.deepEqual(togglePick(kit,['徒手'],'哑铃'),['哑铃']);
+  assert.deepEqual(togglePick(kit,['哑铃'],'杠铃'),['哑铃','杠铃']);
+  assert.deepEqual(togglePick(kit,['杠铃'],'杠铃'),[]);
+  assert.equal(state({weight_kg:55.55}).remaining,3);
+  const valid = {weight_kg:55.5, equipment:['徒手'],injury_status:'无伤痛'};
+  assert.deepEqual(state(valid).payload,valid);
+  assert.ok(state(valid).complete);
+  assert.deepEqual(state({equipment:['徒手'],injury_status:'有伤痛或医嘱限制'}).payload,{injury_status:'有伤痛或医嘱限制'});
+});
+
+test('rule clicks produce one response and an adopted draft cannot still say pending', () => {
+  const state = {profile:{sport:'fitness'}, runs:[{sport:'fitness',run_id:'1',message:'设置规则',
+    pending_rule:'1',rule_proposal:{description:'工作日半小时'},interaction:{type:'rule'},other_answer:''}]};
+  const view=()=>conversationState(state,'rag').messages;
+  assert.equal(view()[1].rule,null);
+  assert.equal(view()[1].interaction.type,'rule');
+  state.runs.unshift({sport:'fitness',run_id:'2',continuation_of:'1',answer:'规则已保存'});
+  assert.deepEqual(view().map(m=>m.text),['设置规则','规则已保存']);
+  state.active_plan={id:'accepted',status:'active',version:1,sport:'fitness'};
+  state.runs.unshift({sport:'fitness',run_id:'3',draft_plan:{id:'accepted',base_version:0},
+    answer:'已生成训练草稿，尚未生效。\n搭配了晚餐。',tasks:[{kind:'plan',status:'draft'},{kind:'meal',status:'ok'}]});
+  assert.equal(view().at(-1).tasks[0].status,'confirmed');
+  assert.equal(view().at(-1).text,'搭配了晚餐。');
+});
