@@ -1,12 +1,15 @@
 import React, {useEffect, useId, useRef, useState} from 'react';
-import {selectionState, togglePick} from './selection.js';
+import {advancePrompt, promptStep, togglePick} from './selection.js';
+import {Glyph} from './CoachUI.jsx';
+import {TrainingTool} from './TrainingTool.jsx';
 
-function PickField({field, value, update}) {
+function PickField({field, value, update, labelled}) {
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
   const {key, label, type, options, optional} = field;
   const many = type === 'many', numeric = type === 'number';
-  const visible = options.length > 7 && !expanded ? options.slice(0, 6) : options;
+  const visible = options.length > 7 && !expanded
+    ? options.filter((v, i) => i < 6 || (many && value?.includes(v))) : options;
   const other = many ? (value || []).find(v => !options.includes(v)) : value;
   const isCustom = editing || (other != null && !options.includes(other) && !numeric);
   const customValue = isCustom ? other || '' : '';
@@ -16,7 +19,7 @@ function PickField({field, value, update}) {
     update(text ? [...selected, text] : selected);
   }
   return <fieldset className={numeric ? 'pick-field numeric' : 'pick-field'}>
-    <legend>{label}{optional && <small>选填</small>}</legend>
+    <legend className={labelled ? 'visually-quiet' : ''}>{label}{optional && <small>选填</small>}</legend>
     {numeric && <div className="pick-number">
       <input aria-label={label} type="number" inputMode={field.step === 1 ? 'numeric' : 'decimal'}
         placeholder={options.length ? field.min + '–' + field.max : '选择'} min={field.min} max={field.max} step={field.step}
@@ -50,124 +53,154 @@ function PickField({field, value, update}) {
   </fieldset>;
 }
 
-// The native dialog contains all open fields. Closing it keeps choices on this message.
-export default function PlanWorkflow({spec, runId, openId, setOpenId, busy, onSelect}) {
-  const sheet = useRef(null), heading = useId();
-  const rec = spec.recommendation;
-  const adjusting = !!spec.initial;
+function StepChoices({choices, pick, selected, disabled}) {
+  function move(e) {
+    const keys = ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    const buttons = [...e.currentTarget.querySelectorAll('button')];
+    const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+    buttons[(buttons.indexOf(e.target) + delta + buttons.length) % buttons.length]?.focus();
+  }
+  return <div className="step-choices" role="group" aria-label="可选回答" onKeyDown={move}>
+    {choices.map((choice, i) => <button key={choice} type="button" disabled={disabled}
+      className={'step-choice' + (selected === i ? ' chosen' : '')} onClick={() => pick(i)}>
+      <span className="choice-index" aria-hidden="true">{selected === i ? <Glyph name="check"/> : i+1}</span>
+      {choice}
+    </button>)}
+  </div>;
+}
+
+function progressLabel(spec) {
+  if (spec.type === 'record') return '正在处理训练记录…';
+  if (spec.type === 'rule') return '正在更新个人规则…';
+  if (spec.initial) return '正在调整草稿…';
+  return spec.type === 'form' ? '正在整理本次方案…' : '正在处理选择…';
+}
+
+// The card and the message input are siblings. Nothing in the conversation
+// becomes modal or inert. One run keeps its local answers while collapsed.
+export default function PlanWorkflow({spec, runId, open, setOpenId, busy, onSelect, resolveTool}) {
+  const heading = useId(), bodyId = useId(), panel = useRef(null);
+  const rec = spec.recommendation, adjusting = !!spec.initial;
   const [values, setValues] = useState(() => spec.initial || rec?.defaults || {});
   const [view, setView] = useState(rec ? 'quick' : 'full');
+  const [index, setIndex] = useState(0);
   const [foodChoices, setFoodChoices] = useState(false);
   const [resetId, setResetId] = useState(0);
   const [problem, setProblem] = useState('');
-  const open = openId === runId;
+  const [changing, setChanging] = useState(false);
   useEffect(() => {
-    const node = sheet.current;
-    if (!node || !open) return;
-    node.showModal();
-    return () => node.close();
-  }, [open]);
-  const close = () => { if (!busy) setOpenId(''); };
-  async function choose(data) {
-    setProblem('');
-    try { await onSelect(runId, data, view !== 'full', adjusting); }
-    catch (error) { setProblem(error.message); }
-  }
-  if (spec.type !== 'form') return <section className="quick-card">
-    <strong>{spec.title}</strong>
-    <div className="pick-grid">{spec.options.map(choice =>
-      <button type="button" disabled={busy} key={choice} className="pick" onClick={() => choose({choice})}>{choice}</button>
-    )}</div>
-    {problem && <div role="alert" className="pick-error">{problem}</div>}
-  </section>;
-
-  const quick = view === 'quick';
-  const fields = spec.fields.filter(f => quick ? rec.pending.includes(f.key)
-    : view === 'full' || !rec.optional.includes(f.key));
-  const {complete, risk, payload, remaining} = selectionState({fields}, values);
+    if (!changing) return;
+    // A second tap in the same spot must not answer the next personal question.
+    const timer = setTimeout(() => setChanging(false), 260);
+    return () => clearTimeout(timer);
+  }, [changing, index]);
+  const step = promptStep(spec, view, index, values, foodChoices);
+  const {title, fields, current, only, count, next, position, risk, complete, direct, stepComplete} = step;
+  const quick = view === 'quick', record = spec.type === 'record';
+  const processing = busy === 'selection' || (record && busy === 'training-tool');
+  const general = !!rec?.optional.length && view !== 'full' && (!quick || count === 1);
+  const canEdit = quick && fields.length < spec.fields.length;
   const unchanged = adjusting && fields.every(f => JSON.stringify(values[f.key]) === JSON.stringify(spec.initial[f.key]));
-  const numeric = fields.filter(f => f.type === 'number' && !f.options.length);
-  const others = fields.filter(f => !numeric.includes(f));
-  const only = quick && fields.length === 1 && fields[0];
-  const oneTap = only && (only.key === 'injury_status' || (only.key === 'restrictions' && !foodChoices));
-  const title = oneTap ? only.key === 'injury_status' ? '现在有伤痛或医嘱限制吗？' : '有食物过敏或忌口吗？'
-    : quick ? '确认剩下的条件' : spec.title;
-  const general = !!rec?.optional.length && view !== 'full';
-  const canEdit = rec && fields.length < spec.fields.length;
-  function changeView(next) {
-    setView(next);
+  const numeric = current.filter(f => f.type === 'number' && !f.options.length);
+  const others = current.filter(f => !numeric.includes(f));
+  const blocked = !!busy || changing || unchanged || (!risk && (next ? !stepComplete : !complete));
+
+  function move(page) {
     setProblem('');
-    sheet.current?.querySelector('.pick-scroll')?.scrollTo(0, 0);
+    if (page !== index) setChanging(true);
+    setIndex(page);
+    panel.current?.querySelector('.pick-scroll')?.scrollTo(0, 0);
+  }
+  function changeView(name) {
+    setView(name);
+    setFoodChoices(false);
+    move(0);
   }
   function reset() {
-    const manual = Object.fromEntries(Object.entries(values).filter(([key]) => !Object.hasOwn(rec.defaults, key)));
-    setValues({...manual, ...rec.defaults});
+    setValues(old => ({...old, ...rec.defaults}));
     setResetId(n => n + 1);
     setProblem('');
   }
-  function field(f) {
-    return <PickField key={f.key + resetId} field={f} value={values[f.key]} update={v => {
-      setValues(old => ({...old, [f.key]: v}));
-      setProblem('');
-    }}/>;
+  async function submit(data) {
+    if (busy) return;
+    setProblem('');
+    try { await onSelect(runId, data, view !== 'full', adjusting); }
+    catch (error) { setProblem(error.message || '暂时没能提交，请重试。'); }
   }
-  return <>
-    {adjusting ? <button type="button" className="pick-link" onClick={() => setOpenId(runId)}
-      disabled={busy} aria-haspopup="dialog" aria-expanded={open}>调整本次条件</button> :
-    <button type="button" className="resume-picks" onClick={() => setOpenId(runId)}
-      disabled={busy} aria-haspopup="dialog" aria-expanded={open}>
-      <span><strong>{title}</strong><small>{rec?.lines.join(' / ') || spec.summary || spec.note}</small></span>
-      <b>{busy ? '处理中' : quick ? '继续' : '点选条件'} <span aria-hidden="true">›</span></b>
+  function advance(answer) {
+    if (busy || changing) return;
+    const result = advancePrompt(step, values, answer);
+    if (result.payload) return submit(result.payload);
+    setValues(old => ({...old, ...answer}));
+    move(result.index);
+  }
+  function answerDirect(i) {
+    if (changing) return;
+    if (direct === 'restrictions' && i === 1) {
+      setFoodChoices(true);
+      return setProblem('');
+    }
+    advance({[direct]: only.type === 'many' ? [only.options[i]] : only.options[i]});
+  }
+  function field(f) {
+    return <PickField key={f.key + resetId} field={f} value={values[f.key]} labelled={!!only}
+      update={v => {setValues(old => ({...old, [f.key]: v})); setProblem('');}}/>;
+  }
+  const choices = direct === 'injury_status'
+    ? [next ? '无伤痛' : count > 1 ? '无伤痛，生成方案' : '无伤痛，生成计划', '有伤痛或医嘱限制']
+    : [next ? '无过敏、无忌口' : spec.submit === '生成训练和饮食计划' ? '没有，生成方案' : '没有，生成三餐', '有过敏或忌口'];
+  const selected = only?.options.indexOf(values[direct]) ?? -1;
+  const button = risk ? '查看安全提示' : next ? '下一项' : complete ? spec.submit : '还需确认 ' + step.remaining + ' 项';
+  const resume = !open && !adjusting;
+
+  return <div ref={panel} className="prompt-dock" hidden={adjusting && !open}>
+    {processing && <div role="status" className="prompt-busy"><span className="spinner"/>{progressLabel(spec)}</div>}
+    {resume && !processing && <button type="button" className="resume-picks" aria-expanded="false"
+      aria-controls={bodyId} onClick={() => setOpenId(runId)} disabled={!!busy}>
+      <span className="resume-state">继续确认{count > 1 && <span> {position + 1}/{count}</span>}</span>
+      <span>{title}</span><Glyph name="down"/>
     </button>}
-    <dialog ref={sheet} aria-labelledby={heading} className="pick-sheet"
-      onCancel={e => {e.preventDefault(); close();}}
-      onClick={e => {if (e.target === sheet.current) close();}}>
-      <form noValidate onSubmit={e => {e.preventDefault(); if (complete && !busy && !oneTap && !unchanged) choose(payload);}}>
-        <header>
-          <div><h2 id={heading}>{title}</h2>
-            {!quick && spec.summary && <div className="pick-summary">{spec.summary}</div>}</div>
-          <button type="button" className="pick-close" aria-label="稍后选择" disabled={busy} onClick={close}>×</button>
-        </header>
-        <div className="pick-scroll" inert={busy || undefined}>
-          {quick && <section className="pick-preview">
-            <div className="pick-controls">
-              <strong>{rec.model ? 'AI 建议' : '本次安排'}</strong>
-              {canEdit && <button type="button" className="pick-link" onClick={() => changeView('edit')}>调整条件</button>}
-            </div>
-            {rec.lines.map(line => <div className="pick-line" key={line}>{line.split(' · ').map((part, i) =>
-              <span key={i}>{part}</span>)}</div>)}
-            {spec.context && <div className="pick-tip">{spec.context}</div>}
-            {general && <div className="pick-tip">先给三餐搭配，不估算个人热量。
-              <button type="button" className="pick-link" onClick={() => changeView('full')}>按身体数据细化</button></div>}
-          </section>}
-          {!quick && spec.context && <div className="pick-tip">{spec.context}</div>}
+    <section className="prompt-card" id={bodyId} hidden={!open || processing}
+      aria-labelledby={heading}>
+      <div className="prompt-head">
+        {position > 0 && <button type="button" className="prompt-icon previous" aria-label="上一项"
+          onClick={() => move(position - 1)} disabled={!!busy}><Glyph name="go"/></button>}
+        {count > 1 && <span className="step-count" aria-label={'第 ' + (position + 1) + ' 项，共 ' + count + ' 项'}>{position+1}/{count}</span>}
+        <h2 id={heading} aria-live="polite">{title}</h2>
+        {canEdit && <button type="button" className="pick-link tune" onClick={() => changeView('edit')} disabled={!!busy || changing}>
+          <Glyph name="tune"/>调整条件</button>}
+        <button type="button" className="prompt-icon collapse" aria-label="收起确认卡" title="收起确认卡（Esc）" aria-expanded="true"
+          aria-controls={bodyId} onClick={() => setOpenId('')} disabled={!!busy}><Glyph name="down"/></button>
+      </div>
+      {problem && <div role="alert" className="pick-error">{problem}</div>}
+      {record ? <TrainingTool docked item={spec.tool} busy={!!busy}
+        onResolve={(decision, data) => resolveTool(runId, decision, data)}/> : spec.type !== 'form' ? <div className="pick-scroll">
+        <StepChoices choices={spec.options} pick={i => submit({choice:spec.options[i]})} disabled={!!busy}/>
+      </div> : <form className="prompt-form" noValidate onSubmit={e => {
+        e.preventDefault();
+        if (!blocked && !direct && !e.nativeEvent.isComposing) advance();
+      }}>
+        <div className="pick-scroll" key={view + '-' + position} inert={!!busy || changing || undefined}>
           {rec && !quick && <div className="pick-controls">
             <button type="button" className="pick-link" onClick={() => {reset(); changeView('quick');}}>返回推荐方案</button>
-            {Object.keys(rec.defaults).length > 0 &&
-              <button type="button" className="pick-link" onClick={reset}>{rec.model ? '用 AI 建议填好' : '恢复推荐值'}</button>}
+            {Object.keys(rec.defaults).length > 0 && <button type="button" className="pick-link" onClick={reset}>
+              {rec.model ? '用 AI 建议填好' : '恢复推荐值'}</button>}
           </div>}
-          {numeric.length > 0 && <div className="pick-numbers">{numeric.map(field)}</div>}
-          {!oneTap && others.map(field)}
-          {general && !quick && <button type="button" className="pick-link"
-            onClick={() => changeView('full')}>添加身体数据，细化三餐</button>}
+          {adjusting && spec.summary && <div className="pick-summary">{spec.summary}</div>}
+          {direct ? <StepChoices choices={choices} selected={selected} disabled={!!busy || changing} pick={answerDirect}/> : <>
+            {numeric.length > 0 && <div className="pick-numbers">{numeric.map(field)}</div>}
+            {others.map(field)}
+          </>}
+          {general && <button type="button" className="pick-link refine" disabled={changing} onClick={() => changeView('full')}>
+            按身体数据细化<Glyph name="go"/></button>}
         </div>
-        <footer>
-          {problem ? <div className="pick-error" role="alert">{problem}</div> :
-            <div role="status" className="pick-tip">{risk ? '暂停普通训练安排，先查看安全提示。' : spec.note}</div>}
-          {oneTap ? <>
-            <button type="button" disabled={busy} className="apply-picks" onClick={() => choose({
-              [only.key]: only.type === 'many' ? [only.options[0]] : only.options[0]})}>
-              {busy ? '正在处理…' : only.key === 'injury_status' ? '无伤痛，生成计划' : '无过敏、无忌口，生成三餐'}
-            </button>
-            <button type="button" className="secondary-pick" disabled={busy}
-              onClick={() => only.key === 'injury_status' ? choose({injury_status: only.options[1]}) : setFoodChoices(true)}>
-              {only.key === 'injury_status' ? only.options[1] : '有过敏或忌口'}
-            </button>
-          </> : <button type="submit" className="apply-picks" disabled={!complete || busy || unchanged}>
-            {busy ? '正在处理…' : risk ? '查看安全提示' : complete ? spec.submit : '还需确认 ' + remaining + ' 项'}
-          </button>}
-        </footer>
-      </form>
-    </dialog>
-  </>;
+        {!direct && <footer>
+          <span className="pick-tip">{risk ? '暂停普通训练安排。' : unchanged ? '修改条件后即可更新' : spec.note}</span>
+          <button type="submit" className="apply-picks" disabled={blocked}>{button}</button>
+        </footer>}
+      </form>}
+    </section>
+  </div>;
 }

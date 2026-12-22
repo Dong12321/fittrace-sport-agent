@@ -1,30 +1,6 @@
-<page-meta page-style="{{sheet && sheet.open ? 'overflow:hidden' : ''}}"/>
-<view class="page">
-  <view class="title">今天，怎么练？</view>
-  <view class="subtitle">学一个动作，安排训练，或聊聊最近的变化。</view>
-  <view wx:if="{{error}}" class="error" selectable="true">{{error}}</view>
-  <view wx:if="{{!connected}}" class="card"><view class="heading">先登录你的账号</view><view class="muted">网页和小程序共用同一份档案、计划和记录。</view><button class="primary" bindtap="connect">去登录</button></view>
-  <block wx:else>
-    <view class="card"><view class="row spread"><view>{{sport}} · {{profile.name}}</view><button class="small" bindtap="growth">训练趋势</button></view><view class="muted">{{profile.goal}}</view><view wx:if="{{active}}" class="notice">正在采用：{{active.title}}</view>
-      <view class="row actions"><button size="mini" data-action="plan" bindtap="quick" disabled="{{busy}}">拟训练计划</button><button size="mini" data-action="meal" bindtap="quick" disabled="{{busy}}">饮食搭配</button><button size="mini" data-action="video" bindtap="quick" disabled="{{busy}}">教学视频</button></view>
-    </view>
-    <view wx:for="{{runs}}" wx:key="run_id" class="card" id="answer-{{item.run_id}}">
-      <block wx:if="{{item.message}}"><view class="muted">我 · {{item.dateText}}</view><view class="body">{{item.message}}</view><view class="hr"/></block>
-      <view class="heading">循练</view>
-      <text wx:if="{{item.answer && (!item.draft_plan || item.tasks.length > 1)}}" class="body" user-select="true">{{item.answer}}</text>
-      <button wx:if="{{item.showSheet}}" bindtap="openSelection" disabled="{{busy}}" class="resume">{{item.interaction.title}}　›</button>
-      <view wx:if="{{item.draft_plan}}" class="notice"><view class="heading">{{item.draft_plan.title}}</view><view class="muted">{{item.draft_plan.rationale}}</view><view wx:for="{{item.draft_plan.blocks}}" wx:for-item="block" wx:key="index" class="field"><view>{{block.name}} · {{block.minutes}}分钟</view><view class="body">{{block.instructions}}</view></view><button data-id="{{item.draft_plan.id}}" bindtap="confirmPlan" disabled="{{busy || active.id === item.draft_plan.id}}">{{active.id === item.draft_plan.id ? "已采用" : "采用这份计划"}}</button>
-        <button wx:if="{{sheet.initial && sheet.id === item.run_id}}" class="text-action" bindtap="openSelection" disabled="{{busy}}">调整本次条件</button>
-      </view>
-      <block wx:for="{{item.tools}}" wx:for-item="tool" wx:key="key"><view class="notice"><view class="heading">{{tool.title}}</view>
-        <block wx:if="{{tool.name === 'suggest_training_meal'}}"><view wx:for="{{tool.groups}}" wx:for-item="group" wx:key="label">{{group.label}}：{{group.text}}</view><view wx:if="{{!tool.groups.length}}">没有可展示的配餐候选。</view></block>
-        <block wx:if="{{tool.name === 'get_training_trend'}}"><view>{{tool.result.label}} · {{tool.result.point_count || 0}}条记录</view><view wx:if="{{tool.result.status === 'empty'}}">这段时间暂无符合条件的记录。</view><button bindtap="growth" class="small">查看完整趋势</button></block>
-        <block wx:if="{{tool.name === 'search_tutorial_videos'}}"><view wx:for="{{tool.result.items}}" wx:for-item="video" wx:key="url" class="link" data-url="{{video.url}}" bindtap="copyLink">{{video.title}} · 复制链接</view><view wx:if="{{!tool.result.items.length}}" class="muted">视频暂不可直接展示，可复制搜索入口到浏览器。</view><button data-url="{{tool.result.search_url}}" bindtap="copyLink" class="small">复制平台搜索链接</button></block>
-      </view></block>
-      <view wx:for="{{item.sources}}" wx:for-item="source" wx:key="documentId" class="link" data-id="{{source.documentId}}" data-revision="{{source.revision}}" bindtap="openSource">参考《{{source.displayTitle}}》</view>
-      <view wx:if="{{item.run_id === pendingId}}" class="notice">
-        <view class="sheet-links"><text>确认这次训练</text><button class="text-action" bindtap="editLog">{{editingLog ? '收起' : '修改或添加备注'}}</button></view>
-        <view wx:if="{{item.tool_action.detail_summary}}">{{item.tool_action.detail_summary}}</view>
+<template name="recordFields">
+        <view class="sheet-links"><text>本次打卡</text><button class="text-action" bindtap="editLog">{{editingLog ? '收起' : '修改或添加备注'}}</button></view>
+        <view wx:if="{{tool.detail_summary}}">{{tool.detail_summary}}</view>
         <view wx:if="{{toolMinutes || toolDifficulty}}">{{toolMinutes ? toolMinutes + ' 分钟　' : ''}}{{toolDifficulty ? '难度 ' + toolDifficulty + '/10' : ''}}</view>
         <block wx:if="{{editingLog}}">
           <view class="field"><text class="label">实际时长（分钟）</text><input type="number" value="{{toolMinutes}}" data-field="toolMinutes" bindinput="input"/></view>
@@ -33,44 +9,93 @@
         </block>
         <block wx:else>
           <view wx:if="{{toolNotes}}" class="body">{{toolNotes}}</view>
-          <view wx:if="{{!item.tool_action.minutes || !toolMinutes}}">实际时长<view class="pick-row"><button wx:for="{{logTimes}}" wx:key="*this" wx:for-item="v" class="pick {{toolMinutes == v ? 'selected' : ''}}" data-field="toolMinutes" data-value="{{v}}" disabled="{{busy}}" bindtap="logPick">{{v}}分钟</button></view></view>
-          <view wx:if="{{!item.tool_action.difficulty || !toolDifficulty}}">主观难度（1–10）<view class="pick-row"><button wx:for="{{logScores}}" wx:key="*this" wx:for-item="v" class="pick {{toolDifficulty == v ? 'selected' : ''}}" data-field="toolDifficulty" data-value="{{v}}" disabled="{{busy}}" bindtap="logPick">{{v}}</button></view></view>
+          <view wx:if="{{!toolMinutes}}">实际时长<view class="pick-row"><button wx:for="{{logTimes}}" wx:key="*this" wx:for-item="v" class="pick {{toolMinutes == v ? 'selected' : ''}}" data-field="toolMinutes" data-value="{{v}}" disabled="{{busy}}" bindtap="logPick">{{v}}分钟</button></view></view>
+          <view wx:if="{{toolMinutes && !toolDifficulty}}">主观难度（1–10）<view class="pick-row"><button wx:for="{{logScores}}" wx:key="*this" wx:for-item="v" class="pick {{toolDifficulty == v ? 'selected' : ''}}" data-field="toolDifficulty" data-value="{{v}}" disabled="{{busy}}" bindtap="logPick">{{v}}</button></view></view>
         </block>
-        <view class="row actions">
+        <view wx:if="{{!docked}}" class="row actions">
           <button data-decision="confirm" bindtap="recordDecision" disabled="{{busy || !toolMinutes || !toolDifficulty}}">确认保存</button>
           <button data-decision="cancel" bindtap="recordDecision" disabled="{{busy}}">取消</button>
         </view>
+</template>
+<view class="coach-page">
+  <scroll-view class="chat-history" scroll-y="true" scroll-into-view="{{scrollTarget}}" scroll-with-animation="true"
+    refresher-enabled="{{connected}}" refresher-triggered="{{pulling}}" bindrefresherrefresh="pullHistory">
+    <view class="chat-contents">
+  <view class="title">今天，怎么练？</view>
+  <view class="subtitle">学一个动作，安排训练，或聊聊最近的变化。</view>
+  <view wx:if="{{!connected}}" class="card"><view class="heading">先登录你的账号</view><view class="muted">网页和小程序共用同一份档案、计划和记录。</view><button class="primary" bindtap="connect">去登录</button></view>
+  <block wx:else>
+    <view class="card"><view class="row spread"><view>{{sport}} · {{profile.name}}</view><button class="small" bindtap="growth">训练趋势</button></view><view class="muted">{{profile.goal}}</view><view wx:if="{{active}}" class="notice">正在采用：{{active.title}}</view>
+      <view class="row actions"><button size="mini" data-action="plan" bindtap="quick" disabled="{{busy}}">拟训练计划</button><button size="mini" data-action="meal" bindtap="quick" disabled="{{busy}}">饮食搭配</button><button size="mini" data-action="video" bindtap="quick" disabled="{{busy}}">教学视频</button></view>
+    </view>
+    <view wx:for="{{runs}}" wx:key="run_id" class="card" id="answer-{{item.run_id}}">
+      <block wx:if="{{item.message}}"><view class="muted">我 · {{item.dateText}}</view><view class="body">{{item.message}}</view><view class="hr"/></block>
+      <view class="heading" wx:if="{{item.answer || item.draft_plan || item.tools.length || item.interaction.type === 'form'}}">循练</view>
+      <text wx:if="{{item.answer && (!item.draft_plan || item.tasks.length > 1)}}" class="body" user-select="true">{{item.answer}}</text>
+      <view wx:if="{{item.showSheet && item.interaction.type === 'form'}}" class="context">
+        <block wx:if="{{item.interaction.recommendation}}">
+          <text class="badge">{{item.interaction.recommendation.model ? 'AI 建议' : '本次安排'}}</text>
+          <view wx:for="{{item.interaction.recommendation.lines}}" wx:key="*this" wx:for-item="line">{{line}}</view>
+        </block>
+        <view wx:else>{{item.interaction.summary}}</view>
+        <view class="tip">{{item.interaction.context || (sheet.general ? '先给通用三餐搭配，不估算个人热量。' : item.interaction.note)}}</view>
+      </view>
+      <view wx:if="{{item.draft_plan}}" class="notice"><view class="heading">{{item.draft_plan.title}}</view><view class="muted">{{item.draft_plan.rationale}}</view><view wx:for="{{item.draft_plan.blocks}}" wx:for-item="block" wx:key="index" class="field"><view>{{block.name}} · {{block.minutes}}分钟</view><view class="body">{{block.instructions}}</view></view><button data-id="{{item.draft_plan.id}}" bindtap="requestAdoption" disabled="{{busy || active.id === item.draft_plan.id}}">{{active.id === item.draft_plan.id ? "已采用" : "采用这份计划"}}</button>
+        <button wx:if="{{sheet.initial && sheet.id === item.run_id}}" class="text-action" bindtap="openSelection" disabled="{{busy}}">调整本次条件</button>
+      </view>
+      <block wx:for="{{item.tools}}" wx:for-item="tool" wx:key="key"><view class="notice"><view class="heading">{{tool.title}}</view>
+        <block wx:if="{{tool.name === 'suggest_training_meal'}}"><view wx:for="{{tool.groups}}" wx:for-item="group" wx:key="label">{{group.label}}：{{group.text}}</view><view wx:if="{{!tool.groups.length}}">没有可展示的配餐候选。</view></block>
+        <block wx:if="{{tool.name === 'get_training_trend'}}"><view>{{tool.result.label}} · {{tool.result.point_count || 0}}条记录</view><view wx:if="{{tool.result.status === 'empty'}}">这段时间暂无符合条件的记录。</view><button bindtap="growth" class="small">查看完整趋势</button></block>
+        <block wx:if="{{tool.name === 'search_tutorial_videos'}}"><view wx:for="{{tool.result.items}}" wx:for-item="video" wx:key="url" class="link" data-url="{{video.url}}" bindtap="copyLink">{{video.title}} · 复制链接</view><view wx:if="{{!tool.result.items.length}}" class="muted">视频暂不可直接展示，可复制搜索入口到浏览器。</view><button data-url="{{tool.result.search_url}}" bindtap="copyLink" class="small">复制平台搜索链接</button></block>
+      </view></block>
+      <view wx:for="{{item.sources}}" wx:for-item="source" wx:key="documentId" class="link" data-id="{{source.documentId}}" data-revision="{{source.revision}}" bindtap="openSource">参考《{{source.displayTitle}}》</view>
+      <view wx:if="{{item.run_id === pendingId && sheet.type !== 'record'}}" class="notice">
+        <template is="recordFields" data="{{tool:item.tool_action,editingLog,toolMinutes,toolDifficulty,toolNotes,logTimes,logScores,busy}}"/>
       </view>
     </view>
-    <view class="card"><textarea value="{{text}}" bindinput="input" maxlength="4000" placeholder="说说今天想怎么练……" adjust-position="true"/><button class="primary" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">{{busy ? '正在处理，请稍候' : '发送'}}</button><view class="row"><picker range="{{['真实模型','离线演示']}}" bindchange="setProvider" disabled="{{busy}}"><text class="badge">{{provider === 'bailian' ? '真实模型' : '离线演示'}}</text></picker><picker range="{{['RAG资料','Wiki资料']}}" bindchange="setMode" disabled="{{busy}}"><text class="badge">{{mode === 'rag' ? 'RAG资料' : 'Wiki资料'}}</text></picker></view></view>
   </block>
-  <block wx:if="{{sheet && sheet.open}}">
-    <view class="sheet-mask" bindtap="closeSelection"/>
-    <view class="sheet" aria-role="dialog" aria-label="{{sheet.heading}}">
-      <view class="sheet-head">
-        <view><view class="heading">{{sheet.heading}}</view><view class="tip" wx:if="{{!sheet.compact && sheet.summary}}">{{sheet.summary}}</view></view>
-        <button class="close" disabled="{{busy}}" bindtap="closeSelection" aria-label="稍后选择">×</button>
+      <view class="footer">内部体验请用测试数据。下拉同步最新记录。</view>
+    </view>
+  </scroll-view>
+  <view wx:if="{{error}}" class="error" selectable="true">{{error}}</view>
+  <view class="write-area" wx:if="{{connected}}">
+    <view wx:if="{{adoption}}" class="sheet">
+      <view class="sheet-head"><view class="question-heading">采用这份计划？</view></view>
+      <view class="tip">{{adoption.title}} · {{adoption.minutes}} 分钟</view>
+      <view class="pick-row">
+        <button class="pick" data-id="{{adoption.id}}" bindtap="confirmPlan" disabled="{{busy}}">确认采用</button>
+        <button class="pick" bindtap="dismissAdoption" disabled="{{busy}}">再看看</button>
       </view>
-      <scroll-view wx:if="{{sheet.type === 'form'}}" class="sheet-scroll" scroll-y="true">
-        <view wx:if="{{sheet.compact}}" class="question preview">
-          <view class="sheet-links">
-            <text>{{sheet.recommendation.model ? 'AI 建议' : '本次安排'}}</text>
-            <button wx:if="{{sheet.canEdit}}" class="text-action" bindtap="changeView" data-view="edit">调整条件</button>
+    </view>
+    <button wx:elif="{{sheet && !sheet.open && !sheet.initial}}" class="resume" bindtap="openSelection" disabled="{{busy}}">
+      <text>继续确认</text><text class="resume-title">{{sheet.heading}}</text><text>⌃</text>
+    </button>
+    <view wx:elif="{{sheet && sheet.open}}" class="sheet" aria-label="{{sheet.heading}}">
+      <view class="sheet-head">
+        <button wx:if="{{sheet.index > 0}}" class="collapse" bindtap="previousPick" disabled="{{busy}}" aria-label="上一项">‹</button>
+        <text wx:if="{{sheet.count > 1}}" class="counter">{{sheet.index+1}}/{{sheet.count}}</text>
+        <view class="question-heading">{{sheet.heading}}</view>
+        <button wx:if="{{sheet.compact && sheet.canEdit}}" class="text-action" bindtap="changeView" disabled="{{busy || changing}}" data-view="edit">调整条件</button>
+        <button class="collapse" disabled="{{busy}}" bindtap="closeSelection" aria-label="收起确认卡">⌄</button>
+      </view>
+      <block wx:if="{{sheet.type === 'record'}}">
+        <scroll-view class="sheet-scroll" scroll-y="true">
+          <template is="recordFields" data="{{tool:runs[runs.length-1].tool_action,docked:true,editingLog,toolMinutes,toolDifficulty,toolNotes,logTimes,logScores,busy}}"/>
+        </scroll-view>
+        <view class="sheet-foot">
+          <button class="primary" data-decision="confirm" bindtap="recordDecision" disabled="{{busy || !toolMinutes || !toolDifficulty}}">确认保存训练</button>
+          <button class="text-action" data-decision="cancel" bindtap="recordDecision" disabled="{{busy}}">取消记录</button>
+        </view>
+      </block>
+      <block wx:elif="{{sheet.type === 'form'}}">
+        <scroll-view wx:if="{{!sheet.direct}}" class="sheet-scroll" scroll-y="true">
+          <view wx:if="{{sheet.recommendation && !sheet.compact}}" class="sheet-links">
+            <button class="text-action" bindtap="changeView" data-view="quick" data-reset="yes">返回推荐方案</button>
+            <button wx:if="{{sheet.canReset}}" class="text-action" bindtap="changeView" data-view="{{sheet.view}}" data-reset="yes">{{sheet.recommendation.model ? '用 AI 建议填好' : '恢复推荐值'}}</button>
           </view>
-          <view wx:for="{{sheet.recommendation.lines}}" wx:key="*this">{{item}}</view>
-          <view class="tip" wx:if="{{sheet.context}}">{{sheet.context}}</view>
-        </view>
-        <view wx:elif="{{sheet.recommendation}}" class="question sheet-links">
-          <button class="text-action" bindtap="changeView" data-view="quick" data-reset="yes">返回推荐方案</button>
-          <button wx:if="{{sheet.canReset}}" class="text-action" bindtap="changeView" data-view="{{sheet.view}}" data-reset="yes">{{sheet.recommendation.model ? '用 AI 建议填好' : '恢复推荐值'}}</button>
-        </view>
-        <view wx:if="{{sheet.general}}" class="question tip">
-          先给三餐搭配，不估算个人热量。
-          <button class="text-action" bindtap="changeView" data-view="full">按身体数据细化</button>
-        </view>
         <block wx:for="{{sheet.fields}}" wx:for-item="field" wx:for-index="fi" wx:key="key">
-        <view class="question" wx:if="{{field.show && !sheet.direct}}">
-          <view class="question-name">{{field.label}}<text class="tip" wx:if="{{field.optional}}">　选填</text></view>
+        <view class="question" wx:if="{{field.onPage && !sheet.direct}}">
+          <view class="question-name" wx:if="{{!sheet.single}}">{{field.label}}<text class="tip" wx:if="{{field.optional}}">　选填</text></view>
           <view wx:if="{{field.type === 'number'}}" class="numeric">
             <input type="{{field.step === 1 ? 'number' : 'digit'}}" data-field="{{fi}}" value="{{field.value}}"
               bindinput="changePick" placeholder="{{field.min}}–{{field.max}}" disabled="{{busy}}" aria-label="{{field.label}}"/>
@@ -80,7 +105,7 @@
           </view>
           <view class="pick-row">
             <block wx:for="{{field.items}}" wx:for-item="option" wx:for-index="oi" wx:key="label">
-              <button wx:if="{{oi < 6 || field.items.length <= 7 || field.expanded}}"
+              <button wx:if="{{oi < 6 || field.items.length <= 7 || field.expanded || option.on}}"
               data-field="{{fi}}" data-item="{{oi}}" bindtap="changePick" disabled="{{busy}}"
               class="pick {{option.on ? 'selected' : ''}}">{{option.label}}{{field.unit || ''}}</button>
             </block>
@@ -93,23 +118,26 @@
           <view wx:if="{{field.hint}}" class="tip">{{field.hint}}</view>
         </view>
         </block>
-      </scroll-view>
-      <view class="sheet-foot">
-        <view wx:if="{{error}}" class="error">{{error}}</view>
-        <block wx:if="{{sheet.type === 'form'}}">
-          <view class="tip">{{sheet.note}}</view>
-          <block wx:if="{{sheet.direct}}">
-            <button class="primary" loading="{{busy}}" disabled="{{busy}}" bindtap="submitPicks" data-option="0">{{sheet.direct === 'injury_status' ? '无伤痛，生成计划' : '无过敏、无忌口，生成三餐'}}</button>
-            <button wx:if="{{sheet.direct === 'injury_status'}}" disabled="{{busy}}" bindtap="submitPicks" data-option="1">有伤痛或医嘱限制</button>
-            <button wx:else disabled="{{busy}}" bindtap="changeView" data-view="food">有过敏或忌口</button>
-          </block>
-          <button wx:else class="primary" loading="{{busy}}" disabled="{{busy || sheet.remaining > 0 || sheet.unchanged}}" bindtap="submitPicks">{{busy ? '正在处理…' : sheet.button}}</button>
-        </block>
-        <view wx:else class="pick-row">
-          <button wx:for="{{sheet.options}}" wx:key="*this" class="pick" data-choice="{{item}}" bindtap="submitPicks" disabled="{{busy}}">{{item}}</button>
+        </scroll-view>
+        <view wx:if="{{sheet.direct}}" class="pick-row direct">
+          <button class="pick" loading="{{busy}}" disabled="{{busy || changing}}" bindtap="submitPicks" data-step="{{sheet.index}}" data-option="0">{{sheet.direct === 'injury_status' ? (sheet.next ? '无伤痛' : '无伤痛，生成计划') : (sheet.next ? '无过敏、无忌口' : (sheet.submit === '生成训练和饮食计划' ? '没有，生成方案' : '没有，生成三餐'))}}</button>
+          <button wx:if="{{sheet.direct === 'injury_status'}}" class="pick" disabled="{{busy || changing}}" bindtap="submitPicks" data-step="{{sheet.index}}" data-option="1">有伤痛或医嘱限制</button>
+          <button wx:else class="pick" disabled="{{busy || changing}}" bindtap="changeView" data-view="food">有过敏或忌口</button>
         </view>
+        <button wx:if="{{sheet.refine}}" class="text-action" bindtap="changeView" data-view="full">按身体数据细化 ›</button>
+        <view wx:if="{{!sheet.direct}}" class="sheet-foot">
+          <text class="tip">{{sheet.unchanged ? '修改条件后即可更新' : sheet.note}}</text>
+          <button class="primary" loading="{{busy}}" disabled="{{busy || changing || sheet.blocked}}" bindtap="submitPicks" data-step="{{sheet.index}}">{{busy ? '正在处理…' : sheet.button}}</button>
+        </view>
+      </block>
+      <view wx:else class="pick-row">
+        <button wx:for="{{sheet.options}}" wx:key="*this" class="pick" data-choice="{{item}}" bindtap="submitPicks" disabled="{{busy}}">{{item}}</button>
       </view>
     </view>
-  </block>
-  <view class="footer">内部体验请用测试数据。向下拉动页面可同步网页端的最新修改。</view>
+    <view class="composer">
+      <textarea value="{{text}}" bindinput="input" bindfocus="focusMessage" maxlength="4000" placeholder="说说今天想怎么练……" adjust-position="true" cursor-spacing="12"/>
+      <button class="primary" bindtap="submit" loading="{{busy}}" disabled="{{busy || !text}}">发送</button>
+    </view>
+    <view class="row"><picker range="{{['真实模型','离线演示']}}" bindchange="setProvider" disabled="{{busy}}"><text class="badge">{{provider === 'bailian' ? '真实模型' : '离线演示'}}</text></picker><picker range="{{['RAG资料','Wiki资料']}}" bindchange="setMode" disabled="{{busy}}"><text class="badge">{{mode === 'rag' ? 'RAG资料' : 'Wiki资料'}}</text></picker></view>
+  </view>
 </view>

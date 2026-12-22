@@ -18,6 +18,7 @@ function makeSheet(run, previous) {
 function switchView(sheet, view, reset = false) {
   const rec = sheet.recommendation;
   sheet.view = view;
+  sheet.index = 0;
   sheet.compact = view === 'quick';
   sheet.general = !!rec && rec.optional.length > 0 && view !== 'full';
   sheet.canEdit = !!rec && rec.pending.length < sheet.fields.length;
@@ -33,19 +34,31 @@ function switchView(sheet, view, reset = false) {
 }
 
 function refreshSheet(sheet) {
-  const visible = sheet.fields.filter(f => f.show);
-  const only = sheet.compact && visible.length === 1 && visible[0];
-  sheet.direct = only && (only.key === 'injury_status' || (only.key === 'restrictions' && !sheet.foodChoices)) ? only.key : '';
-  sheet.heading = sheet.direct === 'injury_status' ? '现在有伤痛或医嘱限制吗？'
-    : sheet.direct === 'restrictions' ? '有食物过敏或忌口吗？' : sheet.compact ? '确认剩下的条件' : sheet.title;
-  let remaining = 0;
+  const fields = sheet.fields.filter(f => f.show);
+  const pages = [];
+  const body = f => ['age', 'weight_kg', 'height_cm'].includes(f.key);
+  for (const f of fields) {
+    const prev = pages[pages.length - 1];
+    if (prev && body(f) && body(prev[0])) prev.push(f);
+    else pages.push([f]);
+  }
+  const count = sheet.compact ? pages.length : 1;
+  const index = Math.max(0, Math.min(sheet.index, count - 1));
+  const page = sheet.compact ? pages[index] || [] : fields;
+  const only = sheet.compact && page.length === 1 && page[0];
+  const direct = only && (only.key === 'injury_status' || (only.key === 'restrictions' && !sheet.foodChoices)) ? only.key : '';
+  const heading = direct === 'injury_status' ? '现在有伤痛或医嘱限制吗？'
+    : direct === 'restrictions' ? '有食物过敏或忌口吗？'
+    : only && only.key === 'restrictions' ? '有哪些过敏或忌口？'
+    : only && only.key === 'activity' ? '平时的活动量怎么样？'
+    : sheet.compact && page.length > 1 ? '确认身体数据' : (only && only.label) || sheet.title;
   const values = {};
-  for (const f of visible) {
+  let remaining = 0;
+  for (const f of sheet.fields) {
+    f.onPage = page.includes(f);
+    if (!f.show) continue;
     const picks = f.items.filter(v => v.on).map(v => v.label);
     if (f.customOpen && f.customText.trim()) picks.push(f.customText.trim());
-    if (f.key === 'injury_status' && picks[0] === '有伤痛或医嘱限制') {
-      return { ...sheet, values: { injury_status: picks[0] }, remaining: 0, button: '查看安全提示' };
-    }
     if (f.type === 'number') {
       const n = Number(f.value);
       if (f.value !== '' && Number.isFinite(n) && n >= f.min && n <= f.max &&
@@ -53,9 +66,30 @@ function refreshSheet(sheet) {
     } else if (picks.length) values[f.key] = f.type === 'many' ? picks : picks[0];
     if (!f.optional && values[f.key] === undefined) remaining++;
   }
-  const unchanged = !!sheet.initial && sheet.fields.every(f =>
-    JSON.stringify(values[f.key]) === JSON.stringify(sheet.initial[f.key]));
-  return { ...sheet, values, remaining, unchanged, button: remaining ? '还需确认 ' + remaining + ' 项' : sheet.submit };
+  const risk = values.injury_status === '有伤痛或医嘱限制';
+  const unchanged = !!sheet.initial && fields.every(f => JSON.stringify(values[f.key]) === JSON.stringify(sheet.initial[f.key]));
+  const next = index + 1 < count;
+  const blocked = !risk && (unchanged || (next ? page.some(f => !f.optional && values[f.key] === undefined) : remaining > 0));
+  const button = risk ? '查看安全提示' : next ? '下一项' : remaining ? '还需确认 ' + remaining + ' 项' : sheet.submit;
+  const refine = sheet.general && (!sheet.compact || count === 1);
+  return { ...sheet, index, count, next, direct, heading, unchanged, blocked, button, refine,
+    single: !!only, remaining: risk ? 0 : remaining, values: risk ? {injury_status: values.injury_status} : values };
+}
+
+// Changing a step is a local action. No intermediate answer is sent to chat.
+function advance(sheet, option) {
+  if (sheet.direct) {
+    if (![0, 1].includes(option)) return { sheet };
+    const i = sheet.fields.findIndex(f => f.key === sheet.direct);
+    const f = sheet.fields[i];
+    for (const item of f.items) item.on = false;
+    sheet = change(sheet, { field:i, item:option });
+  }
+  if (sheet.blocked) return { sheet };
+  if (sheet.next && sheet.values.injury_status !== '有伤痛或医嘱限制') {
+    return { sheet: refreshSheet({...sheet, index: sheet.index + 1}) };
+  }
+  return { sheet, values:sheet.values };
 }
 
 function change(sheet, dataset, input) {
@@ -92,14 +126,14 @@ function visibleRuns(runs) {
     const answered = replaced.has(run.run_id);
     const latest = runs[0] === run;
     const view = {...run, showSheet: latest && !!run.interaction};
-    if (run.interaction && (answered || latest)) view.answer = run.other_answer || '';
+    if (run.interaction) view.answer = run.other_answer || '';
     if (run.card_answer != null) view.answer = run.card_answer;
     if (run.draft_plan && revised.has(run.draft_plan.id)) {
       view.answer = '';
       view.draft_plan = null;
     }
     view.tool_results = (run.tool_results || []).filter(t =>
-      !(t.name === 'get_training_trend' && t.result && t.result.status === 'ambiguous' && (answered || latest)));
+      !(t.name === 'get_training_trend' && t.result && t.result.status === 'ambiguous' && (run.interaction || answered || latest)));
     const hasTools = view.tool_results.some(t => ['get_training_trend','suggest_training_meal','search_tutorial_videos'].includes(t.name));
     if (answered && !view.answer && !hasTools && !view.draft_plan && !run.tool_action) continue;
     view.message = shown.has(chain) ? '' : run.display_message || run.message || '';
@@ -108,4 +142,4 @@ function visibleRuns(runs) {
   }
   return views.reverse();
 }
-module.exports = { makeSheet, change, visibleRuns, switchView };
+module.exports = { makeSheet, change, visibleRuns, switchView, refreshSheet, advance };

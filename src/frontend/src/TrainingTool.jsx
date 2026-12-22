@@ -12,7 +12,7 @@ function RecordPicks({label, choices, value, onChange, unit = ''}) {
   </div>;
 }
 
-export function TrainingTool({item, busy, onResolve}) {
+export function TrainingTool({item, busy, onResolve, docked = false}) {
   const [minutes, setMinutes] = useState(item.minutes ?? '');
   const [difficulty, setDifficulty] = useState(item.difficulty ?? '');
   const [notes, setNotes] = useState(item.notes ?? '');
@@ -27,12 +27,13 @@ export function TrainingTool({item, busy, onResolve}) {
     event.preventDefault();
     if (complete && !busy) onResolve('confirm', {minutes: Number(minutes), difficulty: Number(difficulty), notes});
   }}>
-    <div className="section-head"><strong>记录{sports[item.sport]}训练</strong>
+    <div className={docked ? 'record-body' : ''}>
+    <div className="section-head"><strong>{docked && summary.length ? summary.join(' · ') : '记录' + sports[item.sport] + '训练'}</strong>
       <button type="button" className="pick-link" disabled={busy}
         onClick={() => setEditing(!editing)}>{editing ? '收起' : '修改或添加备注'}</button>
     </div>
-    {item.detail_summary && <p>{item.detail_summary}</p>}
-    {summary.length > 0 && <p className="record-summary">{summary.join(' · ')}</p>}
+    {!docked && item.detail_summary && <p>{item.detail_summary}</p>}
+    {!docked && summary.length > 0 && <p className="record-summary">{summary.join(' · ')}</p>}
     {editing ? <>
       <div className="form-grid">
         <label className="field">实际时长（分钟）<input type="number" inputMode="numeric" min="1" max="600" required value={minutes} onChange={e => setMinutes(e.target.value)} /></label>
@@ -41,11 +42,12 @@ export function TrainingTool({item, busy, onResolve}) {
       <label className="field">备注（选填）<textarea rows={2} maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
     </> : <>
       {notes && <p className="record-note">{notes}</p>}
-      {(item.minutes == null || !valid(minutes, 600)) && <RecordPicks label="实际时长" choices={[15, 20, 30, 45, 60]}
+      {(!valid(minutes, 600) || (!docked && item.minutes == null)) && <RecordPicks label="实际时长" choices={[15, 20, 30, 45, 60]}
         unit=" 分钟" value={minutes} onChange={setMinutes}/>}
-      {(item.difficulty == null || !valid(difficulty, 10)) && <RecordPicks label="主观难度（1–10）"
+      {(docked ? valid(minutes,600) && !valid(difficulty,10) : item.difficulty == null || !valid(difficulty,10)) && <RecordPicks label="主观难度（1–10）"
         choices={Array.from({length: 10}, (_, i) => i + 1)} value={difficulty} onChange={setDifficulty}/>}
     </>}
+    </div>
     <div className="training-tool-actions">
       <button className="button primary" disabled={busy || !complete}>确认保存训练</button>
       <button className="button secondary" type="button" disabled={busy} onClick={() => onResolve('cancel')}>取消记录</button>

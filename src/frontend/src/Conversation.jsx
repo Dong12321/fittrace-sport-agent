@@ -1,7 +1,6 @@
 import React from 'react';
 import {statusLabel, taskLabel} from './conversation.js';
 import {TrainingTool} from './TrainingTool.jsx';
-import PlanWorkflow from './PlanWorkflow.jsx';
 import ChatTools from './ChatTools.jsx';
 
 export function Welcome({recent, active, topic, busy, preset}) {
@@ -50,21 +49,32 @@ function DraftCard({draft, confirm, busy, adopted, children}) {
   </section>;
 }
 
-export function ReplyTools({message, draft, confirm, send, resolveTool, busy, openGrowth, openId, setOpenId, onSelect}) {
+function PlanContext({spec}) {
+  const rec = spec.recommendation;
+  const note = spec.context || (rec?.optional.length ? '先给通用三餐搭配，不估算个人热量。' : spec.note);
+  return <div className="plan-context">
+    {rec ? rec.lines.map((line, i) => <div key={line}>
+      {i === 0 && <strong>{rec.model ? 'AI 建议' : '本次安排'}</strong>}{line}
+    </div>) : spec.summary}
+    {note && <small>{note}</small>}
+  </div>;
+}
+
+export function ReplyTools({message, draft, confirm, send, resolveTool, busy, openGrowth, openId, setOpenId, dockedRecord}) {
   const {tool, runId, interaction, draftId, rule} = message;
   return <>
     {draft && draftId === draft.id && <DraftCard draft={draft} confirm={confirm} busy={busy} adopted={draft.status === "active"}>
-      {message.adjustment && <PlanWorkflow key={runId} spec={message.adjustment} runId={runId}
-        busy={busy} openId={openId} setOpenId={setOpenId} onSelect={onSelect}/>}
+      {message.adjustment && <button type="button" className="pick-link" aria-expanded={openId === runId}
+        disabled={busy} onClick={() => setOpenId(openId === runId ? '' : runId)}>调整本次条件</button>}
     </DraftCard>}
     <ChatTools items={message.toolResults} onGrowth={openGrowth} pickingTrend={interaction?.type === 'trend'}/>
-    {tool && <TrainingTool key={JSON.stringify([runId, tool.minutes, tool.difficulty, tool.notes])}
+    {tool && !dockedRecord && <TrainingTool key={JSON.stringify([runId, tool.minutes, tool.difficulty, tool.notes])}
       item={tool} busy={busy} onResolve={(decision, values) => resolveTool(runId, decision, values)}/>}
     {rule && <div className="draft-controls" aria-label="确认个人规则">
       <button type="button" disabled={busy} className="button primary" onClick={() => send('确认保存规则')}>确认保存规则</button>
       <button type="button" disabled={busy} className="button secondary" onClick={() => send('取消这条规则')}>放弃修改</button>
     </div>}
-    {interaction && <PlanWorkflow key={runId} spec={interaction} runId={runId} busy={busy}
-      openId={openId} setOpenId={setOpenId} onSelect={onSelect}/>}
+    {interaction?.type === 'form' && <PlanContext spec={interaction}/>}
+    {dockedRecord && tool.detail_summary && <div className="plan-context">{tool.detail_summary}</div>}
   </>;
 }

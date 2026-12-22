@@ -331,3 +331,60 @@ test('coach preselects suggestions and sends only a confirmed fact on the quick 
   assert.equal(p.data.runs.length,1);
   assert.equal(p.data.sheet,null);
 });
+
+test('combined mini-program card keeps the first answer locally and submits only after the last choice', async () => {
+  const run = {sport:'fitness',run_id:'r',message:'训练和饮食',interaction:{
+    type:'form',title:'一起安排',recommendation:{defaults:{equipment:['徒手']},pending:['injury_status','restrictions'],optional:[]},
+    fields:[{key:'equipment',type:'many',options:['徒手']},
+      {key:'injury_status',type:'one',options:['无伤痛','有伤痛或医嘱限制']},
+      {key:'restrictions',type:'many',exclusive:['无过敏、无忌口'],options:['无过敏、无忌口','不吃蛋']}]}};
+  const posts=[];
+  const state={profile:{sport:'fitness'},runs:[run],active_plan:null};
+  const p=page('pages/chat/index.js',{token:()=> 'a',async call(url,options) {
+    if (url==='/state') return state;
+    posts.push([url,clone(options.data)]);
+    const done={sport:'fitness',run_id:'result',continuation_of:'r',display_message:'训练和饮食',answer:'已完成'};
+    state.runs.unshift(done);
+    return done;
+  }});
+  await p.refresh();p.openSelection(event());
+  assert.equal(p.data.sheet.count,2);
+  assert.equal(p.data.sheet.direct,'injury_status');
+  await p.submitPicks(event({step:0,option:0}));
+  await p.submitPicks(event({step:0,option:0})); // stale double tap
+  assert.equal(posts.length,0);
+  assert.equal(p.data.sheet.direct,'restrictions');
+  p.focusMessage();
+  assert.equal(p.data.sheet.open,false);
+  p.openSelection(event());
+  p.previousPick();
+  assert.equal(p.data.sheet.index,0);
+  assert.equal(p.data.sheet.values.injury_status,'无伤痛');
+  await p.submitPicks(event({step:0,option:0}));
+  p.changeView(event({view:'food'}));
+  assert.equal(p.data.sheet.index,1);
+  p.changePick(event({field:2,item:1}));
+  await p.submitPicks(event({step:1}));
+  assert.deepEqual(posts,[['/chat/r/select',{knowledge_mode:'rag',quick:true,values:{injury_status:'无伤痛',restrictions:['不吃蛋']}}]]);
+  assert.equal(p.data.sheet,null);
+  assert.equal(p.data.runs.length,1);
+});
+
+test('plan adoption is a separate decision above the input and cancellation writes nothing', async () => {
+  const plan = {id:'p1',title:'练习',total_minutes:20,base_version:2};
+  const calls=[];
+  const p=page('pages/chat/index.js',{token:()=> 'a',async call(url,options) {
+    if (url==='/state') return {profile:{sport:'fitness'},runs:[],active_plan:plan};
+    calls.push([url,clone(options.data)]);
+  }},{showToast(){}});
+  p.data.runs=[{draft_plan:plan}];
+  p.requestAdoption(event({id:'p1'}));
+  assert.equal(p.data.adoption.id,'p1');
+  p.dismissAdoption();
+  assert.equal(p.data.adoption,null);
+  assert.equal(calls.length,0);
+  p.requestAdoption(event({id:'p1'}));
+  await p.confirmPlan(event({id:p.data.adoption.id}));
+  assert.deepEqual(calls,[['/plans/p1/confirm',{expected_version:2}]]);
+  assert.equal(p.data.adoption,null);
+});

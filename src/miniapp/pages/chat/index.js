@@ -3,10 +3,16 @@ const pick = require('../../lib/selection');
 const { SPORTS, runView, number } = require('../../lib/format');
 Page({
   data: { connected: false, runs: [], text: '', busy: false, error: '', profile: {}, active: null,
-    sheet: null, logTimes: [15, 20, 30, 45, 60], logScores: [1,2,3,4,5,6,7,8,9,10],
+    sheet: null, adoption: null, scrollTarget: '', pulling: false, changing: false, logTimes: [15, 20, 30, 45, 60], logScores: [1,2,3,4,5,6,7,8,9,10],
     sport: '', provider: 'bailian', mode: 'rag', pendingId: '', toolMinutes: '', toolDifficulty: '', toolNotes: '', editingLog: false },
   onShow() { this.refresh(); },
+  onUnload() { clearTimeout(this._transition); },
   onPullDownRefresh() { this.refresh().finally(() => wx.stopPullDownRefresh()); },
+  async pullHistory() {
+    if (this.data.pulling || this.data.busy) return;
+    this.setData({ pulling: true });
+    try { await this.refresh(); } finally { this.setData({ pulling: false }); }
+  },
   connect() { wx.switchTab({ url: '/pages/profile/index' }); },
   input(e) { this.setData({ [e.currentTarget.dataset.field || 'text']: e.detail.value }); },
   showRuns(scope) {
@@ -19,10 +25,12 @@ Page({
     }
     const head = scope[0];
     const editor = head && head.adjustment && !head.interaction && (!this.data.active || this.data.active.id !== head.draft_plan.id);
-    const sheet = pick.makeSheet(editor ? {...head, interaction: head.adjustment} : head, this.data.sheet);
     const pending = scope.find(r => r.tool_action && r.tool_action.status === 'pending');
+    const record = pending && head === pending && !head.interaction && !editor;
+    const controls = editor ? head.adjustment : record ? { type: 'record', title: '确认训练记录' } : head && head.interaction;
+    const sheet = pick.makeSheet(controls ? {...head, interaction: controls} : null, this.data.sheet);
     const same = pending && pending.run_id === this.data.pendingId;
-    this.setData({ runs, sheet, pendingId: pending ? pending.run_id : '',
+    this.setData({ runs, sheet, adoption: null, changing: false, pendingId: pending ? pending.run_id : '',
       ...(same ? {} : { editingLog: false,
       toolMinutes: pending && pending.tool_action.minutes || '',
       toolDifficulty: pending && pending.tool_action.difficulty || '', toolNotes: pending && pending.tool_action.notes || '' }) });
@@ -32,9 +40,9 @@ Page({
     if (this._session !== api.token()) {
       this._session = api.token();
       this._scope = [];
-      this.setData({ connected: false, runs: [], active: null, sheet: null, profile: {}, text: '', pendingId: '', toolNotes: '' });
+      this.setData({ connected: false, runs: [], active: null, sheet: null, adoption: null, profile: {}, text: '', pendingId: '', toolNotes: '' });
     }
-    if (!api.token()) return this.setData({ connected: false, runs: [], active: null, sheet: null });
+    if (!api.token()) return this.setData({ connected: false, runs: [], active: null, sheet: null, adoption: null });
     try {
       const mode = this.data.mode;
       const state = await api.call('/state');
@@ -43,7 +51,7 @@ Page({
         && !(r.continuation_of && r.status === 'failed'));
       this.setData({ connected: true, profile: state.profile, active: state.active_plan, sport: SPORTS[state.profile.sport], error: '' });
       this.showRuns(scope);
-    } catch(e) { this.setData({ error: e.message, ...(e.status === 401 ? { connected: false, runs: [], active: null, sheet: null } : {}) }); }
+    } catch(e) { this.setData({ error: e.message, ...(e.status === 401 ? { connected: false, runs: [], active: null, sheet: null, adoption: null } : {}) }); }
   },
   setProvider(e) { this.setData({ provider: Number(e.detail.value) === 1 ? 'demo' : 'bailian' }); },
   setMode(e) {
@@ -59,7 +67,7 @@ Page({
   submit() { this.send(this.data.text); },
   async send(message, action) {
     if (this.data.busy || !message || !message.trim()) return;
-    this.setData({ busy: true, error: '' });
+    this.setData({ busy: true, error: '', adoption: null, ...(this.data.sheet ? { 'sheet.open': false } : {}) });
     try {
       const run = await api.call('/chat', { method: 'POST', data: { message: message.trim(), auto_prepare: true, provider: this.data.provider, knowledge_mode: this.data.mode, ...(action ? { action } : {}) } });
       if (!action) this.setData({ text: '' });
@@ -70,17 +78,31 @@ Page({
   async showReply(run) {
     // Keep the receipt visible if a later synchronization fails.
     this.showRuns([run, ...(this._scope || []).filter(r => r.run_id !== run.run_id)]);
-    if (run.interaction) this.openSelection(run.run_id);
-    this.setData({ busy: false });
-    if (run.interaction) return;
-    if (wx.pageScrollTo) wx.pageScrollTo({selector: '#answer-' + run.run_id, duration: 220});
+    const prompt = this.data.sheet && !this.data.sheet.initial;
+    if (prompt) this.openSelection(run.run_id);
+    this.setData({ busy: false, scrollTarget: 'answer-' + run.run_id });
+    if (prompt) return;
     await this.refresh();
   },
   openSelection(id) {
     const sheet = this.data.sheet;
-    if (sheet && (typeof id !== 'string' || sheet.id === id)) this.setData({ 'sheet.open': true });
+    if (sheet && (typeof id !== 'string' || sheet.id === id)) this.setData({ 'sheet.open': true, adoption: null });
   },
   closeSelection() { if (this.data.sheet && !this.data.busy) this.setData({ 'sheet.open': false }); },
+  showStep(sheet) {
+    clearTimeout(this._transition);
+    this.setData({ sheet, changing: true, error: '' });
+    this._transition = setTimeout(() => this.setData({ changing: false }), 260);
+  },
+  previousPick() {
+    const sheet = this.data.sheet;
+    if (!sheet || this.data.busy || sheet.index === 0) return;
+    this.showStep(pick.refreshSheet({...sheet, index: sheet.index - 1}));
+  },
+  focusMessage() {
+    this.closeSelection();
+    if (this.data.adoption && !this.data.busy) this.dismissAdoption();
+  },
   pickNumber(e) {
     if (this.data.busy) return;
     const field = e.currentTarget.dataset.field;
@@ -99,17 +121,22 @@ Page({
     if (this.data.busy) return;
     const {view, reset} = e.currentTarget.dataset;
     const sheet = this.data.sheet;
-    if (view === 'food') sheet.foodChoices = true;
-    this.setData({ sheet: pick.switchView(sheet, view === 'food' ? 'quick' : view, reset === 'yes'), error: '' });
+    sheet.foodChoices = view === 'food';
+    const next = sheet.foodChoices ? pick.refreshSheet(sheet) : pick.switchView(sheet, view, reset === 'yes');
+    this.setData({ sheet: next, error: '' });
   },
   async submitPicks(e) {
     const sheet = this.data.sheet;
-    if (!sheet || this.data.busy || (sheet.remaining && !sheet.direct)) return;
-    let values = sheet.type === 'form' ? sheet.values : { choice: e.currentTarget.dataset.choice };
-    if (sheet.direct) {
-      const field = sheet.fields.find(f => f.key === sheet.direct);
-      const chosen = field.options[Number(e.currentTarget.dataset.option)];
-      values = { [field.key]: field.type === 'many' ? [chosen] : chosen };
+    if (!sheet || this.data.busy || !sheet.open) return;
+    const dataset = e.currentTarget.dataset;
+    if (dataset.step != null && Number(dataset.step) !== sheet.index) return;
+    let values = { choice: dataset.choice };
+    if (sheet.type === 'form') {
+      const result = pick.advance(sheet, Number(dataset.option));
+      if (sheet.index !== result.sheet.index) return this.showStep(result.sheet);
+      this.setData({ sheet: result.sheet, error: '' });
+      if (!result.values) return;
+      values = result.values;
     }
     this.setData({ busy: true, error: '' });
     try {
@@ -124,13 +151,20 @@ Page({
       this.setData({ error: err.message });
     } finally { this.setData({ busy: false }); }
   },
+  requestAdoption(e) {
+    if (this.data.busy) return;
+    const plan = this.data.runs.map(r => r.draft_plan).find(p => p && p.id === e.currentTarget.dataset.id);
+    if (!plan || (this.data.active && plan.id === this.data.active.id)) return;
+    this.closeSelection();
+    this.setData({ adoption: {id: plan.id, title: plan.title, minutes: plan.total_minutes} });
+  },
+  dismissAdoption() { this.setData({ adoption: null }); },
   async confirmPlan(e) {
     if (this.data.busy) return;
     const plan = this.data.runs.map(r => r.draft_plan).find(p => p && p.id === e.currentTarget.dataset.id);
     if (!plan) return;
-    const decision = await wx.showModal({ title: '采用这份计划？', content: plan.title + '，共' + plan.total_minutes + '分钟。' });
-    if (!decision.confirm) return;
-    this.setData({ busy: true, error: '' });
+    if (this.data.adoption && this.data.adoption.id !== plan.id) return;
+    this.setData({ busy: true, error: '', adoption: null });
     let error = '';
     try { await api.call('/plans/' + plan.id + '/confirm', { method: 'POST', data: { expected_version: plan.base_version } }); wx.showToast({ title: '计划已采用' }); }
     catch(e) { error = e.message; }

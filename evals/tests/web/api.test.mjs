@@ -217,3 +217,72 @@ test('rule clicks produce one response and an adopted draft cannot still say pen
   assert.equal(view().at(-1).tasks[0].status,'confirmed');
   assert.equal(view().at(-1).text,'搭配了晚餐。');
 });
+
+import {composerPrompt} from '../../../src/frontend/src/conversation.js';
+import {promptStep, advancePrompt} from '../../../src/frontend/src/selection.js';
+
+test('the composer only hosts controls from the latest reply, never an adopted draft', () => {
+  const reply = {role:'agent', runId:'a', interaction:{type:'trend', options:['跑步']}};
+  assert.equal(composerPrompt([reply]).spec.type,'trend');
+  assert.equal(composerPrompt([reply,{role:'user',text:'新的请求'}]),null);
+  assert.equal(composerPrompt([reply,{role:'agent',runId:'b',text:'已完成'}]),null);
+  const draft = {role:'agent', runId:'b', draftId:'plan', adjustment:{initial:{available_minutes:20}}};
+  assert.equal(composerPrompt([draft],{id:'plan',status:'draft'}).spec,draft.adjustment);
+  assert.equal(composerPrompt([draft],{id:'plan',status:'active'}),null);
+  assert.equal(composerPrompt([draft],{id:'another',status:'draft'}),null);
+  const tool = {status:'pending',minutes:20};
+  assert.equal(composerPrompt([{...reply,tool}]).spec.type,'trend');
+  assert.equal(composerPrompt([{role:'agent',runId:'c',tool}]).spec.type,'record');
+  assert.equal(composerPrompt([{role:'agent',runId:'c',tool:{status:'executed'}}]),null);
+});
+
+test('combined questions advance locally, retain answers and send just the final choices', () => {
+  const spec = {type:'form',recommendation:{pending:['injury_status','restrictions'],optional:['age']},fields:[
+    {key:'equipment',type:'many'}, {key:'injury_status',type:'one'}, {key:'age',type:'number'},
+    {key:'restrictions',type:'many'}]};
+  const values = {equipment:['徒手']};
+  const one = promptStep(spec,'quick',0,values,false);
+  assert.equal(one.direct,'injury_status');
+  assert.equal(one.count,2);
+  assert.deepEqual(advancePrompt(one,values),{index:0});
+  const healthy = {injury_status:'无伤痛'};
+  assert.deepEqual(advancePrompt(one,values,healthy),{index:1});
+  const two = promptStep(spec,'quick',1,{...values,...healthy},false);
+  assert.equal(two.direct,'restrictions');
+  assert.equal(promptStep(spec,'quick',1,values,true).direct,'');
+  assert.deepEqual(advancePrompt(two,{...values,...healthy},{restrictions:['不吃蛋']}),
+    {payload:{...healthy,restrictions:['不吃蛋']}});
+  const risk = {injury_status:'有伤痛或医嘱限制'};
+  assert.deepEqual(advancePrompt(one,{...values,restrictions:['不吃蛋']},risk),{payload:risk});
+  const editor = promptStep(spec,'edit',0,values,false);
+  assert.equal(editor.count,1);
+  assert.equal(editor.direct,'');
+  assert.deepEqual(editor.current.map(f=>f.key),['equipment','injury_status','restrictions']);
+});
+
+test('measurement group cannot skip a missing fact and optional metrics stay out of quick picks', () => {
+  const fields = ['age','height_cm','weight_kg'].map(key=>({key,type:'number',min:18,max:250,step:key==='age'?1:0.1}));
+  const spec={fields:[...fields,{key:'activity',type:'one'}],
+    recommendation:{pending:['age','height_cm','weight_kg','activity'], optional:[]}};
+  const info={age:32,height_cm:175};
+  const step=promptStep(spec,'quick',0,info,false);
+  assert.equal(step.current.length,3);
+  assert.equal(step.count,2);
+  assert.deepEqual(advancePrompt(step,info),{index:0});
+  assert.deepEqual(advancePrompt(step,info,{weight_kg:66.5}),{index:1});
+  const quick=promptStep({...spec,recommendation:{pending:['activity'],optional:fields.map(f=>f.key)}},'quick',0,info,false);
+  assert.deepEqual(advancePrompt(quick,info,{activity:'经常走动'}),{payload:{activity:'经常走动'}});
+});
+
+test('a later message retires the prompt and old call to action but preserves other work', () => {
+  const state={profile:{sport:'fitness'},runs:[
+    {sport:'fitness',run_id:'new',message:'查档案',answer:'当前档案'},
+    {sport:'fitness',run_id:'old',message:'训练和晚餐',answer:'点选以继续',other_answer:'晚餐已搭配',
+     tasks:[{kind:'meal',status:'ok'},{kind:'plan',status:'waiting_information'}],
+     tool_results:[{name:'suggest_training_meal',result:{}}],interaction:{type:'form'}}]};
+  const {messages}=conversationState(state,'rag');
+  assert.equal(composerPrompt(messages),null);
+  assert.deepEqual(messages.map(m=>m.text),['训练和晚餐','晚餐已搭配','查档案','当前档案']);
+  assert.deepEqual(messages[1].tasks,[{kind:'meal',status:'ok'}]);
+  assert.equal(messages[1].toolResults.length,1);
+});

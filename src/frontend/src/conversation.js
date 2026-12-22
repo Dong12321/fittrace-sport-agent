@@ -19,22 +19,23 @@ export function conversationState(state, mode) {
     const hasReceipt = resolvedByChat.has(run.run_id);
     const related = answered.has(run.run_id);
     const interaction = latest === run ? run.interaction : null;
+    const retired = !!run.interaction && !interaction;
     const superseded = revised.has(run.draft_plan?.id);
     const adopted = !!active && active.id === run.draft_plan?.id;
     const rawText = superseded ? '' : hasReceipt ? run.proposal_answer || run.answer :
-      run.card_answer ?? (run.interaction && (interaction || related) ? run.other_answer : run.answer);
+      run.card_answer ?? (run.interaction ? (run.other_answer ?? '') : run.answer);
     const text = adopted ? (rawText || '').replace(/[^。！\n]*(?:尚未生效|确认后生效|确认后只对这份计划生效)[^。！\n]*[。！]?/g, '').trim() : rawText;
     const tasks = run.tasks?.filter(t => !(hasReceipt && t.kind === 'record')
-      && !(superseded && t.kind === 'plan') && !(related && t.status === 'waiting_information'))
+      && !(superseded && t.kind === 'plan') && !((related || retired) && t.status === 'waiting_information'))
       .map(t => adopted && t.kind === 'plan' ? {...t, status:'confirmed'} : t);
     const rows = [];
     if (!run.continuation_of || !ids.has(run.continuation_of)) {
       rows.push({role: 'user', text: run.display_message || run.message || ''});
     }
     // A completed sheet replaces its placeholder, not a parallel meal, read or record receipt.
-    const tools = run.tool_results?.filter(t => !(related && t.name === 'get_training_trend' && t.result?.status === 'ambiguous'));
+    const tools = run.tool_results?.filter(t => !((related || retired) && t.name === 'get_training_trend' && t.result?.status === 'ambiguous'));
     const hasCard = tools?.some(t => ['suggest_training_meal', 'get_training_trend', 'search_tutorial_videos'].includes(t.name));
-    if (related && !hasCard && !text && (!run.draft_plan || superseded) && !run.tool_action &&
+    if ((related || retired) && !hasCard && !text && (!run.draft_plan || superseded) && !run.tool_action &&
         (!run.rule_proposal || run.interaction?.type === 'rule')) return rows;
     rows.push({role: 'agent', text: text || '', evidence: run.evidence, runId: run.run_id, interaction,
       tool: hasReceipt ? undefined : run.tool_action, toolResults: tools, workflow: run.workflow, tasks,
@@ -56,3 +57,16 @@ export const statusLabel = {
   ok: '已完成', draft: '待确认', pending: '待确认', preview: '搜索入口', confirmed: '已确认',
   failed: '失败', blocked: '未执行', empty: '暂无记录', waiting_information: '待补充', cancelled: '已取消',
 };
+
+// Only the conversation head owns the controls above the composer.
+export function composerPrompt(messages, plan) {
+  const last = messages.at(-1);
+  if (last?.role !== 'agent' || !last.runId) return null;
+  const {runId, interaction, adjustment, tool} = last;
+  if (interaction) return {runId, spec: interaction};
+  if (adjustment && plan?.status !== 'active' && plan?.id === last.draftId) {
+    return {runId, spec: adjustment};
+  }
+  if (tool?.status === 'pending') return {runId, spec: {type: 'record', title: '确认训练记录', tool}};
+  return null;
+}
