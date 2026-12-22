@@ -4,6 +4,7 @@
 
 | 想知道什么 | 从哪里读 |
 |---|---|
+| 网页如何流式回答、怎样限制调用与恢复数据 | [对话服务与异地备份](deployment/对话服务与异地备份.md) |
 | 怎么运行、配置模型和查看训练记录 | [使用与配置](使用与配置.md) |
 | 用户入口、权限和数据归属 | [网页入口](../src/frontend/src/App.jsx)、[FastAPI](../src/backend/app/main.py)、[业务存储](../src/backend/app/store.py) |
 | 对话为何进了某一条流程 | [请求理解](../src/backend/app/understanding.py)、[意图分类](../src/backend/app/intent.py)、[流程图实现](../src/backend/app/agent.py) |

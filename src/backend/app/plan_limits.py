@@ -88,6 +88,7 @@ def update_equipment(message, prior):
     """None means no change. A partial exclusion never becomes a grant."""
     known = equipment_set(prior)
     initial = set(known)
+    gym = False
     touched, yes, no = False, set(), set()
     free = bool(_FREE.search(prior or "")) and not known
     for clause in _SPLIT.split(message):
@@ -98,6 +99,10 @@ def update_equipment(message, prior):
             continue
         if _UNCERTAIN.search(text):
             return GearUpdate(unresolved=True)
+        if "健身房" in text and not re.search(r"没|不|无", text):
+            gym = True
+        if "在家" in text or "家里" in text:
+            gym = False
         if _CORRECTION.search(text):
             yes.clear()
             no.clear()
@@ -126,16 +131,17 @@ def update_equipment(message, prior):
         if not mentions and not body_only:
             # Keep explicit free-text inventories (e.g. a specialist device).
             label = _LABEL.search(text)
-            if label and not re.search(r"没|不|无|缺|尚未", text):
+            if label and "健身房" not in text and not re.search(r"没|不|无|缺|尚未", text):
                 return GearUpdate(label[1].strip()[:160])
-            if "健身房" in text and not re.search(r"没|不|无", text):
-                return GearUpdate("健身房")
+    # A location can precede or follow an explicit inventory in the same reply.
+    # Never let it hide a later exclusion, or infer a machine from the venue.
     if not touched:
-        return GearUpdate()
+        return GearUpdate("健身房" if gym else None)
+    location = "健身房，" if gym else ""
     if known:
-        return GearUpdate("、".join(sorted(known)))
+        return GearUpdate(location + "、".join(sorted(known)))
     if free or initial and no:
-        return GearUpdate("徒手")
+        return GearUpdate(location + "徒手")
     return GearUpdate(unresolved=True)
 
 

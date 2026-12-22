@@ -18,6 +18,7 @@ from .providers import BailianError, capture_usage
 from .store import Store
 from .coaching_workflow import NUTRITION_PLAN, pending_workflow, prepare_workflow
 from .understanding import understand_request, clarification
+from .streaming import current as chat_stream, STAGES
 
 
 class AgentState(TypedDict, total=False):
@@ -457,6 +458,9 @@ def build_graph():
             result, method = source_brief(s["evidence"]), "demo"
         elif s["provider"] == "bailian" and s["intent"] not in ("safety", "cancel_draft", "training_record", "clarify"):
             from .providers import generate_bailian
+            stream = chat_stream.get()
+            if stream and topic:
+                stream.teaching_guard = _TRAINING_QUANTITY
             result = await generate_bailian(payload)
             if result.get("plan") and s["intent"] in ("plan_create", "plan_adjust"):
                 try:
@@ -559,6 +563,9 @@ def build_graph():
             local = {**s, "store": runtime.context["store"], "span_id": uuid4().hex, "substeps": []}
             parent = s["task_trace"]["root_span_id"]
             try:
+                stream = chat_stream.get()
+                if stream:
+                    stream.progress(STAGES.get(name))
                 value = fn(local)
                 result = await value if inspect.isawaitable(value) else value
                 before = s.get("trace", [])
@@ -640,6 +647,8 @@ async def run_chat(store, message, provider, knowledge_mode="rag", *, action=Non
 
     def persist(run, usage):
         task_trace["duration_ms"] = round((time.perf_counter() - started) * 1000, 2)
+        if stream := chat_stream.get():
+            task_trace["stream"] = stream.metrics(run.get("status", "completed"))
         return store.save_run(run, usage_entries=[{**entry, "run_id": run_id} for entry in usage])
 
     sport = store.profile()["sport"]

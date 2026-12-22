@@ -80,6 +80,13 @@ class Store:
                     user_id TEXT NOT NULL, utc_day TEXT NOT NULL, used_count INTEGER NOT NULL,
                     PRIMARY KEY (user_id, utc_day)
                 );
+                CREATE TABLE IF NOT EXISTS auth_window (bucket TEXT NOT NULL, at REAL NOT NULL);
+                CREATE INDEX IF NOT EXISTS auth_window_bucket ON auth_window(bucket, at);
+                CREATE INDEX IF NOT EXISTS auth_window_time ON auth_window(at);
+                CREATE TABLE IF NOT EXISTS model_requests (
+                    utc_day TEXT NOT NULL, bucket TEXT NOT NULL, used INTEGER NOT NULL,
+                    PRIMARY KEY (utc_day, bucket)
+                );
                 CREATE TABLE IF NOT EXISTS auth_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS sport_profiles (user_id TEXT NOT NULL,sport TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(user_id,sport));
                 CREATE TABLE IF NOT EXISTS chat_rules (
@@ -611,6 +618,34 @@ class Store:
     def revoke_invite(self, code):
         with self.connection() as db:
             return bool(db.execute("UPDATE invite_codes SET revoked=1 WHERE code=?", (code,)).rowcount)
+
+    def allow_auth(self, key, limit):
+        bucket = hashlib.sha256(key.encode()).hexdigest()
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            now = time.time()
+            db.execute("DELETE FROM auth_window WHERE at<=?", (now - 60,))
+            if db.execute("SELECT count(*) FROM auth_window WHERE bucket=?", (bucket,)).fetchone()[0] >= limit:
+                return False
+            db.execute("INSERT INTO auth_window VALUES (?,?)", (bucket, now))
+            return True
+
+    def model_budget(self, member_cap, site_cap, *, reserve):
+        """A provider attempt consumes both budgets or neither, including retries."""
+        with self.connection() as db:
+            if reserve:
+                db.execute("BEGIN IMMEDIATE")
+            day = datetime.now(timezone.utc).date().isoformat()
+            buckets = {"site": site_cap, "user/" + self.user_id: member_cap}
+            for bucket, cap in buckets.items():
+                row = db.execute("SELECT used FROM model_requests WHERE utc_day=? AND bucket=?",
+                                 (day, bucket)).fetchone()
+                if row and row[0] >= cap:
+                    return False
+            if reserve:
+                db.executemany("""INSERT INTO model_requests VALUES (?,?,1)
+                    ON CONFLICT(utc_day,bucket) DO UPDATE SET used=used+1""", [(day, b) for b in buckets])
+            return True
 
     def reserve_daily_chat(self, limit):
         utc_day = datetime.now(timezone.utc).date().isoformat()

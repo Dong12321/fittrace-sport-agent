@@ -11,11 +11,13 @@ from collections import defaultdict, deque
 from threading import Lock
 import time
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from .streaming import events
 from fastapi.staticfiles import StaticFiles
 
 from project_paths import REPORTS, RUNS, SRC
 from .agent import AgentRunError, run_chat
+from .providers import model_budget
 from .evaluation import BatchRequest, compare_queries, dataset, run_batch
 from .models import ChatRequest, ConfirmRequest, Profile, SessionRequest, AuthRequest, RegisterRequest, EquipmentRequest, EvaluationRequest, ToolConfirmation, KnowledgeMode, StrictModel
 from .mcp_client import execute_confirmed_record
@@ -44,6 +46,16 @@ async def local_origin_guard(request: Request, call_next):
     deployed_origin = parsed and origin in allowed_origins and parsed.netloc == request.headers.get("host")
     if origin and not (same_local_origin or dev_origin or deployed_origin):
         return JSONResponse(status_code=403, content={"detail": "本地原型仅接受本地页面请求。"})
+    # Drop excess traffic before parsing even an invalid login or registration body.
+    if request.method == "POST" and request.url.path.rstrip("/") in {
+        "/api/auth/login", "/api/auth/register", "/api/auth/mobile/login",
+        "/api/auth/mobile/pairing", "/api/auth/mobile/exchange",
+    }:
+        try:
+            rate_limit(_auth_attempts, client_ip(request), _int_env("SPORT_AGENT_AUTH_RPM", 30, 1),
+                       "登录或注册请求过于频繁，请稍后重试")
+        except HTTPException as exc:
+            return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)
     return await call_next(request)
 
 
@@ -136,12 +148,24 @@ def rate_limit(buckets, key, limit, detail):
         while queue and queue[0] <= now - 60:
             queue.popleft()
         if len(queue) >= limit:
-            raise HTTPException(429, detail)
+            raise HTTPException(429, detail, headers={"Retry-After": "60"})
         queue.append(now)
 
 
-def auth_limit(request):
-    rate_limit(_auth_attempts, client_ip(request), 30, "登录请求过于频繁，请稍后重试")
+def auth_limit(request, username=None):
+    ip = client_ip(request)
+    detail = "登录或注册请求过于频繁，请稍后重试"
+    db = store()
+    if not db.allow_auth("auth/" + ip, _int_env("SPORT_AGENT_AUTH_RPM", 30, 1)):
+        raise HTTPException(429, detail, headers={"Retry-After": "60"})
+    if request.url.path.endswith("/register"):
+        if not db.allow_auth("register/" + ip, _int_env("SPORT_AGENT_REGISTER_RPM", 10, 1)):
+            raise HTTPException(429, "注册请求过于频繁，请稍后重试", headers={"Retry-After": "60"})
+    elif username is not None:
+        # Keep identical public responses for known and unknown login names.
+        if not db.allow_auth("login/" + username.strip().casefold(), _int_env("SPORT_AGENT_LOGIN_RPM", 10, 1)):
+            raise HTTPException(401, "此账号尝试过于频繁，请一分钟后重试", headers={"Retry-After": "60"})
+    return db
 
 
 def invite_settings():
@@ -164,8 +188,7 @@ def me(request: Request):
 
 @app.post("/api/auth/register")
 def register(body: RegisterRequest,request: Request,response: Response):
-    auth_limit(request)
-    db=store()
+    db = auth_limit(request)
     invite_only, static_invite = invite_settings()
     try:
         user=db.register(body.username, body.password, invite_code=body.invite_code,
@@ -179,8 +202,7 @@ def register(body: RegisterRequest,request: Request,response: Response):
 
 @app.post("/api/auth/login")
 def login(body: AuthRequest,request: Request,response: Response):
-    auth_limit(request)
-    db=store()
+    db = auth_limit(request, body.username)
     user=db.authenticate(body.username,body.password)
     if not user:
         raise HTTPException(401,"用户名或密码不正确")
@@ -199,8 +221,7 @@ def logout(request: Request,response: Response):
 
 @app.post("/api/auth/mobile/login")
 def mobile_login(body: AuthRequest, request: Request, response: Response):
-    auth_limit(request)
-    db = store()
+    db = auth_limit(request, body.username)
     user = db.authenticate(body.username, body.password)
     if not user:
         raise HTTPException(401, "用户名或密码不正确")
@@ -263,23 +284,60 @@ def select_sport(body: SportSelection,db=Depends(user_store)):
     return db.select_sport(body.sport)
 
 
-@app.post("/api/chat")
-async def chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
+async def check_chat(request, db, user):
     if not request.message.strip():
         raise HTTPException(422,"请输入问题。")
     rpm = _int_env("SPORT_AGENT_CHAT_RPM", 12, minimum=1)
     rate_limit(_chat_attempts, user["id"], rpm, "对话请求过于频繁，请稍后再试")
+    if request.provider == "bailian" and not await run_in_threadpool(db.model_budget, *model_limits(), reserve=False):
+        raise HTTPException(429, "今日 AI 调用额度已用完，请明天再试。")
     if request.provider == "bailian" and user["role"] != "admin":
         limit = _int_env("SPORT_AGENT_DAILY_CHAT_LIMIT", 50, minimum=0)
         if not await run_in_threadpool(db.reserve_daily_chat, limit):
-            raise HTTPException(429, "今日 AI 对话次数已达上限，请明天再试或切换离线演示模式")
+            raise HTTPException(429, "今日 AI 对话次数已达上限，请明天再试")
+
+
+@app.post("/api/chat")
+async def chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
+    await check_chat(request, db, user)
+    try:
+        return await execute_chat(request, db)
+    except AgentRunError as exc:
+        return JSONResponse(status_code=exc.status_code,content={"detail":exc.public_message,"run_id":exc.run_id})
+
+
+@app.post("/api/chat/stream")
+async def stream_chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
+    await check_chat(request, db, user)
+
+    async def produce(queue):
+        try:
+            run = await execute_chat(request, db)
+            queue.put_nowait(("done", run))
+        except HTTPException as error:
+            queue.put_nowait(("error", {"detail": error.detail, "status": error.status_code}))
+        except AgentRunError as error:
+            queue.put_nowait(("error", {"detail": error.public_message, "status": error.status_code,
+                                        "run_id": error.run_id}))
+
+    return StreamingResponse(events(produce), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"})
+
+
+def model_limits():
+    return (_int_env("SPORT_AGENT_USER_MODEL_CALLS", 150, 1),
+            _int_env("SPORT_AGENT_SITE_MODEL_CALLS", 1000, 1))
+
+
+async def execute_chat(request, db):
     try:
         options = {"action": request.action}
         if request.reply_to is not None:
             options["reply_to"] = request.reply_to
-        return public_run(await run_chat(db, request.message.strip(), request.provider, request.knowledge_mode, **options))
-    except AgentRunError as exc:
-        return JSONResponse(status_code=exc.status_code,content={"detail":exc.public_message,"run_id":exc.run_id})
+        with model_budget(db, *model_limits()):
+            return public_run(await run_chat(db, request.message.strip(), request.provider, request.knowledge_mode, **options))
+    except AgentRunError:
+        raise
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from exc
     except Exception as exc:
@@ -532,7 +590,8 @@ def admin_evaluation_batch(batch_id: str, user=Depends(admin_user)):
 @app.post("/api/admin/evaluation-batches", status_code=201)
 async def admin_run_evaluation(body: BatchRequest, user=Depends(admin_user)):
     try:
-        report = await run_batch(body)
+        with model_budget(Store(user_id=user["id"]), *model_limits()):
+            report = await run_batch(body)
     except KeyError as exc:
         if exc.args == (body.case_id,):
             raise HTTPException(404, "找不到该评测题") from exc

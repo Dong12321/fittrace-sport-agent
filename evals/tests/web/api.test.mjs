@@ -1,6 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {api,submitAuth} from '../../../src/frontend/src/api.js';
+import {api,submitAuth,chatStream} from '../../../src/frontend/src/api.js';
+
+test('SSE preserves split Chinese characters and requires a terminal receipt',async t=>{
+  let response;
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    calls.push(url);
+    assert.equal(opts.headers.Accept,'text/event-stream');
+    const bytes=new TextEncoder().encode(response);
+    return new Response(new ReadableStream({start(controller){
+      for(const b of bytes)controller.enqueue(Uint8Array.of(b));
+      controller.close();
+    }}));
+  });
+  const partial=[];
+  response=': ping\r\n\r\nevent: delta\r\ndata: {"text":"恢复"}\r\n\r\nevent: done\r\ndata: {"answer":"恢复训练"}\r\n\r\n';
+  assert.deepEqual(await chatStream({},undefined,(type,x)=>partial.push([type,x.text])),{answer:'恢复训练'});
+  assert.deepEqual(partial,[['delta','恢复']]);
+  response='event: error\ndata: {"detail":"工具失败","status":502}\n\n';
+  await assert.rejects(chatStream({},undefined,()=>{}),/工具失败/);
+  response='event: progress\ndata: {"label":"等候"}\n\n';
+  await assert.rejects(chatStream({},undefined,()=>{}),/提前结束/);
+  assert.deepEqual(calls,Array(3).fill('/api/chat/stream'));
+});
 import {citationText,sourceDocuments} from '../../../src/frontend/src/citations.js';
 import {newSet,duplicateSet} from '../../../src/frontend/src/trainingDefaults.js';
 import {conversationState} from '../../../src/frontend/src/conversation.js';

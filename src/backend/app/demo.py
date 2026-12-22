@@ -41,6 +41,9 @@ def generate_demo(payload):
         instructions = ("选一个已经掌握、符合本次目标的徒手动作。先慢做一遍，再按熟悉的节奏分组练习。"
                         "休息也算在本段时间内，到点结束。出现不适立即停止。")
         exercises = (payload.get("workflow") or {}).get("repeat_exercises")
+        if (payload.get("workflow") or {}).get("return_context"):
+            name = "逐步恢复 · 动作熟悉"
+            rationale = f"本次目标是{profile['goal']}。按现有器材重新熟悉动作，不沿用停练前的负重。"
         if exercises:
             name = "复习" + exercises[0] + ("等动作" if len(exercises) > 1 else "")
             instructions = ("上次记录的动作有" + "、".join(exercises) + "。在本段时间内按原顺序复习，"

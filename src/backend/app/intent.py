@@ -97,7 +97,8 @@ def classify_by_rules(message):
     symptoms = re.sub(r"(?:没有|并无|无)(?:肩膀?|手腕|脚踝|膝盖?|腰|颈|头|背)(?:酸)?(?:痛|疼)", "", symptoms)
     symptoms = re.sub(r"(?:如何|怎么|怎样)(?:才能|可以)?(?:降低|减少)[^，。；,;！？!?]{0,10}?(?:受伤|扭伤|拉伤)风险", "", symptoms)
     symptoms = re.sub(rf"(?:如何|怎么|怎样|想(?:知道)?(?:如何|怎么|怎样)?|为了)(?:才能|可以)?(?:避免|预防|防止)[^，。；,;！？!?]{{0,8}}?(?:{symptom_terms})", "", symptoms)
-    if re.search(r"疼|痛|肿|受伤|头晕|胸闷|喘不上气|眼前发黑|不能承重|没法承重|刺痛|麻木|崴(?:了|脚)|扭伤|拉伤", symptoms):
+    if re.search(r"疼|痛|肿|受伤|头晕|胸闷|喘不上气|眼前发黑|不能承重|没法承重|刺痛|麻木|崴(?:了|脚)|扭伤|拉伤|"
+                 r"术后|伤后康复|医(?:生|嘱).{0,8}(?:禁止|不让|避免|不能|暂停)", symptoms):
         adjustment = asks_for_revision(text) or re.search(r"(?:下次|训练|计划).{0,8}(?:调轻|调低|降低强度)", text)
         return _result("safety", 0.99, "rules-v2", ["plan_adjust"] if adjustment else [], "rule:safety")
     if only_learning(text) and declines_plan(text) and not re.search(r"取消|撤回|撤掉|不采用|不确认", text):
