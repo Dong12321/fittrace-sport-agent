@@ -9,15 +9,16 @@ from langgraph.runtime import Runtime
 from .demo import generate_demo
 from .intent import IntentResult, classify_by_rules, classify_intent
 from .function_tools import ACTIONS, execute_tools, requested_actions
-from . import chat_actions, conversation, personal_rules
+from . import chat_actions, conversation, dialogue, personal_rules
 from .tracing import attempt_spans, complete_span, trace
 from .mcp_client import read_context
 from .models import GeneratedResult
 from .plan_limits import EquipmentLimitError, PlanLimitError, check_block, equipment_set
 from .providers import BailianError, capture_usage
 from .store import Conflict, Store
+from .threads import RECENT, recent_pairs
 from .simple_plan import asks_again, no_gear_plan
-from .assistance import normalize_measurements, prepare_recommendations
+from .assistance import exception_only, normalize_measurements, prepare_recommendations
 from .coaching_workflow import NUTRITION_PLAN, pending_workflow, prepare_workflow
 from .understanding import understand_request, clarification
 from .streaming import current as chat_stream, STAGES
@@ -181,7 +182,7 @@ def tool_answer(results):
 
 
 def conversation_runs(store, sport, mode):
-    return [run for run in store.runs() if run.get("sport") == sport
+    return [run for run in store.chat_history(sport, mode) if run.get("sport") == sport
             and run.get("knowledge_mode", "rag") == mode and (run.get("status") != "failed" or "links" in run)]
 
 
@@ -197,7 +198,7 @@ def build_graph():
         previous = history[0].get('request_understanding') if history else None
         frame = understand_request(s['message'], s['sport'], previous)
         turns = [{k: run[k] for k in ('message', 'answer', 'sport', 'intent', 'status', 'knowledge_mode', 'workflow', 'request_understanding') if k in run}
-                 for run in reversed(history[:6])]
+                 for run in reversed(history[:RECENT])]
         return {'request_understanding': frame, 'context_snapshot': {'profile': store.profile(), 'history': turns},
                 'trace': [trace('understand', started, '保留已知技术目标，区分学习、计划与待澄清任务',
                                 input={'original_query': s['message']}, output=frame)]}
@@ -230,7 +231,14 @@ def build_graph():
         turn["rules"] = store.chat_rules(s["sport"])["values"]
         rule = classify_by_rules(s["message"])
         preview = prepare_workflow(store, s["message"], rule.primary_intent if rule else "sport_qa", s.get("action"), store.profile(), request=s['request_understanding'], knowledge_mode=s['knowledge_mode'])
-        if rule and rule.primary_intent == "safety":
+        threaded = store.thread_id is not None
+        if threaded and not s.get("action"):
+            dialogue.plan_language(s["message"], turn)
+        if threaded and dialogue.is_dialogue(s["message"], turn, rule, preview, s.get("action"),
+                                              s["request_understanding"]):
+            # Never offer a capability menu for open conversation or stylistic follow-ups.
+            decision = IntentResult("sport_qa", confidence=1, method="dialogue")
+        elif rule and rule.primary_intent == "safety":
             turn["denied"] = False
             decision = rule
         elif turn["denied"]:
@@ -247,6 +255,10 @@ def build_graph():
             decision = IntentResult('sport_qa' if s['request_understanding']['task'] == 'knowledge' else 'plan_create', confidence=0.9, method='request_context')
         else:
             decision = await classify_intent(s["message"], {"sport": s["sport"]}, allow_remote=s["provider"] == "bailian")
+        if (threaded and not s.get("action") and not turn["denied"] and not preview
+                and dialogue.needs_answer(s["message"], turn, decision)):
+            decision = IntentResult("sport_qa", confidence=1, method=(
+                "request_context" if s["request_understanding"].get("topic") else "dialogue"))
         intent = decision.primary_intent
         draft_help = decision.method == "rules-v2" and decision.matched_id == "rule:cancel_help"
         shortcut = s.get("action")
@@ -258,7 +270,10 @@ def build_graph():
                 intent = "sport_qa"
             intent = {"plan": "plan_create", "trend": "progress_review",
                       "video": "sport_qa", "meal": "sport_qa"}.get(shortcut, intent)
-        intent = conversation.route(turn, s["message"], intent, decision, shortcut, draft_help)
+        if decision.method == "dialogue":
+            turn.update(dialogue=True, reads=[], requested=[], record=False, direct=False, review=False)
+        else:
+            intent = conversation.route(turn, s["message"], intent, decision, shortcut, draft_help)
         requested = turn["requested"]
         output = {**decision.trace_metadata(), "routed_intent": intent, "shortcut": s.get("action"),
                   "requested_actions": requested, "personal_queries": turn["reads"]}
@@ -266,6 +281,30 @@ def build_graph():
                 "secondary_intents": [item for item in decision.secondary_intents if item != intent],
                 "trace": s.get('trace', []) + [trace("intent", started, f"识别任务：{intent}（{decision.method}）",
                                 input={"original_query": s["message"]}, output=output)]}
+
+    async def dialogue_node(s):
+        started = time.perf_counter()
+        store = s["store"]
+        history = conversation_runs(store, s["sport"], s["knowledge_mode"])
+        data = dialogue.payload(store, s["sport"], s["knowledge_mode"], s["message"], history)
+        if s["provider"] == "bailian":
+            from .providers import generate_bailian
+            result = await generate_bailian(data)
+        elif s["provider"] == "codex":
+            from .providers import generate_codex
+            result = await generate_codex(data)
+        else:
+            result = {"answer": dialogue.example_answer(data)}
+        # No executable output can cross from an open-ended answer to a tool or draft.
+        metadata = result.pop("_provider", {})
+        answer = verified_answer(s, {"answer": result["answer"], "plan": None})
+        attempts = metadata.get("attempts", [])
+        s["substeps"].extend(attempt_spans(attempts, s["span_id"]))
+        return {"generated": GeneratedResult.model_validate(answer).model_dump(), "evidence": [],
+                "model": metadata.get("model", s["provider"]), "provider_attempts": attempts,
+                "trace": s["trace"] + [trace("generate", started, "直接回答本轮问题",
+                    output={"method": "dialogue", "history_size": len(data["history"]),
+                            "summary_size": len(data["earlier_turns"]), "attempts": attempts})]}
 
     async def context_node(s):
         store = s["store"]
@@ -325,6 +364,8 @@ def build_graph():
                 nutrition_task = selection.get("nutrition")
         elif turn["parallel_nutrition"]:
             nutrition_message = normalize_measurements(s["message"]) if s.get("auto_prepare") else s["message"]
+            if store.thread_id is not None and not re.search(NUTRITION_PLAN, nutrition_message):
+                nutrition_message += "\n饮食计划"
             nutrition_task = prepare_workflow(store, nutrition_message, "sport_qa", "meal", s["profile"],
                                               request={"task": "plan"}, knowledge_mode=s["knowledge_mode"])
             message = re.sub(NUTRITION_PLAN, "", message)
@@ -352,8 +393,16 @@ def build_graph():
                     workflow["invalid_fields"].append("goal")
         if s.get("auto_prepare") and not selection:
             preparation_started = time.perf_counter()
+            if store.thread_id is not None:
+                latest = store.latest_health_turn(s["sport"], s["knowledge_mode"]) if workflow["kind"] == "training" else {}
+                for item in (workflow, nutrition_task):
+                    exception_only(item, s["profile"], s["sessions"], s["message"], latest)
+                if workflow["kind"] == "training" and s["sessions"] and s["sessions"][0].get("pain", "none") != "none":
+                    workflow["reviewed_discomfort"] = True
             prepared = await prepare_recommendations(workflow, nutrition_task, profile=s["profile"],
                 sessions=s["sessions"], message=s["message"], provider=s["provider"])
+            if store.thread_id is not None and workflow["status"] == "ready":
+                turn["fixed_selection"] = True
             if prepared:
                 s["substeps"].append(trace("prepare_choices", preparation_started, "整理本次条件和待确认信息",
                     output=prepared, parent_span_id=s["span_id"]))
@@ -476,8 +525,9 @@ def build_graph():
             for key in ("workflow", "nutrition_workflow"):
                 if payload.get(key):
                     payload[key] = {k: v for k, v in payload[key].items() if k != "recommendation"}
-        payload["history"] = [{"message": run["message"], "answer": run["answer"]}
-                              for run in reversed(history[:6])]
+        payload["history"] = recent_pairs(history)
+        if not payload.get("workflow") and (digest := store.thread_digest(s["sport"], s["knowledge_mode"], s["message"])):
+            payload["earlier_turns"] = digest
         if s.get("tool_results"):
             payload["tool_results"] = s["tool_results"]
         topic = s.get("teaching_topic")
@@ -488,6 +538,8 @@ def build_graph():
                 "topic": topic, "evidence": s["evidence"],
                 "profile": {key: profile[key] for key in ("sport", "has_court", "has_partner", "level", "equipment")},
                 "answer_style": "teaching",
+                **({"history": payload["history"], "earlier_turns": payload.get("earlier_turns", [])}
+                   if store.thread_id is not None else {}),
             }
         utility = s.get("actions") and "plan" not in s["actions"] and (
             s.get("action") or "趋势" in s["message"] or any(tag in s["actions"] for tag in ("meal", "video"))
@@ -707,7 +759,11 @@ def build_graph():
     graph.add_edge(START, 'understand')
     graph.add_edge('understand', 'intent')
     graph.add_node("pause_for_tool", guarded("pause_for_tool", pause_for_tool))
-    graph.add_conditional_edges("intent", lambda s: "pause_for_tool" if s["intent"] == "training_record" and s["turn"]["record"] else "context", ["pause_for_tool", "context"])
+    graph.add_node("dialogue", guarded("generate", dialogue_node))
+    graph.add_edge("dialogue", END)
+    graph.add_conditional_edges("intent", lambda s: "dialogue" if s["turn"].get("dialogue") else (
+        "pause_for_tool" if s["intent"] == "training_record" and s["turn"]["record"] else "context"),
+        ["pause_for_tool", "context", "dialogue"])
     graph.add_edge("pause_for_tool", END)
     graph.add_conditional_edges("context", lambda s: "explain_draft" if s.get("draft_help") else "workflow",
                                 ["explain_draft", "workflow"])

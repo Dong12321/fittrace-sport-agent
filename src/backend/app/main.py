@@ -13,6 +13,7 @@ import time
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from .streaming import events
+from .threads import PAGE
 from fastapi.staticfiles import StaticFiles
 
 from project_paths import REPORTS, RUNS, SRC
@@ -118,8 +119,8 @@ def public_run(run):
     return result
 
 
-def scoped_state(db, full=False):
-    result=db.state()
+def scoped_state(db, full=False, *, runs=None):
+    result=db.state(runs=runs)
     if not full:
         result["runs"]=[public_run(r) for r in result["runs"]]
         result["active_plan"]=user_plan(result.get("active_plan"))
@@ -275,8 +276,47 @@ def health():
 
 
 @app.get("/api/state")
-def state(db=Depends(user_store),user=Depends(current_user)):
-    return dict(scoped_state(db),user=user)
+def state(db=Depends(user_store), user=Depends(current_user), *, thread_id: str | None = None,
+          knowledge_mode: KnowledgeMode = "rag"):
+    sport = db.profile()["sport"]
+    if thread_id is None:
+        # Clients predating multiple conversations must never get a merged transcript.
+        return dict(scoped_state(db, runs=db.legacy_history()), user=user)
+    threads = db.thread_list(sport, knowledge_mode)
+    if thread_id == "latest":
+        thread_id = threads[0]["id"] if threads else "new"
+    try:
+        db = db.in_thread(thread_id)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    runs = db.chat_history(sport, knowledge_mode, PAGE+1)
+    return dict(scoped_state(db, runs=runs[:PAGE]), user=user, threads=threads,
+                thread_id=db.thread_id, has_older=len(runs) > PAGE)
+
+
+@app.get("/api/threads/{identifier}/messages")
+def older_messages(identifier: str, before: str = Query(max_length=80),
+                   knowledge_mode: KnowledgeMode = "rag", db=Depends(user_store)):
+    try:
+        rows = db.in_thread(identifier).chat_history(db.profile()["sport"], knowledge_mode, PAGE+1, before)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(404, "找不到这段对话。") from exc
+    return {"runs": [public_run(r) for r in rows[:PAGE]], "has_older": len(rows) > PAGE}
+
+
+class RenameThread(StrictModel):
+    title: str = Field(min_length=1, max_length=60)
+    knowledge_mode: KnowledgeMode = "rag"
+
+
+@app.patch("/api/threads/{identifier}")
+def rename_thread(identifier: str, body: RenameThread, db=Depends(user_store)):
+    try:
+        return {"title": db.rename_thread(identifier, db.profile()["sport"], body.knowledge_mode, body.title)}
+    except KeyError as exc:
+        raise HTTPException(404, "找不到这段对话。") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.put("/api/profile")
@@ -340,6 +380,8 @@ def model_limits():
 
 async def execute_chat(request, db):
     try:
+        if request.thread_id is not None:
+            db = db.in_thread(request.thread_id)
         options = {"action": request.action}
         if request.auto_prepare:
             options["auto_prepare"] = True
@@ -359,6 +401,9 @@ async def execute_chat(request, db):
 @app.post("/api/chat/{run_id}/select")
 async def select_chat(run_id: str, body: Selection, db=Depends(user_store), user=Depends(current_user)):
     try:
+        parent = db.run(run_id)
+        if parent and parent.get("thread_id"):
+            db = db.in_thread(parent["thread_id"])
         with db.claim_selection(run_id, body.knowledge_mode) as source:
             if body.adjust:
                 draft = source.get("draft_plan")

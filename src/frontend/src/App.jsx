@@ -1,6 +1,7 @@
 import {FindMessage, TrainingStrip, Badge, Glyph, CourtLines, Week, CopyReply} from './CoachUI.jsx';
 import React,{useEffect,useRef,useState} from 'react';
-import {readingLines} from './readingLines.js';
+import Threads from './Threads.jsx';
+import {AnswerText} from './AnswerText.jsx';
 import {api,submitAuth,chatStream} from './api.js';
 import {citationText,documentTitle,sourceDocuments} from './citations.js';
 import {Records,Growth,Showcase} from './Training.jsx';
@@ -95,8 +96,6 @@ function ChatAnswer({message,onOpen}){
     {list(message.evidence).length>0&&<details className="reply-reading"><summary><Glyph name="book"/>参考资料 · {Math.min(3,sourceDocuments(message.evidence).length)}<Glyph name="down"/></summary>{sources}</details>}
     <CopyReply value={citationText(message.text,message.evidence)}/></>;
 }
-function InlineText({text}){return String(text).split(/(\*\*[^*]+\*\*)/g).map((part,i)=>part.startsWith('**')&&part.endsWith('**')?<strong key={i}>{part.slice(2,-2)}</strong>:part)}
-function AnswerText({text}){return <div className="answer-text">{readingLines(text).map((line,i)=>/^#{1,3} /.test(line)?<h3 key={i}><InlineText text={line.replace(/^#{1,3} /,'')}/></h3>:/^[-*] /.test(line)?<p className="answer-bullet" key={i}>• <InlineText text={line.slice(2)}/></p>:line.trim()?<p key={i}><InlineText text={line}/></p>:<div className="answer-gap" key={i}/>)}</div>}
 function MaterialModal({doc,onClose,onAsk,onOpen}){if(!doc)return null;return <div className="modal-backdrop" onClick={onClose}><section className="modal" role="dialog" aria-modal="true" aria-label="学习资料" onClick={e=>e.stopPropagation()}><div className="section-head"><span className="muted">资料详情</span><button aria-label="关闭资料" className="icon-button" onClick={onClose}>×</button></div><div className="tag-row"><span className="tag">{SPORTS[doc.sport]}</span><span className="tag">{doc.verified&&doc.review_status==="source_checked"?"已对照原文":"尚未经专业审核"}</span></div><h2>{doc.title}</h2><p className="muted">{list(doc.category).join(' / ')}</p>{doc.knowledge_mode==='wiki'&&<section className="wiki-page-meta">
   <p className="muted">Wiki · 第 {doc.revision} 版</p>
   {doc.revisions?.length>1&&<label>查看版本 <select value={doc.revision} onChange={event=>onOpen(doc.id,'wiki',Number(event.target.value))}>{doc.revisions.map(item=><option key={item.revision} value={item.revision}>第 {item.revision} 版 · {date(item.updated_at)}</option>)}</select></label>}
@@ -115,6 +114,11 @@ export default function App(){
    if(live && follow.current && box)box.scrollTop=box.scrollHeight;
  },[live]);
  const historyBox=useRef(null), jumpTarget=useRef(null);
+ const thread=useRef('latest'), inputs=useRef(new Map()), previousHeight=useRef(null);
+ function clearThreads(){
+   thread.current='latest';inputs.current.clear();replyTo.current='';
+   setDraft(null);setOpenId('');setText('');setMessages([]);setState(null);
+ }
  useEffect(()=>{
    function close(e){
      if(e.key!=='Escape'||e.isComposing||e.defaultPrevented)return;
@@ -129,8 +133,17 @@ export default function App(){
    return ()=>{document.removeEventListener('keydown',close)};
  },[drawer,doc,openId,busy]);
  const composerInput=useRef(null), planArea=useRef(null);const isAdminPath=location.pathname.startsWith('/admin');
- async function refresh(restore=false, mode=knowledgeMode){
-   const next=await api('/state');
+ async function refresh(restore=false, mode=knowledgeMode, target=thread.current){
+   const query=new URLSearchParams({thread_id:target,knowledge_mode:mode});
+   const next=await api('/state?'+query);
+   const userKey='fittrace-chat:'+next.user.id+':'+next.profile.sport+':'+mode;
+   if(target==='latest'){
+     let saved;
+     try{saved=sessionStorage.getItem(userKey)}catch{}
+     if(saved && saved!==next.thread_id && next.threads.some(t=>t.id===saved))return refresh(restore,mode,saved);
+   }
+   thread.current=next.thread_id;
+   try{sessionStorage.setItem(userKey,next.thread_id)}catch{}
    setState(next);
    setProfile({...emptyProfile,...next.profile});
    if(restore){
@@ -141,10 +154,15 @@ export default function App(){
    }
    return next;
  }
- async function initialize(){setLoading(true);setError('');try{const a=await api('/auth/me');setAuth(a);if(a.user){await refresh(true)}}catch(e){setError(e.message)}finally{setLoading(false)}}
+ async function initialize(){setLoading(true);setError('');try{const a=await api('/auth/me');setAuth(a);clearThreads();if(a.user){await refresh(true)}}catch(e){setError(e.message)}finally{setLoading(false)}}
  useEffect(()=>{initialize()},[]);useEffect(()=>{
    const box=historyBox.current;
    if(!box)return;
+   if(previousHeight.current!==null){
+     box.scrollTop+=box.scrollHeight-previousHeight.current;
+     previousHeight.current=null;
+     return;
+   }
    const last=box.querySelectorAll('.message.user');
    const node=jumpTarget.current==null ? last[last.length-1] : box.querySelector('[data-msg="'+jumpTarget.current+'"]');
    jumpTarget.current=null;
@@ -154,7 +172,7 @@ export default function App(){
    }
    if(node) box.scrollTop+=node.getBoundingClientRect().top-box.getBoundingClientRect().top-20;
  },[messages,tab,loading]);useEffect(()=>{if(notice){const id=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(id)}},[notice]);
- async function action(name,fn){setBusy(name);setError('');try{return await fn()}catch(e){setError(e.message);if(e.status===401){setDrawer('');setAuth({user:null});setState(null);setText('');setMessages([])}return null}finally{setBusy('')}}
+ async function action(name,fn){setBusy(name);setError('');try{return await fn()}catch(e){setError(e.message);if(e.status===401){setDrawer('');setAuth({user:null});clearThreads()}return null}finally{setBusy('')}}
  async function resolveTool(runId, decision, values={}) {
    await action('training-tool', async () => {
      await post(`/chat/${encodeURIComponent(runId)}/tool/${decision}`, values);
@@ -204,7 +222,7 @@ export default function App(){
    await action('chat',async()=>{
      let result;
      try{
-       result=await chatStream({message,auto_prepare:true,reply_to:replyTo.current,knowledge_mode:mode,action:quickAction},request.signal,(kind,data)=>{
+       result=await chatStream({message,thread_id:thread.current,auto_prepare:true,reply_to:replyTo.current,knowledge_mode:mode,action:quickAction},request.signal,(kind,data)=>{
          if(request.signal.aborted)return;
          if(kind==='delta'){
            partial+=data.text;
@@ -237,7 +255,7 @@ export default function App(){
  }
  function openGrowth(){setTab('profile');setSub('growth');window.scrollTo(0,0)}
  async function confirm(plan){await action('confirm',async()=>{await post(`/plans/${plan.id}/confirm`,{expected_version:plan.base_version??plan.version-1});setDraft(null);await refresh(true);setNotice('计划已采用，训练后回来记录实际完成情况。')})}
- async function switchSport(sport){if(sport===state.profile.sport)return;await action('sport',async()=>{await post('/profile/sport',{sport},'PUT');setDraft(null);setOpenId('');setText('');setSub('overview');await refresh(true)})}
+ async function switchSport(sport){if(sport===state.profile.sport)return;await action('sport',async()=>{await post('/profile/sport',{sport},'PUT');setDraft(null);setOpenId('');setText('');setSub('overview');await refresh(true,knowledgeMode,'latest')})}
  async function openDoc(id, mode=knowledgeMode, revision) {
    const version = revision ? `&revision=${revision}` : '';
    await action('material', async () => setDoc(await api(`/knowledge/${encodeURIComponent(id)}?mode=${mode}${version}`)));
@@ -277,7 +295,39 @@ export default function App(){
      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{backgroundColor:'#e2f2e6'},{backgroundColor:'transparent'}],{duration:1100});
    }
  }
- const recent=messages.map((m,i)=>({...m,i})).filter(m=>m.role==='user').reverse().slice(0,12);
+ const title=state?.threads?.find(t=>t.id===state.thread_id)?.title;
+ async function openThread(id){
+   if(busy || controller.current || picking.current)return;
+   if(id===thread.current){navigate('chat');return}
+   await action('thread',async()=>{
+     if(text)inputs.current.set(thread.current,text);
+     else inputs.current.delete(thread.current);
+     const next=await refresh(true,knowledgeMode,id);
+     setOpenId('');setText(inputs.current.get(next.thread_id)||'');
+     jumpTarget.current=null;follow.current=true;
+     navigate('chat');
+     if(window.matchMedia('(pointer: fine)').matches)
+       requestAnimationFrame(()=>composerInput.current?.focus({preventScroll:true}));
+   });
+ }
+ async function renameThread(id,title){
+   return action('rename',async()=>{
+     const updated=await post('/threads/'+id,{title,knowledge_mode:knowledgeMode},'PATCH');
+     setState(s=>({...s,threads:s.threads.map(t=>t.id===id?{...t,title:updated.title}:t)}));
+     return true;
+   });
+ }
+ async function loadMore(){
+   if(busy||!state?.has_older)return;
+   await action('older',async()=>{
+     const before=state.runs.at(-1).run_id;
+     const page=await api('/threads/'+thread.current+'/messages?'+new URLSearchParams({before,knowledge_mode:knowledgeMode}));
+     const next={...state,runs:[...state.runs,...page.runs],has_older:page.has_older};
+     const chat=conversationState(next,knowledgeMode);
+     previousHeight.current=historyBox.current?.scrollHeight??null;
+     setState(next);setDraft(chat.draft);setMessages(chat.messages);
+   });
+ }
  const links=NAV.map(([id,label])=><button type="button" key={id} aria-current={tab===id?'page':undefined} className={tab===id?'active':''} aria-label={label} onClick={()=>navigate(id)}><Glyph name={id}/><strong>{label}</strong></button>);
  return <div className={'app-shell studio '+(folded?'slim ':'')+(drawer?'show-'+drawer:'')}>
    {drawer&&<button className="scrim" aria-label="收起侧栏" onClick={()=>setDrawer('')}/>}
@@ -285,15 +335,12 @@ export default function App(){
      <div className="identity"><Brand/>
        <button className="rail-close" onClick={()=>setDrawer('')} aria-label="收起菜单"><Glyph name="close"/></button></div>
      <nav aria-label="训练功能">{links}</nav>
-     <div className="recent">
-       <div className="recent-head">最近提问</div>
-       {recent.map(m=><button key={m.i} title={m.text} onClick={()=>jumpTo(m.i)}><Glyph name="history"/><span>{m.text}</span></button>)}
-       {!recent.length&&<p>开始对话后，在这里回看提问。</p>}
-     </div>
+     <Threads key={auth.user.id+sport} items={list(state?.threads)} current={state?.thread_id}
+       busy={!!busy} open={openThread} rename={renameThread}/>
      <div className="sidebar-bottom">
        {auth.user.role==='admin'&&<a className="admin-entry" href="/admin"><Glyph name="tune"/>管理工作台</a>}
        <div className="account"><span className="avatar">{(p.name||auth.user.username).slice(0,1)}</span>
-       <div><strong>{p.name||auth.user.username}</strong><small>{auth.user.username}</small></div><button className="icon-button" aria-label="退出登录" onClick={()=>action('logout',async()=>{await post('/auth/logout',{});setDrawer('');setAuth({user:null});setState(null);setText('');setMessages([])})}><Icon name="exit"/></button></div>
+       <div><strong>{p.name||auth.user.username}</strong><small>{auth.user.username}</small></div><button className="icon-button" aria-label="退出登录" onClick={()=>action('logout',async()=>{await post('/auth/logout',{});setDrawer('');setAuth({user:null});clearThreads()})}><Icon name="exit"/></button></div>
      </div>
    </aside>
    <nav className="mobile-tabs" aria-label="手机导航">{links}</nav>
@@ -301,18 +348,21 @@ export default function App(){
      <header className="topbar">
        <div className="top-title">
          <button aria-label="切换导航栏" className="rail-toggle" onClick={()=>window.matchMedia('(max-width: 960px)').matches?setDrawer('nav'):setFolded(v=>!v)}><Glyph name="switch"/></button>
-         <strong>{tab==='chat'?'教练对话':NAV.find(n=>n[0]===tab)?.[1]}</strong>
+         <strong title={tab==='chat'?title:undefined}>{tab==='chat'?(title||'新对话'):NAV.find(n=>n[0]===tab)?.[1]}</strong>
        </div>
        <div className="sport-controls">
          <div className="sport-tabs" role="group" aria-label="当前项目">{Object.entries(SPORTS).map(([v,l])=><button disabled={!!busy} aria-pressed={sport===v} key={v} onClick={()=>switchSport(v)}><Glyph name={v}/>{l}</button>)}</div>
          <label className="sport-switch"><select aria-label="切换运动项目" value={sport} disabled={!!busy} onChange={e=>switchSport(e.target.value)}>{Object.entries(SPORTS).map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label>
+         {tab==='chat'&&<button className="mobile-new" disabled={!!busy} aria-label="新建对话" onClick={()=>openThread('new')}><Glyph name="edit"/></button>}
          {tab==='chat'&&<button aria-label="查看训练概览" className="open-context" onClick={()=>setDrawer('context')}><Glyph name="records"/></button>}
        </div>
      </header><div className={`page ${tab==='chat'?'chat-page':''}`}><Alert error={error}/>{notice&&<div className="notice" role="status">✓ {notice}</div>}
- {tab==='chat'&&<><div className="conversation-layout"><section className="panel conversation"><div className="conversation-head">{messages.length?<FindMessage key={sport} messages={messages} onJump={jumpTo}/>:<h1><Badge/>循练教练</h1>}</div><div ref={historyBox} onScroll={e=>{const b=e.currentTarget;follow.current=b.scrollHeight-b.clientHeight-b.scrollTop<72}} className={messages.length?"chat-history":"chat-history first-chat"} aria-live="polite">{!messages.length&&<div className="welcome chat-welcome">
-  <div className="chat-cover"><h2>今天想练什么？</h2><p>{SPORTS[sport]} · {LEVELS[p.level]}</p></div>
+ {tab==='chat'&&<><div className="conversation-layout"><section className="panel conversation"><div className="conversation-head">{messages.length?<FindMessage key={state?.thread_id} messages={messages} onJump={jumpTo}/>:<h1><Badge/>循练教练</h1>}</div><div ref={historyBox} onScroll={e=>{const b=e.currentTarget;follow.current=b.scrollHeight-b.clientHeight-b.scrollTop<72}} className={messages.length?"chat-history":"chat-history first-chat"} aria-live="polite">
+ {state?.has_older && <button className="older" disabled={!!busy} onClick={loadMore}>查看更早消息</button>}
+ {!messages.length&&<div className="welcome chat-welcome">
+  <div className="chat-cover"><h2>今天想聊什么？</h2><p>{SPORTS[sport]} · {LEVELS[p.level]}</p></div>
   <div className="prompts">{prompts.map(question=><button disabled={!!busy} key={question} onClick={()=>send(question)}>{question}</button>)}</div>
-</div>}{messages.map((m,i)=>hasBody(m)&&<article data-msg={i} className={`message ${m.role}`} key={i}><div>{m.role==='agent'&&<div className="author"><Badge/>循练教练</div>}{m.note?<>{m.text&&<AnswerText text={m.text}/>}<div className="stream-note">{m.note}<button className="text-link" disabled={!!busy} onClick={()=>preset(m.retry)}>放回输入框</button></div></>:m.role==='agent'?<>
+</div>}{messages.map((m,i)=>hasBody(m)&&<article data-msg={i} className={`message ${m.role}`} key={m.runId || state?.thread_id + i}><div>{m.role==='agent'&&<div className="author"><Badge/>循练教练</div>}{m.note?<>{m.text&&<AnswerText text={m.text}/>}<div className="stream-note">{m.note}<button className="text-link" disabled={!!busy} onClick={()=>preset(m.retry)}>放回输入框</button></div></>:m.role==='agent'?<>
       <TaskSummary tasks={m.interaction ? m.tasks?.filter(t=>t.status!=='waiting_information') : m.tasks}/>
       {!(m.draftId && m.draftId===active?.id) && (m.text || m.evidence?.length>0)&&<ChatAnswer message={m} onOpen={openDoc}/>}
       <ReplyTools message={m} draft={active} confirm={confirm} send={send} busy={!!busy}
@@ -334,7 +384,7 @@ export default function App(){
   <button type="button" disabled={!!busy} onClick={()=>send('帮我找'+videoTopic+'的教学视频',knowledgeMode,'video')}><Glyph name="video"/>找教学视频</button>
 </div>}<form className="composer" onSubmit={e=>{e.preventDefault();send()}}><textarea ref={composerInput} value={text} onFocus={()=>{
    if(window.matchMedia('(pointer: coarse)').matches && busy!=='selection' && busy!=='training-tool')setOpenId('');
- }} onChange={e=>setText(e.target.value)} aria-label="给循练发消息" placeholder="问动作、聊计划，或分享训练感受…" rows={2} maxLength={4000} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/><div><small className="composer-shortcuts"><kbd>Enter</kbd> 发送 <span><kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span></small>{live?<button type="button" className="stop-stream" onClick={()=>controller.current?.abort()}><span/>停止生成</button>:<button aria-label="发送消息" disabled={!text.trim()||!!busy}><Icon name="send"/></button>}</div></form><p className="chat-disclaimer">训练建议仅供参考，请结合自身状态调整。</p></div></section>
+ }} onChange={e=>setText(e.target.value)} aria-label="给循练发消息" placeholder="问动作、聊计划，或分享训练感受…" rows={2} maxLength={4000} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/><div><small className="composer-shortcuts"><kbd>Enter</kbd> 发送 <span><kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span></small>{live?<button type="button" aria-label="停止生成" title="停止生成" className="stop-stream" onClick={()=>controller.current?.abort()}><span/>停止生成</button>:<button aria-label="发送消息" disabled={!text.trim()||!!busy}><Icon name="send"/></button>}</div></form><p className="chat-disclaimer">训练建议仅供参考，请结合自身状态调整。</p></div></section>
  <aside className="context-column">
    <div className="context-top"><strong>训练概览</strong><button className="rail-close" aria-label="收起训练概览" onClick={()=>setDrawer('')}><Glyph name="close"/></button></div><section className="panel compact-card profile-summary"><CourtLines sport={sport}/><div className="section-head"><h3>{SPORTS[sport]}档案</h3><button className="text-link" aria-label="编辑档案" onClick={()=>navigate('profile')}><Glyph name="edit"/></button></div><strong>{p.goal}</strong><div className="mini-stats"><span><b>{p.available_minutes}</b> 分钟 / 次</span><span><b>{p.days_per_week}</b> 天 / 周</span></div><div className="tag-row"><span className="tag">{LEVELS[p.level]}</span><span className="tag">{p.has_court?'有训练场地':'暂无专项场地'}</span></div></section><div ref={planArea}><Plan plan={active} onConfirm={confirm} busy={!!busy} onStart={()=>{setDrawer('');send('根据我的训练条件，帮我拟一份下一次训练计划。',knowledgeMode,'plan')}}/></div>
  <Week sessions={state?.sessions} sport={sport} onRecords={()=>navigate('records')}/></aside></div></>}

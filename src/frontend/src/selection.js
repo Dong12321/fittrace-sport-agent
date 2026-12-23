@@ -44,7 +44,7 @@ export function promptStep(spec, view, index, values, showFoods) {
   const current = quick ? steps[position] || [] : fields;
   const only = quick && current.length === 1 ? current[0] : null;
   const direct = only && (only.key === 'injury_status' || (only.key === 'restrictions' && !showFoods)) ? only.key : '';
-  const title = direct === 'injury_status' ? '现在有伤痛或医嘱限制吗？'
+  const title = direct === 'injury_status' ? '目前有不适或医嘱限制吗？'
     : direct === 'restrictions' ? '有食物过敏或忌口吗？'
     : only?.key === 'restrictions' ? '有哪些过敏或忌口？'
     : only?.key === 'activity' ? '平时的活动量怎么样？'

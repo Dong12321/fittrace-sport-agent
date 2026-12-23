@@ -45,3 +45,13 @@
 button.text-action { flex: none; display: inline-block; color: #175944; background: transparent; line-height: 2.3;
   margin: 0; padding: 0; font-size: 26rpx; align-self: flex-start; }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+.thread-bar { display:flex; align-items:center; padding:16rpx 26rpx; gap:12rpx; border-bottom:1rpx solid #dfebe4; }
+.thread-bar picker { flex:1; min-width:0; }
+.thread-name { font-size:30rpx; font-weight:600; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.thread-bar button { margin:0; background:#edf5f1; color:#145237; }
+.response .part { margin:14rpx 0; line-height:1.8; font-size:30rpx; word-break:break-all; }
+.response .subtitle-line { margin-top:24rpx; font-size:33rpx; font-weight:650; color:#163929; }
+.response .emphasis { font-weight:650; color:#164332; }
+.response .quote { padding-left:20rpx; border-left:6rpx solid #abcdbb; color:#526a5c; }
+.response .table-line { font-size:27rpx; padding:12rpx; margin:0; border-bottom:1rpx solid #e3eee7; }

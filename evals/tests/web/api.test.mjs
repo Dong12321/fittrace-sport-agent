@@ -286,3 +286,25 @@ test('a later message retires the prompt and old call to action but preserves ot
   assert.deepEqual(messages[1].tasks,[{kind:'meal',status:'ok'}]);
   assert.equal(messages[1].toolResults.length,1);
 });
+
+test('a stale cached list cannot project another conversation into the active thread', () => {
+  const state = {profile:{sport:'fitness'}, thread_id:'a', runs:[
+    {sport:'fitness',thread_id:'b',run_id:'other',message:'别的对话',interaction:{type:'form'}},
+    {sport:'fitness',thread_id:'a',run_id:'head',message:'现在的问题',answer:'回答'},
+    {sport:'fitness',run_id:'legacy',message:'过去的对话'},
+  ]};
+  const chat=conversationState(state,'rag');
+  assert.equal(chat.messages.length,2);
+  assert.equal(chat.replyTo,'head');
+  assert.equal(chat.messages[0].text,'现在的问题');
+  assert.equal(chat.messages[1].interaction,undefined);
+  assert.equal(conversationState({...state,thread_id:'legacy'},'rag').replyTo,'legacy');
+});
+
+test('a new safety message retires adoption controls from earlier drafts',()=>{
+  const state={profile:{sport:'fitness'},runs:[
+    {sport:'fitness', run_id:'s',intent:'safety',answer:'先暂停'},
+    {sport:'fitness', run_id:'p', draft_plan:{id:'p1',base_version:0}},
+  ]};
+  assert.equal(conversationState(state,'rag').draft,null);
+});

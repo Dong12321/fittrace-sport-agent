@@ -18,10 +18,16 @@
         </view>
 </template>
 <view class="coach-page">
+  <view class="thread-bar" wx:if="{{connected}}">
+    <picker mode="selector" disabled="{{busy || !threads.length}}" range="{{threads}}" range-key="title" bindchange="switchChat">
+      <view class="thread-name">{{threadTitle}} {{threads.length ? '⌄' : ''}}</view>
+    </picker>
+    <button size="mini" disabled="{{busy}}" bindtap="newChat">＋ 新对话</button>
+  </view>
   <scroll-view class="chat-history" scroll-y="true" scroll-into-view="{{scrollTarget}}" scroll-with-animation="true"
     refresher-enabled="{{connected}}" refresher-triggered="{{pulling}}" bindrefresherrefresh="pullHistory">
     <view class="chat-contents">
-  <view class="title">今天，怎么练？</view>
+  <view class="title">今天想聊什么？</view>
   <view class="subtitle">学一个动作，安排训练，或聊聊最近的变化。</view>
   <view wx:if="{{!connected}}" class="card"><view class="heading">先登录你的账号</view><view class="muted">网页和小程序共用同一份档案、计划和记录。</view><button class="primary" bindtap="connect">去登录</button></view>
   <block wx:else>
@@ -31,7 +37,11 @@
     <view wx:for="{{runs}}" wx:key="run_id" class="card" id="answer-{{item.run_id}}">
       <block wx:if="{{item.message}}"><view class="muted">我 · {{item.dateText}}</view><view class="body">{{item.message}}</view><view class="hr"/></block>
       <view class="heading" wx:if="{{item.answer || item.draft_plan || item.tools.length || item.interaction.type === 'form'}}">循练</view>
-      <text wx:if="{{item.answer && (!item.draft_plan || item.tasks.length > 1)}}" class="body" user-select="true">{{item.answer}}</text>
+      <view wx:if="{{item.answer && (!item.draft_plan || item.tasks.length > 1)}}" class="response">
+        <view wx:for="{{item.paragraphs}}" wx:for-item="para" wx:key="index" class="part {{para.style}}">
+          <text wx:for="{{para.parts}}" wx:for-item="span" wx:key="index" class="{{span.bold ? 'emphasis' : ''}}" user-select="true">{{span.text}}</text>
+        </view>
+      </view>
       <view wx:if="{{item.showSheet && item.interaction.type === 'form'}}" class="context">
         <block wx:if="{{item.interaction.recommendation}}">
           <text class="badge">{{item.interaction.recommendation.model ? 'AI 建议' : '本次安排'}}</text>
@@ -120,8 +130,8 @@
         </block>
         </scroll-view>
         <view wx:if="{{sheet.direct}}" class="pick-row direct">
-          <button class="pick" loading="{{busy}}" disabled="{{busy || changing}}" bindtap="submitPicks" data-step="{{sheet.index}}" data-option="0">{{sheet.direct === 'injury_status' ? (sheet.next ? '无伤痛' : '无伤痛，生成计划') : (sheet.next ? '无过敏、无忌口' : (sheet.submit === '生成训练和饮食计划' ? '没有，生成方案' : '没有，生成三餐'))}}</button>
-          <button wx:if="{{sheet.direct === 'injury_status'}}" class="pick" disabled="{{busy || changing}}" bindtap="submitPicks" data-step="{{sheet.index}}" data-option="1">有伤痛或医嘱限制</button>
+          <button class="pick" loading="{{busy}}" disabled="{{busy || changing}}" bindtap="submitPicks" data-step="{{sheet.index}}" data-option="0">{{sheet.direct === 'injury_status' ? (sheet.next ? '无不适或限制' : '没有，继续生成') : (sheet.next ? '无过敏、无忌口' : (sheet.submit === '生成训练和饮食计划' ? '没有，生成方案' : '没有，生成三餐'))}}</button>
+          <button wx:if="{{sheet.direct === 'injury_status'}}" class="pick" disabled="{{busy || changing}}" bindtap="submitPicks" data-step="{{sheet.index}}" data-option="1">有不适或限制</button>
           <button wx:else class="pick" disabled="{{busy || changing}}" bindtap="changeView" data-view="food">有过敏或忌口</button>
         </view>
         <button wx:if="{{sheet.refine}}" class="text-action" bindtap="changeView" data-view="full">按身体数据细化 ›</button>

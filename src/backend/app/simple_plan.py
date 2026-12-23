@@ -9,6 +9,9 @@ def asks_again(result, workflow):
     text = result.get("answer") or ""
     if re.search(r"医生|就医|医疗|危险|建议暂停|暂不适合|不宜|禁忌|症状|不能为|现实伤痛|急性", text):
         return False
+    if workflow.get("conservative") and re.search(
+            r"(?:请|先|需要|确认|告知|有没有|是否).{0,16}(?:伤痛|伤病|受伤|不适)|(?:伤痛|伤病|受伤|不适).{0,10}[?？吗]", text):
+        return True
     return bool(re.search(
         r"(?:告诉|需要你|还需|请|先|补充|确认|提供|哪些|是否有|有没有).{0,22}(?:器材|器械|场地|搭档|训练目标|时长)"
         r"|(?:器材|器械|场地|搭档|训练目标|时长).{0,16}(?:哪些|什么|多久|吗|[?？])", text))
@@ -17,7 +20,7 @@ def asks_again(result, workflow):
 def no_gear_plan(profile, workflow, sessions):
     """A single short practice, never a rehabilitation prescription or automatic activation."""
     health = profile.get("injury_status", "")
-    if not re.fullmatch(r"(?:无伤痛|无伤病|没有伤痛|无不适|身体无不适|无)(?:（用户自述）)?", health):
+    if not (workflow.get("conservative") and not health) and not re.fullmatch(r"(?:无伤痛|无伤病|没有伤痛|无不适|身体无不适|无)(?:（用户自述）)?", health):
         return None
     if sessions and sessions[0].get("pain", "none") != "none":
         return None

@@ -2,13 +2,15 @@
 export function conversationState(state, mode) {
   const sport = state.profile.sport;
   const allRuns = Array.isArray(state.runs) ? state.runs : [];
-  const runs = allRuns.filter(r => r.sport === sport && (r.knowledge_mode || 'rag') === mode
+  const runs = allRuns.filter(r => r.sport === sport
+    && (!state.thread_id || (r.thread_id || 'legacy') === state.thread_id)
+    && (r.knowledge_mode || 'rag') === mode
     && !(r.continuation_of && r.status === 'failed'));
   const answered = new Set(runs.map(r => r.continuation_of).filter(Boolean));
   const ids = new Set(runs.map(r => r.run_id));
   const revised = new Set(runs.map(r => r.draft_plan?.revision_of).filter(Boolean));
   const active = state.active_plan?.sport === sport ? state.active_plan : null;
-  const lastPlan = runs.find(r => r.draft_plan || r.intent === 'cancel_draft' || r.applied_plan_id
+  const lastPlan = runs.find(r => r.draft_plan || r.intent === 'safety' || r.intent === 'cancel_draft' || r.applied_plan_id
     || (r.workflow?.kind === 'training' && r.workflow.status === 'waiting_information'));
   const candidate = lastPlan?.draft_plan;
   const draft = candidate?.base_version === (active?.version ?? 0)

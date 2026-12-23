@@ -388,3 +388,26 @@ test('plan adoption is a separate decision above the input and cancellation writ
   assert.deepEqual(calls,[['/plans/p1/confirm',{expected_version:2}]]);
   assert.equal(p.data.adoption,null);
 });
+
+test('thread picker scopes messages and preserves structured answer text', async()=>{
+  const posts=[];
+  const api={token:()=> 'a', async call(url,options){
+    if(url==='/state') {
+      const id=options.data.thread_id==='latest'?'a':options.data.thread_id;
+      return {profile:{sport:'basketball'},active_plan:null,thread_id:id,threads:[{id:'a',title:'投篮'},{id:'b',title:'比赛'}],
+        runs:[{run_id:'head-'+id,thread_id:id,sport:'basketball',message:'话题'+id,answer:'## 要点\n\n- **观察**落点'}]};
+    }
+    posts.push(clone(options.data));
+    return {run_id:'r2',thread_id:'b',sport:'basketball',answer:'好的'};
+  }};
+  const p=page('pages/chat/index.js',api);
+  await p.refresh();
+  assert.equal(p.data.threadTitle,'投篮');
+  assert.equal(p.data.runs[0].paragraphs[0].style,'subtitle-line');
+  assert(p.data.runs[0].paragraphs[1].parts.some(s=>s.bold&&s.text==='观察'));
+  await p.switchChat({detail:{value:1}});
+  assert.equal(p.data.runs[0].message,'话题b');
+  await p.send('再说一下');
+  assert.equal(posts[0].thread_id,'b');
+  assert.equal(posts[0].reply_to,'head-b');
+});

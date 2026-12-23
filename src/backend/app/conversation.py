@@ -3,7 +3,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from .function_tools import ACTIONS, TOPICS, SPORTS, meal_targets, requested_actions, requested_days
-from .intent import requests_training_write
+from .intent import reported_effort, requests_training_write
 from .record_details import metric_summary
 from .coaching_workflow import NUTRITION_PLAN, _normalize_time
 from .models import Profile
@@ -113,7 +113,10 @@ def analyze(message, history, sport, shortcut=None):
     for part in parts:
         if re.search(NON_PERSONAL, part) or re.search(r"(?:不用|不要|别|无需)(?:再|帮我)?(?:查|看|读|提|显示)", part):
             continue
-        question = re.search(QUERY, part) or re.fullmatch(r"我的?(?:可用|训练|个人)?(?:" + PROFILE_WORDS + r")", part)
+        # In "我没什么目标", 什么 belongs to a negative statement. Keep actual
+        # questions such as "有没有什么忌口" and other clauses in the same message.
+        query_text = re.sub(r"(?<!有)没(?:有)?(?:啥|什么)", "", part)
+        question = re.search(QUERY, query_text) or re.fullmatch(r"我的?(?:可用|训练|个人)?(?:" + PROFILE_WORDS + r")", part)
         before = len(reads)
         if re.search(r"胜率|胜负|命中率|投篮数据|投篮表现|赢了几|赢了多少|投中了几", part) and re.search(
                 r"我|最近|上次|这几次|查|看|如何|改善|表现|多少|几成", part) and not re.search(r"如何提高|怎么提高|怎么计算|如何计算", part):
@@ -170,7 +173,12 @@ def analyze(message, history, sport, shortcut=None):
                    and not re.search("不要|别照|不想|上次吃", message))
     repeat |= bool(re.search(r"结合上次.{0,5}训练.{0,8}(?:给个建议|再来|安排)", message))
     # Negation and past tense in a history question should not suppress a separate plan.
-    informal = any(SPOKEN_PLAN.search(p) and not re.search(
+    # In a record, the stated duration belongs to the completed session. Preserve
+    # independent requests about the next session, even when both use minutes.
+    logging = requests_training_write(message) or reported_effort(message)
+    informal = any(SPOKEN_PLAN.search(p)
+        and (not logging or re.search(r"下次|下一次|明天|后天|安排|改成|改为|计划|想练", p))
+        and not re.search(
         r"练了|练过|(?:训练|练习).{0,5}(?:可以吗|好吗|有什么用|够吗)|怎么|如何|应该|曾经|上次|上回|昨天|别练|不练|不想练", p)
         for p in parts)
     if any(re.fullmatch(r"(?:请|给我|帮我)*(?:安排|排)(?:一下|下|个练习)[吧呢]?", p) for p in parts):

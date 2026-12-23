@@ -5,4 +5,5 @@ import './styles.css';
 import './mobile.css';
 import './studio.css';
 import './selection.css';
+import './chat.css';
 createRoot(document.getElementById('root')).render(<App/>);

@@ -23,7 +23,7 @@ GOALS = {
     "nutrition": ["均衡搭配", "保持体重", "减脂", "增肌", "保持体能"],
 }
 LABELS = {
-    "goal": "本次目标", "equipment": "这次能用什么？", "injury_status": "现在有伤痛或医嘱限制吗？",
+    "goal": "本次目标", "equipment": "这次能用什么？", "injury_status": "目前有不适或医嘱限制吗？",
     "age": "年龄", "weight_kg": "体重", "height_cm": "身高", "activity": "日常活动量",
     "restrictions": "过敏和忌口", "taste": "饮食偏好", "available_minutes": "每次可用时间",
     "days_per_week": "每周训练天数", "has_court": "训练场地", "has_partner": "搭档",
@@ -193,6 +193,8 @@ def describe(run):
         name = "训练和饮食" if len(tasks) > 1 else "训练" if training else "饮食"
         suggestion = _recommendation(tasks, sport)
         context = "。".join(text for task in tasks for text in task.get("invalid", []))
+        if not context and training and training.get("check_reason"):
+            context = training["check_reason"]
         if not context and training and training.get("return_context"):
             context = "先找回动作感觉，之前的负重只作参考。"
         return {**({"recommendation": suggestion} if suggestion else {}), "context": context,

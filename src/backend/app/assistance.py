@@ -1,5 +1,6 @@
 """Let the coach choose a session design. Only the user can attest to personal facts."""
 import asyncio
+from datetime import datetime, timezone, timedelta
 import re
 from decimal import Decimal
 
@@ -42,6 +43,60 @@ def normalize_measurements(message):
         return f"{value}岁"
     message = re.sub(r"身高\s*(?:是|为|[:：])?\s*([一二])米([零一二三四五六七八九])([零一二三四五六七八九])?(?!十)", height, message)
     return re.sub(r"(?<![百十])([一二两三四五六七八九]?)十([一二三四五六七八九]?)岁", age, message)
+
+
+CLEAR = re.compile(r"(?:(?:目前|现在)?(?:没有|没|无|暂无|没有任何)(?:伤痛|伤病|受伤|不适|疼痛|身体不适|医嘱限制|训练限制)?"
+                   r"(?:[、，,和或 ]*(?:没有|无)?(?:伤痛|伤病|不适|医嘱限制|训练限制))?|正常|健康)(?:（用户自述）)?[。！ ]*")
+
+
+def exception_only(w, profile, sessions, message, latest):
+    """Unknown is not affirmative clearance. Offer a conservative first draft without inventing facts."""
+    if not w or w.get("status") not in ("ready", "waiting_information"):
+        return
+    if w["kind"] == "nutrition":
+        if ("restrictions" in w["missing"] and not PERSONAL.search(message)
+                and not w.get("invalid_fields") and not re.search(r"过敏|忌口|未成年|中学生|小学生|儿童|青少年|孕期|哺乳期", message)):
+            w["missing"].remove("restrictions")
+            w["general_menu"] = True
+            w["effective_message"] += "\n仅提供通用搭配，未说明忌口，不推断没有过敏。"
+    else:
+        key = "injury_status"
+        saved = profile.get(key, "").strip()
+        prior = (latest.get("context_snapshot") or {}).get("profile", {})
+        check = latest.get("intent") == "safety"
+        last = sessions[0] if sessions else {}
+        pain = last.get("pain", "none") != "none"
+        # A fresh answer can resolve a warning in this conversation only. A changed
+        # profile, newer discomfort record or new symptom invalidates that answer.
+        fresh = (latest and not check and prior.get(key) == saved
+                 and CLEAR.fullmatch((latest.get("workflow") or {}).get("collected", {}).get(key, ""))
+                 and latest["created_at"] > (last.get("created_at") or "")
+                 and datetime.fromisoformat(latest["created_at"]) > datetime.now(timezone.utc) - timedelta(days=1))
+        explicit = (w["sources"].get(key) == "user_message" and CLEAR.fullmatch(w["collected"].get(key, ""))
+                    and re.search(r"无伤痛|无伤病|没有伤痛|没有受伤|没有伤病|没有疼痛|身体无不适", message))
+        conflict = check or pain or (saved and not CLEAR.fullmatch(saved))
+        if key in w["invalid_fields"] or (conflict and not explicit and not fresh):
+            w["collected"].pop(key, None)
+            w["profile_overlay"].pop(key, None)
+            w["sources"].pop(key, None)
+            if key not in w["missing"]:
+                w["missing"].append(key)
+            w["check_reason"] = ("之前提到过身体不适或限制，请确认现在的情况。" if conflict
+                                 else "刚才的身体情况不够明确，请确认一下。")
+        elif fresh and not explicit and conflict:
+            w["collected"][key] = w["profile_overlay"][key] = latest["workflow"]["collected"][key]
+            w["sources"][key] = "conversation"
+            w["missing"] = [k for k in w["missing"] if k != key]
+        elif key in w["missing"]:
+            w["missing"].remove(key)
+            w["effective_message"] += "\n未提及伤病，按低强度普通活动拟稿。不要假设健康状况，不追问或建议加重。"
+            w["conservative"] = True
+    w["questions"] = []
+    if not w["missing"] and not w.get("invalid"):
+        w["status"] = "ready"
+        w.pop("answer", None)
+    elif w["missing"]:
+        w["status"] = "waiting_information"
 
 
 def _needs(w):

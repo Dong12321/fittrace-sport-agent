@@ -72,6 +72,14 @@ def requests_training_write(text):
                 or re.search(r"把[^，。；,;！!]{0,28}(?:训练|练习|比赛|打球|分钟)[^，。；,;！!]{0,12}存下来", text))
 
 
+def reported_effort(text):
+    """A duration followed by an actual effort rating is feedback, never permission to log."""
+    return bool(re.search(
+        r"(?:^|刚刚|刚才|今天|本次|这次|昨天|已经)(?:训练|练习|运动|练)了?\s*"
+        r"(?:[一二两三四五六七八九十百\d]+\s*分钟|半小时)[，,。；; ]*(?:主观难度|难度|体感|RPE)"
+        r"\s*(?:是|为|[:：])?\s*[一二三四五六七八九十\d]", text, re.I))
+
+
 def _draft_response(text):
     """Handle explicit decisions on a draft before words like 安排 start a new one."""
     item = r"(?:训练计划|计划|安排|课表|草稿|方案|[这那]一?版|[本这上]次的?(?:修改|调整))"
@@ -97,8 +105,10 @@ def classify_by_rules(message):
     symptoms = re.sub(r"(?:没有|并无|无)(?:肩膀?|手腕|脚踝|膝盖?|腰|颈|头|背)(?:酸)?(?:痛|疼)", "", symptoms)
     symptoms = re.sub(r"(?:如何|怎么|怎样)(?:才能|可以)?(?:降低|减少)[^，。；,;！？!?]{0,10}?(?:受伤|扭伤|拉伤)风险", "", symptoms)
     symptoms = re.sub(rf"(?:如何|怎么|怎样|想(?:知道)?(?:如何|怎么|怎样)?|为了)(?:才能|可以)?(?:避免|预防|防止)[^，。；,;！？!?]{{0,8}}?(?:{symptom_terms})", "", symptoms)
+    symptoms = re.sub(r"(?:没(?:有)?|并无|无)(?:生病|发热|发烧|感冒|医嘱限制|身体不适)", "", symptoms)
     if re.search(r"疼|痛|肿|受伤|头晕|胸闷|喘不上气|眼前发黑|不能承重|没法承重|刺痛|麻木|崴(?:了|脚)|扭伤|拉伤|"
-                 r"术后|伤后康复|医(?:生|嘱).{0,8}(?:禁止|不让|避免|不能|暂停)", symptoms):
+                 r"术后|伤后康复|医(?:生|嘱).{0,8}(?:禁止|不让|避免|不能|暂停)|"
+                 r"(?<!无)(?<!没)(?<!没有)(?:正在生病|生病了|身体不舒服|(?:今天|有点|我|现在|感觉)不舒服|(?:我|今天|目前|现在)(?:还在|有点)?(?:生病|感冒|发热)|发烧|发热了|感冒了|身体不适|有伤病|伤还没好|有医嘱限制)", symptoms):
         adjustment = asks_for_revision(text) or re.search(r"(?:下次|训练|计划).{0,8}(?:调轻|调低|降低强度)", text)
         return _result("safety", 0.99, "rules-v2", ["plan_adjust"] if adjustment else [], "rule:safety")
     if only_learning(text) and declines_plan(text) and not re.search(r"取消|撤回|撤掉|不采用|不确认", text):
@@ -113,7 +123,7 @@ def classify_by_rules(message):
     reports_session = bool(re.search(r"(?:练了|训练了)\s*\d+|(?:记录|打卡)(?:一下)?(?:我|今天|昨天|本次|这次|刚才)|(?:刚|已经)(?:练完|打完)", text))
     reports_session |= bool(re.search(r"(?:刚才|今天|刚刚|刚|昨天).{0,6}打了[一二两三四五六七八九十\d]+局|(?:练习|训练|比赛)结束了", text))
     requests_record = requests_training_write(text)
-    recording = reports_session or finished_focus(text) or (requests_record and not asks_logging)
+    recording = reports_session or reported_effort(text) or finished_focus(text) or (requests_record and not asks_logging)
     personal_metric = re.search(r"(?:我|这几次|最近|上次|这周|本周|过去).{0,15}(?:胜率|命中率|投篮数据|胜负)", text)
     if not recording and only_learning(text) and not personal_metric:
         return _result("sport_qa", 0.97, "rules-v2", matched_id="rule:planning_help")

@@ -47,7 +47,7 @@ function refreshSheet(sheet) {
   const page = sheet.compact ? pages[index] || [] : fields;
   const only = sheet.compact && page.length === 1 && page[0];
   const direct = only && (only.key === 'injury_status' || (only.key === 'restrictions' && !sheet.foodChoices)) ? only.key : '';
-  const heading = direct === 'injury_status' ? '现在有伤痛或医嘱限制吗？'
+  const heading = direct === 'injury_status' ? '目前有不适或医嘱限制吗？'
     : direct === 'restrictions' ? '有食物过敏或忌口吗？'
     : only && only.key === 'restrictions' ? '有哪些过敏或忌口？'
     : only && only.key === 'activity' ? '平时的活动量怎么样？'
@@ -143,3 +143,18 @@ function visibleRuns(runs) {
   return views.reverse();
 }
 module.exports = { makeSheet, change, visibleRuns, switchView, refreshSheet, advance };
+
+// Use text nodes only. Streaming and saved replies may contain Markdown.
+module.exports.paragraphs = function paragraphs(answer) {
+  return String(answer || '').split(/\r?\n/).filter(s => s.trim() && !/^\s*\|?[\s:|-]*-{3}[\s:|-]*$/.test(s)).map(line => {
+    const style = /^#{1,6}\s/.test(line) ? 'subtitle-line' : /^>/.test(line) ? 'quote' :
+      /^\|.+\|$/.test(line) ? 'table-line' : '';
+    const clean = line.replace(/^#{1,6}\s+|^>\s*/, '').replace(/^[-*]\s+/, '• ')
+      .replace(/^\||\|$/g, '').replace(/\s*\|\s*/g, '　·　').replace(/\x60([^\x60]+)\x60/g, '$1');
+    const parts = clean.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map(text => {
+      const bold = /^\*\*[^*]+\*\*$/.test(text);
+      return {bold, text: bold ? text.slice(2,-2) : text};
+    });
+    return {style, parts};
+  });
+};

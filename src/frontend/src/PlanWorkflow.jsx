@@ -149,7 +149,7 @@ export default function PlanWorkflow({spec, runId, open, setOpenId, busy, onSele
       update={v => {setValues(old => ({...old, [f.key]: v})); setProblem('');}}/>;
   }
   const choices = direct === 'injury_status'
-    ? [next ? '无伤痛' : count > 1 ? '无伤痛，生成方案' : '无伤痛，生成计划', '有伤痛或医嘱限制']
+    ? [next ? '无不适或限制' : '没有，继续生成', '有不适或限制']
     : [next ? '无过敏、无忌口' : spec.submit === '生成训练和饮食计划' ? '没有，生成方案' : '没有，生成三餐', '有过敏或忌口'];
   const selected = only?.options.indexOf(values[direct]) ?? -1;
   const button = risk ? '查看安全提示' : next ? '下一项' : complete ? spec.submit : '还需确认 ' + step.remaining + ' 项';

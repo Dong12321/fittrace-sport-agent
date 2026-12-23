@@ -29,7 +29,9 @@ def generate_demo(payload):
         return {"answer": f"演示资料摘录：{first['text']}\n\n来源：{first['title']} [{first['id']}]。这些是尚未专业核实的探索资料，不是效果保证。切换百炼可获得基于这些资料组织的回答。", "plan": None}
     minutes = profile["available_minutes"]
     rationale = "按照本次可用时间、场地和搭档条件组织；内容为探索演示，尚未进行专项专业审核。"
-    if sessions and sessions[0].get("pain","none") != "none":
+    if (sessions and sessions[0].get("pain","none") != "none" and not (
+            (payload.get("workflow") or {}).get("sources", {}).get("injury_status") in {"user_message", "conversation"}
+            and "无伤痛" in profile.get("injury_status", "") and (payload.get("workflow") or {}).get("reviewed_discomfort"))):
         return {"answer":"最近一次记录包含身体不适，暂不自动安排或增加负荷。请先确认当前身体情况，再讨论可执行内容。","plan":None}
     if sessions and (sessions[0]["difficulty"] >= 8 or (sessions[0].get("completion_percent") is not None and sessions[0]["completion_percent"] < 80)):
         minutes = max(5, round(minutes * 0.8))

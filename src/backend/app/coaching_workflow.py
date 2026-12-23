@@ -25,7 +25,13 @@ QUESTIONS = {
 
 def pending_workflow(store, sport, knowledge_mode=None, *, revise=False, prefer=None):
     # Follow only an explicit reference through an intervening read or meal edit.
-    turns = [r for r in store.runs() if r.get("sport") == sport
+    if knowledge_mode and hasattr(store, "chat_history"):
+        runs = store.chat_history(sport, knowledge_mode)
+    else:
+        # Stateless intake and offline replay also accept a read-only runs() source.
+        thread = getattr(store, "thread_id", None) or "legacy"
+        runs = [r for r in store.runs() if r.get("thread_id", "legacy") == thread]
+    turns = [r for r in runs if r.get("sport") == sport
              and (knowledge_mode is None or r.get('knowledge_mode', 'rag') == knowledge_mode)]
     previous = next(iter(turns), None)
     if previous:

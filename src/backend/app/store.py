@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from project_paths import runtime_dir
 from .models import Profile
+from .threads import ConversationStore, SCHEMA
 from .plan_limits import PlanLimitError, check_block, check_equipment
 from .tracing import trace
 
@@ -53,7 +54,7 @@ class InvalidInvite(ValueError):
     pass
 
 
-class Store:
+class Store(ConversationStore):
     """Owner-scoped data with transactional writes and legacy-data adoption."""
 
     def __init__(self, path=None, user_id="legacy"):
@@ -116,6 +117,9 @@ class Store:
                 columns = {r[1] for r in db.execute(f"PRAGMA table_info({table})")}
                 if "user_id" not in columns:
                     db.execute(f"ALTER TABLE {table} ADD COLUMN user_id TEXT NOT NULL DEFAULT 'legacy'")
+            for statement in SCHEMA.split(";"):
+                if statement.strip():
+                    db.execute(statement)
             legacy = json.loads(db.execute("SELECT body FROM profile WHERE id=1").fetchone()[0])
             db.execute("INSERT OR IGNORE INTO sport_profiles VALUES (?,?,?)", ("legacy", legacy["sport"], json.dumps(legacy,ensure_ascii=False)))
 
@@ -214,8 +218,9 @@ class Store:
         head = db.execute("""
             SELECT id, body FROM runs WHERE user_id=? AND json_extract(body,'$.sport')=?
                 AND COALESCE(json_extract(body,'$.knowledge_mode'),'rag')=?
+                AND coalesce(json_extract(body,'$.thread_id'),'legacy')=?
                 AND COALESCE(json_extract(body,'$.status'),'') != 'failed'
-            ORDER BY created_at DESC,rowid DESC LIMIT 1""", (self.user_id, sport, mode)).fetchone()
+            ORDER BY created_at DESC,rowid DESC LIMIT 1""", self._scope(sport, mode)).fetchone()
         if not head or head[0] != run_id:
             raise Conflict("这张卡片已过期，请查看当前对话。")
         return head
@@ -244,8 +249,11 @@ class Store:
 
     def save_run(self, result, *, usage_entries=None):
         result = dict(result, created_at=now())
+        if self.thread_id:
+            result["thread_id"] = self.thread_id
         with self.connection() as db:
             db.execute("INSERT INTO runs (id,body,created_at,user_id) VALUES (?,?,?,?)", (result["run_id"], json.dumps(result, ensure_ascii=False), result["created_at"],self.user_id))
+            self.remember_turn(db, result)
             if usage_entries:
                 self.record_usage(usage_entries, connection=db)
         return result
@@ -434,7 +442,7 @@ class Store:
                     raise Conflict("生成期间档案发生变化，未保存这次草稿。")
             if revision_of:
                 prior = self._pending_draft(db, revision_of, draft["sport"])
-                if not prior or prior["base_version"] != base_version:
+                if not prior or prior["base_version"] != base_version or not self.draft_still_safe(db, prior, self.profile()):
                     raise Conflict("待修改的草稿已经更新，请重新查看计划。")
                 prior["status"] = "superseded"
                 db.execute("UPDATE plans SET body=? WHERE id=? AND user_id=?",
@@ -461,6 +469,8 @@ class Store:
             profile = self.profile()
             if profile["sport"] != plan["sport"]:
                 raise Conflict("运动项目已改变，请按新档案重新生成计划。")
+            if not self.draft_still_safe(db, plan, profile):
+                raise Conflict("身体情况有更新，请按当前状态重新拟定。")
             limits = plan["constraints"]
             # Older drafts have no explicit one-off exceptions. Keep the original checks for them.
             ceiling = limits["available_minutes"]
@@ -628,8 +638,8 @@ class Store:
                 matches.append({"date":r["created_at"],"wins":r["wins"],"losses":r["losses"]})
         return {"sport":sport,"execution":execution,"strength":[{"name":k,"points":v} for k,v in strength.items()],"matches":matches,"summary":f"当前专项有 {len(records)} 次真实记录。曲线展示记录变化，不代表专业能力评级或真实1RM。"}
 
-    def state(self):
-        return {"profile":self.profile(),"active_plan":self.active_plan(),"sessions":self.sessions(),"runs":self.runs(),"equipment":self.equipment(),"growth":self.growth()}
+    def state(self, *, runs=None):
+        return {"profile":self.profile(),"active_plan":self.active_plan(),"sessions":self.sessions(),"runs":self.runs() if runs is None else runs,"equipment":self.equipment(),"growth":self.growth()}
 
     def users(self):
         with self.connection() as db:
