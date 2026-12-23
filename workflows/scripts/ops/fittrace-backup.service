@@ -1,0 +1,15 @@
+[Unit]
+Description=Create encrypted online SQLite backups for FitTrace
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/fittrace
+UMask=0077
+ExecStart=/opt/fittrace/.venv/bin/python -I -B scripts/offsite.py snapshot --runtime /opt/fittrace/runtime --folder /opt/fittrace/offsite
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/fittrace/offsite /opt/fittrace/runtime
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateNetwork=yes
+TimeoutStartSec=15min

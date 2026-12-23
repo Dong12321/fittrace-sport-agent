@@ -1,0 +1,75 @@
+/* The rail lists conversations, not individual prompts. */
+.studio .sidebar nav {margin:14px 0 18px}
+.studio .top-title {min-width:0;flex:1}
+.studio .top-title strong,.thread-select span {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.studio .top-title strong {font-size:17px;font-weight:600;margin-right:12px}
+.studio .top-title button,.studio .sport-controls {flex-shrink:0}
+.studio .mobile-new {display:none}
+.thread-list {min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--border);padding-top:15px;gap:9px}
+.thread-actions,.thread-row,.thread-edit {display:flex;align-items:center;gap:4px;min-width:0}
+.thread-list button,.studio .mobile-new {color:var(--secondary);font-size:14px;border-radius:9px;background:transparent}
+.thread-list button {display:flex;align-items:center;justify-content:center;gap:9px;padding:0 8px;min-height:36px}
+.thread-actions .thread-new {flex:1;justify-content:flex-start;background:#edf4ef;color:#114d39;font-weight:600;padding:0 12px;min-height:40px}
+.thread-find {width:38px}
+.thread-list .ui-icon,.studio .mobile-new .ui-icon {width:18px;height:18px}
+.thread-scroll {flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.thread-scroll h3 {font-size:12px;margin:14px 10px 6px;color:var(--muted);font-weight:500}
+.thread-scroll p {font-size:13px;color:var(--muted);margin:13px 10px;line-height:1.7}
+.thread-row {border-radius:9px;padding-right:2px;margin-bottom:2px}
+.thread-row .thread-select {min-width:0;flex:1;justify-content:flex-start;text-align:left;padding:0 0 0 10px;min-height:40px}
+.thread-row .thread-rename {opacity:0;color:var(--muted);width:30px;flex:none}
+.thread-rename .ui-icon {width:15px;height:15px}
+.thread-row:hover,.thread-actions button:hover,.thread-edit button:hover,.studio .mobile-new:hover {background:#eff3f0}
+.thread-row.current {background:#e2eee8}
+.thread-row.current .thread-select {font-weight:600;color:#164f3c}
+.thread-row:hover .thread-rename,.thread-row:focus-within .thread-rename,.thread-row.current .thread-rename {opacity:1}
+.thread-list input {width:100%;border:1px solid #b7cfc2;border-radius:8px;padding:8px;min-width:0;font-size:14px;color:#143d2e;background:white}
+.thread-edit input {flex:1}
+.thread-edit button {width:28px;padding:0}
+.thread-list :focus-visible {outline:2px solid var(--green);outline-offset:-2px}
+.studio .older {display:block;margin:8px auto;padding:8px 13px;font-size:13px;color:var(--green);background:#eff6f2;border-radius:16px}
+@media (hover:none) { .thread-row .thread-rename {opacity:1;min-width:38px} }
+@media (max-width:960px) {
+ .studio .mobile-new {display:grid;place-items:center;width:34px;height:36px;padding:0}
+ .studio .top-title strong {font-size:16px;margin-right:4px}
+ .thread-list input {font-size:16px}
+}
+@media (max-height:580px) {
+ .studio .sidebar {overflow-y:auto}
+ .studio .sidebar nav {margin:6px 0;gap:0}
+ .studio .sidebar nav button {min-height:36px}
+ .thread-list {min-height:170px}
+}
+
+/* A single reading surface during streaming and after the final server receipt. */
+.studio .message.agent>div {min-width:0}
+.studio .rich-answer {white-space:normal;overflow-wrap:anywhere;color:#20342b;line-height:1.8;max-width:100%}
+.studio .rich-answer p {line-height:inherit;white-space:pre-wrap;margin:0 0 .85em}
+.studio .rich-answer h3,.studio .rich-answer h4 {color:#152f23;font-weight:650;line-height:1.5;margin:1.35em 0 .55em}
+.studio .rich-answer h3 {font-size:1.2em}
+.studio .rich-answer h4 {font-size:1.06em}
+.studio .rich-answer :is(ul,ol) {padding:0 0 0 1.6em;margin:.5em 0 1em}
+.studio .rich-answer li {padding-left:.3em;margin:.38em 0}
+.studio .rich-answer li::marker {font-weight:600;color:#247052}
+.studio .rich-answer strong {font-weight:650;color:#103c2c}
+.studio .rich-answer a {color:#176749;text-decoration:underline;text-underline-offset:3px}
+.studio .rich-answer blockquote {margin:1em 0;padding:.15em 1em;border-left:3px solid #a3c7b5;color:#486458}
+.studio .rich-answer hr {margin:1.25em 0;border:0;border-top:1px solid var(--border)}
+.studio .rich-answer code {font: .9em/1.6 ui-monospace,Consolas,monospace;background:#eff3f0;padding:.12em .35em;border-radius:.3em}
+.studio .rich-answer pre,.studio .reply-table {overflow:auto;max-width:100%;border-radius:10px;margin:1em 0;border:1px solid #dce7df}
+.studio .rich-answer pre {background:#f5f8f6;padding:14px;white-space:pre;tab-size:2}
+.studio .rich-answer pre code {padding:0;background:none}
+.studio .reply-table table {border-collapse:collapse;width:100%;font-size:.92em;line-height:1.65;text-align:left}
+.studio .reply-table :is(th,td) {padding:9px 13px;min-width:6.8em;border:0;text-align:left;vertical-align:top;white-space:normal}
+.studio .reply-table th {font-weight:600;color:#1a4735;background:#eff5f1}
+.studio .reply-table td {border-top:1px solid #e5ece7}
+.studio .rich-answer :is(li,blockquote)>:last-child,.studio .rich-answer>:last-child {margin-bottom:0}
+.studio .rich-answer>:first-child {margin-top:0}
+.studio .live-answer .rich-answer p:last-child::after {content:none}
+.studio .live-answer .rich-answer>p:last-child::after {content:""}
+
+@media (max-width: 720px) {
+  .studio .chat-page .composer textarea {flex:1 1 0;min-width:0}
+  .studio .chat-page .composer>div {flex:none;width:auto}
+  .studio .composer button.stop-stream {width:40px;min-width:40px;padding:0;gap:0;font-size:0;justify-content:center}
+}

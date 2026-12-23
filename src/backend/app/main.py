@@ -11,11 +11,15 @@ from collections import defaultdict, deque
 from threading import Lock
 import time
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from .streaming import events
+from .threads import PAGE
 from fastapi.staticfiles import StaticFiles
 
 from project_paths import REPORTS, RUNS, SRC
 from .agent import AgentRunError, run_chat
+from .providers import model_budget
+from .interactions import Selection, adjust_draft, adjustment, compact_answer, describe, resolve
 from .evaluation import BatchRequest, compare_queries, dataset, run_batch
 from .models import ChatRequest, ConfirmRequest, Profile, SessionRequest, AuthRequest, RegisterRequest, EquipmentRequest, EvaluationRequest, ToolConfirmation, KnowledgeMode, StrictModel
 from .mcp_client import execute_confirmed_record
@@ -44,6 +48,16 @@ async def local_origin_guard(request: Request, call_next):
     deployed_origin = parsed and origin in allowed_origins and parsed.netloc == request.headers.get("host")
     if origin and not (same_local_origin or dev_origin or deployed_origin):
         return JSONResponse(status_code=403, content={"detail": "本地原型仅接受本地页面请求。"})
+    # Drop excess traffic before parsing even an invalid login or registration body.
+    if request.method == "POST" and request.url.path.rstrip("/") in {
+        "/api/auth/login", "/api/auth/register", "/api/auth/mobile/login",
+        "/api/auth/mobile/pairing", "/api/auth/mobile/exchange",
+    }:
+        try:
+            rate_limit(_auth_attempts, client_ip(request), _int_env("SPORT_AGENT_AUTH_RPM", 30, 1),
+                       "登录或注册请求过于频繁，请稍后重试")
+        except HTTPException as exc:
+            return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)
     return await call_next(request)
 
 
@@ -86,15 +100,27 @@ def admin_user(request: Request, user=Depends(current_user)):
 
 
 def public_run(run):
-    result = {k:v for k,v in run.items() if k not in ("trace","provider_attempts","trace_meta", "context_snapshot")}
+    result = {k:v for k,v in run.items() if k not in ("trace","provider_attempts","trace_meta", "context_snapshot", "links", "other_results")}
     evidence = user_evidence(run.get("evidence", []))
     result.update(answer=readable_references(run.get("answer", ""), evidence), evidence=evidence)
+    if editor := adjustment(run):
+        result["adjustment"] = editor
+    if interaction := describe(run):
+        result["interaction"] = interaction
+        result["other_answer"] = readable_references(compact_answer(run), evidence)
+    if (run.get("tool_action") or {}).get("status") == "pending" and "other_results" in run:
+        other = compact_answer({**run, "answer": run["other_results"]})
+        result["card_answer"] = readable_references(other, evidence)
+    if run.get("proposal_answer"):
+        result["proposal_answer"] = readable_references(run["proposal_answer"], evidence)
     result["draft_plan"] = user_plan(run.get("draft_plan"), evidence)
+    if rule_run := run.get("links", {}).get("rule"):
+        result["pending_rule"] = rule_run
     return result
 
 
-def scoped_state(db, full=False):
-    result=db.state()
+def scoped_state(db, full=False, *, runs=None):
+    result=db.state(runs=runs)
     if not full:
         result["runs"]=[public_run(r) for r in result["runs"]]
         result["active_plan"]=user_plan(result.get("active_plan"))
@@ -132,12 +158,24 @@ def rate_limit(buckets, key, limit, detail):
         while queue and queue[0] <= now - 60:
             queue.popleft()
         if len(queue) >= limit:
-            raise HTTPException(429, detail)
+            raise HTTPException(429, detail, headers={"Retry-After": "60"})
         queue.append(now)
 
 
-def auth_limit(request):
-    rate_limit(_auth_attempts, client_ip(request), 30, "登录请求过于频繁，请稍后重试")
+def auth_limit(request, username=None):
+    ip = client_ip(request)
+    detail = "登录或注册请求过于频繁，请稍后重试"
+    db = store()
+    if not db.allow_auth("auth/" + ip, _int_env("SPORT_AGENT_AUTH_RPM", 30, 1)):
+        raise HTTPException(429, detail, headers={"Retry-After": "60"})
+    if request.url.path.endswith("/register"):
+        if not db.allow_auth("register/" + ip, _int_env("SPORT_AGENT_REGISTER_RPM", 10, 1)):
+            raise HTTPException(429, "注册请求过于频繁，请稍后重试", headers={"Retry-After": "60"})
+    elif username is not None:
+        # Keep identical public responses for known and unknown login names.
+        if not db.allow_auth("login/" + username.strip().casefold(), _int_env("SPORT_AGENT_LOGIN_RPM", 10, 1)):
+            raise HTTPException(401, "此账号尝试过于频繁，请一分钟后重试", headers={"Retry-After": "60"})
+    return db
 
 
 def invite_settings():
@@ -160,8 +198,7 @@ def me(request: Request):
 
 @app.post("/api/auth/register")
 def register(body: RegisterRequest,request: Request,response: Response):
-    auth_limit(request)
-    db=store()
+    db = auth_limit(request)
     invite_only, static_invite = invite_settings()
     try:
         user=db.register(body.username, body.password, invite_code=body.invite_code,
@@ -175,8 +212,7 @@ def register(body: RegisterRequest,request: Request,response: Response):
 
 @app.post("/api/auth/login")
 def login(body: AuthRequest,request: Request,response: Response):
-    auth_limit(request)
-    db=store()
+    db = auth_limit(request, body.username)
     user=db.authenticate(body.username,body.password)
     if not user:
         raise HTTPException(401,"用户名或密码不正确")
@@ -195,8 +231,7 @@ def logout(request: Request,response: Response):
 
 @app.post("/api/auth/mobile/login")
 def mobile_login(body: AuthRequest, request: Request, response: Response):
-    auth_limit(request)
-    db = store()
+    db = auth_limit(request, body.username)
     user = db.authenticate(body.username, body.password)
     if not user:
         raise HTTPException(401, "用户名或密码不正确")
@@ -241,8 +276,47 @@ def health():
 
 
 @app.get("/api/state")
-def state(db=Depends(user_store),user=Depends(current_user)):
-    return dict(scoped_state(db),user=user)
+def state(db=Depends(user_store), user=Depends(current_user), *, thread_id: str | None = None,
+          knowledge_mode: KnowledgeMode = "rag"):
+    sport = db.profile()["sport"]
+    if thread_id is None:
+        # Clients predating multiple conversations must never get a merged transcript.
+        return dict(scoped_state(db, runs=db.legacy_history()), user=user)
+    threads = db.thread_list(sport, knowledge_mode)
+    if thread_id == "latest":
+        thread_id = threads[0]["id"] if threads else "new"
+    try:
+        db = db.in_thread(thread_id)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    runs = db.chat_history(sport, knowledge_mode, PAGE+1)
+    return dict(scoped_state(db, runs=runs[:PAGE]), user=user, threads=threads,
+                thread_id=db.thread_id, has_older=len(runs) > PAGE)
+
+
+@app.get("/api/threads/{identifier}/messages")
+def older_messages(identifier: str, before: str = Query(max_length=80),
+                   knowledge_mode: KnowledgeMode = "rag", db=Depends(user_store)):
+    try:
+        rows = db.in_thread(identifier).chat_history(db.profile()["sport"], knowledge_mode, PAGE+1, before)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(404, "找不到这段对话。") from exc
+    return {"runs": [public_run(r) for r in rows[:PAGE]], "has_older": len(rows) > PAGE}
+
+
+class RenameThread(StrictModel):
+    title: str = Field(min_length=1, max_length=60)
+    knowledge_mode: KnowledgeMode = "rag"
+
+
+@app.patch("/api/threads/{identifier}")
+def rename_thread(identifier: str, body: RenameThread, db=Depends(user_store)):
+    try:
+        return {"title": db.rename_thread(identifier, db.profile()["sport"], body.knowledge_mode, body.title)}
+    except KeyError as exc:
+        raise HTTPException(404, "找不到这段对话。") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.put("/api/profile")
@@ -259,25 +333,101 @@ def select_sport(body: SportSelection,db=Depends(user_store)):
     return db.select_sport(body.sport)
 
 
-@app.post("/api/chat")
-async def chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
+async def check_chat(request, db, user, *, follow_up=False):
     if not request.message.strip():
         raise HTTPException(422,"请输入问题。")
     rpm = _int_env("SPORT_AGENT_CHAT_RPM", 12, minimum=1)
     rate_limit(_chat_attempts, user["id"], rpm, "对话请求过于频繁，请稍后再试")
-    if request.provider == "bailian" and user["role"] != "admin":
+    if request.provider == "bailian" and not await run_in_threadpool(db.model_budget, *model_limits(), reserve=False):
+        raise HTTPException(429, "今日 AI 调用额度已用完，请明天再试。")
+    if request.provider == "bailian" and user["role"] != "admin" and not follow_up:
         limit = _int_env("SPORT_AGENT_DAILY_CHAT_LIMIT", 50, minimum=0)
         if not await run_in_threadpool(db.reserve_daily_chat, limit):
-            raise HTTPException(429, "今日 AI 对话次数已达上限，请明天再试或切换离线演示模式")
+            raise HTTPException(429, "今日 AI 对话次数已达上限，请明天再试")
+
+
+@app.post("/api/chat")
+async def chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
+    await check_chat(request, db, user)
     try:
-        return public_run(await run_chat(db, request.message.strip(), request.provider, request.knowledge_mode, action=request.action))
+        return await execute_chat(request, db)
     except AgentRunError as exc:
         return JSONResponse(status_code=exc.status_code,content={"detail":exc.public_message,"run_id":exc.run_id})
+
+
+@app.post("/api/chat/stream")
+async def stream_chat(request: ChatRequest, db=Depends(user_store), user=Depends(current_user)):
+    await check_chat(request, db, user)
+
+    async def produce(queue):
+        try:
+            run = await execute_chat(request, db)
+            queue.put_nowait(("done", run))
+        except HTTPException as error:
+            queue.put_nowait(("error", {"detail": error.detail, "status": error.status_code}))
+        except AgentRunError as error:
+            queue.put_nowait(("error", {"detail": error.public_message, "status": error.status_code,
+                                        "run_id": error.run_id}))
+
+    return StreamingResponse(events(produce), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"})
+
+
+def model_limits():
+    return (_int_env("SPORT_AGENT_USER_MODEL_CALLS", 150, 1),
+            _int_env("SPORT_AGENT_SITE_MODEL_CALLS", 1000, 1))
+
+
+async def execute_chat(request, db):
+    try:
+        if request.thread_id is not None:
+            db = db.in_thread(request.thread_id)
+        options = {"action": request.action}
+        if request.auto_prepare:
+            options["auto_prepare"] = True
+        if request.reply_to is not None:
+            options["reply_to"] = request.reply_to
+        with model_budget(db, *model_limits()):
+            return public_run(await run_chat(db, request.message.strip(), request.provider, request.knowledge_mode, **options))
+    except AgentRunError:
+        raise
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from exc
     except Exception as exc:
         logging.getLogger(__name__).error("Chat run failed: %s",type(exc).__name__)
         raise HTTPException(502,"运行失败，请检查模型配置和本地工具服务；没有回退到演示模式。") from exc
+
+
+@app.post("/api/chat/{run_id}/select")
+async def select_chat(run_id: str, body: Selection, db=Depends(user_store), user=Depends(current_user)):
+    try:
+        parent = db.run(run_id)
+        if parent and parent.get("thread_id"):
+            db = db.in_thread(parent["thread_id"])
+        with db.claim_selection(run_id, body.knowledge_mode) as source:
+            if body.adjust:
+                draft = source.get("draft_plan")
+                if body.quick or not draft or not db.is_pending_draft(draft["id"], source["sport"]):
+                    raise Conflict("这份草稿已失效，请查看最新结果。")
+                message, action, selected = adjust_draft(source, body.values, db.profile())
+            else:
+                message, action, selected = resolve(source, body.values, db.profile(), quick=body.quick)
+            request = ChatRequest(message=message, provider=source["provider"],
+                                  knowledge_mode=body.knowledge_mode, action=action)
+            # One initial chat credit. Actual model calls are always metered.
+            if not (selected or {}).get("rule_choice"):
+                await check_chat(request, db, user, follow_up=True)
+            with model_budget(db, *model_limits()):
+                run = await run_chat(db, message, request.provider, request.knowledge_mode,
+                                     action=action, selection=selected, continuation=source,
+                                     auto_prepare=source.get("auto_prepare", False))
+            return public_run(run)
+    except Conflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except AgentRunError as exc:
+        raise HTTPException(exc.status_code, exc.public_message) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/api/chat/{run_id}/tool/confirm")
@@ -525,7 +675,8 @@ def admin_evaluation_batch(batch_id: str, user=Depends(admin_user)):
 @app.post("/api/admin/evaluation-batches", status_code=201)
 async def admin_run_evaluation(body: BatchRequest, user=Depends(admin_user)):
     try:
-        report = await run_batch(body)
+        with model_budget(Store(user_id=user["id"]), *model_limits()):
+            report = await run_batch(body)
     except KeyError as exc:
         if exc.args == (body.case_id,):
             raise HTTPException(404, "找不到该评测题") from exc

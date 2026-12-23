@@ -9,9 +9,9 @@ from pathlib import Path
 EVALS = Path(__file__).resolve().parents[1] / "evals"
 BASELINE = json.loads((EVALS / "baselines/offline-20261219.json").read_bytes())
 ORIGINAL_TESTS = json.loads((EVALS / "baselines/tests-20261218.json").read_bytes())
-# These are scoped out of the current training-plan task, not counted as passes.
-# The strict boundary command still fails on either. See tasks/BACKLOG.md.
-TRACKED_OTHER_TASKS = {"W03", "E01"}
+# Only unresolved cases outside the current scope may remain non-blocking.
+# P01 and W03 are now required even though the frozen reference failed them.
+TRACKED_OTHER_TASKS = {"E01"}
 
 
 def require_original_tests(suite, current):
@@ -86,8 +86,8 @@ def review_report(name, data, *, strict=False):
             raise ValueError("意图汇总与逐题结果不一致")
         old = BASELINE["intent_primary_failed"]
         old_secondary = BASELINE["intent_secondary_failed"]
-        # All planning and adjustment requests, plus explicit refusals, are acceptance criteria.
-        required = {row["id"] for row in rows if row["expected"] in {"plan_create", "plan_adjust"}} | {"eval_qa_08"}
+        # The original plan-only comparison remains available for archived reports.
+        required = {row["id"] for row in rows if strict or row["expected"] in {"plan_create", "plan_adjust"}} | {"eval_qa_08"}
         changes = {
             "主意图": case_delta(primary, old, observed=set(old) - required),
             "次意图": case_delta(secondary, old_secondary, observed=set(old_secondary) - required),

@@ -3,6 +3,7 @@ import os
 import re
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
@@ -22,7 +23,14 @@ def check():
             assets = re.findall(r'(?:href|src)="(/assets/[^"]+)"', home.text)
             assert home.status_code == 200 and any(path.endswith(".js") for path in assets)
             assert all(client.get(asset).status_code == 200 for asset in assets)
-            assert client.get("/admin").status_code == 200
+            admin = client.get("/admin")
+            assert admin.status_code == 200
+            for page in (home, admin):
+                assert "<title>循练</title>" in page.text
+                assert re.search(r'<link\b[^>]*rel="icon"[^>]*href="/assets/fittrace-mark\.svg"', page.text)
+            icon = client.get("/assets/fittrace-mark.svg")
+            assert icon.status_code == 200 and icon.headers["content-type"].startswith("image/svg+xml")
+            assert ET.fromstring(icon.content).tag == "{http://www.w3.org/2000/svg}svg"
             assert client.get("/api/admin/evaluation-cases").status_code in (401, 403)
             client.post("/api/auth/register", json={
                 "username": "local-smoke", "password": "temporary-local-test-only"

@@ -1,0 +1,57 @@
+.coach-page { height: 100vh; display: flex; flex-direction: column; }
+.chat-history { flex: 1; height: 0; min-height: 0; }
+.chat-contents { padding: 24rpx 26rpx 12rpx; }
+.context { line-height: 1.6; font-size: 29rpx; color: #254636; }
+.write-area { flex: none; padding: 12rpx 22rpx 16rpx; background: #fff; border-top: 1rpx solid #e7ece8; }
+.composer { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 10rpx 8rpx 16rpx;
+  border-radius: 30rpx; background: #fff; border: 1rpx solid #c7dace; }
+.composer textarea { flex: 1; min-width: 0; min-height: 82rpx; height: 82rpx; padding: 4rpx;
+  font-size: 30rpx; line-height: 1.38; border: none; background: transparent; }
+.composer .primary, .sheet-foot button.primary {
+  flex: none; font-size: 27rpx; margin: 0; padding: 0 26rpx; border-radius: 22rpx; line-height: 76rpx;
+}
+.write-area>.row { margin-top: 10rpx; }
+.write-area .badge { font-size: 23rpx; padding: 4rpx 12rpx; }
+.coach-page>.error { flex: none; max-height: 12vh; overflow-y: auto; margin: 0; padding: 12rpx 28rpx; font-size: 26rpx; }
+.sheet {
+  border-radius: 30rpx; padding: 14rpx 22rpx 20rpx; margin-bottom: 12rpx;
+  border: 1rpx solid #cbdcd2; box-shadow: 0 4rpx 22rpx rgba(18,61,41,.07); background: #fff;
+  display: flex; flex-direction: column; max-height: 42vh; animation: rise .18s ease-out;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10rpx); } to { opacity: 1; transform: translateY(0); } }
+.sheet-head, .sheet-foot, .sheet-links { display: flex; gap: 10rpx; align-items: center; justify-content: space-between; flex: none; }
+.sheet-head { margin-right: -10rpx; }
+.question-heading { flex: 1; font-size: 29rpx; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; max-height: 12vh; overflow: auto; }
+.collapse { flex: none; width: 62rpx; height: 64rpx; line-height: 58rpx; padding: 0; background: transparent; color: #4b725d; font-size: 40rpx; margin: 0; }
+.counter { color: #15573d; background: #e5f2ea; padding: 6rpx 10rpx; font-size: 24rpx; border-radius: 14rpx; }
+.sheet-scroll { flex: 1 1 auto; min-height: 0; max-height: 29vh; }
+.question { margin: 14rpx 0 26rpx; }
+.question-name { font-size: 28rpx; font-weight: 600; margin-bottom: 14rpx; }
+.tip { color: #587061; font-size: 24rpx; font-weight: 400; line-height: 1.55; }
+.pick-row { display: flex; gap: 12rpx; flex-wrap: wrap; margin: 12rpx 0 0; }
+.pick,.resume { margin: 0; padding: 12rpx 20rpx; color: #284337; font-size: 27rpx; line-height: 1.4; min-height: 82rpx;
+  min-width: 80rpx; border-radius: 22rpx; border: 1rpx solid #dfe9e2; background: #f6f9f7; display: flex; align-items: center; justify-content: center; }
+.direct .pick { flex: 1; padding: 12rpx 5rpx; font-size: 26rpx; }
+.pick.selected, .sheet .primary { background: #245442; color: white; }
+.pick::after,.collapse::after,.resume::after,button.text-action::after { border: 0; }
+.pick.button-hover { background: #dceee4; color: #174e38; }
+.resume { gap: 16rpx; font-size: 26rpx; background: #f5faf7; margin-bottom: 12rpx; justify-content: flex-start; min-height: 70rpx; }
+.resume-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
+.sheet-foot { border-top: 1rpx solid #e3eae5; padding-top: 14rpx; margin-top: 12rpx; }
+.write-area button.primary[disabled] { background: #e7eee9; color: #51695c; }
+.numeric { display: flex; align-items: center; }
+.numeric input { flex: 1; }
+.numeric-menu { padding: 20rpx; }
+button.text-action { flex: none; display: inline-block; color: #175944; background: transparent; line-height: 2.3;
+  margin: 0; padding: 0; font-size: 26rpx; align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+.thread-bar { display:flex; align-items:center; padding:16rpx 26rpx; gap:12rpx; border-bottom:1rpx solid #dfebe4; }
+.thread-bar picker { flex:1; min-width:0; }
+.thread-name { font-size:30rpx; font-weight:600; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.thread-bar button { margin:0; background:#edf5f1; color:#145237; }
+.response .part { margin:14rpx 0; line-height:1.8; font-size:30rpx; word-break:break-all; }
+.response .subtitle-line { margin-top:24rpx; font-size:33rpx; font-weight:650; color:#163929; }
+.response .emphasis { font-weight:650; color:#164332; }
+.response .quote { padding-left:20rpx; border-left:6rpx solid #abcdbb; color:#526a5c; }
+.response .table-line { font-size:27rpx; padding:12rpx; margin:0; border-bottom:1rpx solid #e3eee7; }

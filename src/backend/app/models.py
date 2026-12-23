@@ -1,6 +1,7 @@
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
 from urllib.parse import urlsplit
+from .threads import THREAD_ID
 
 
 class StrictModel(BaseModel):
@@ -31,6 +32,9 @@ KnowledgeMode = Literal["rag", "wiki"]
 
 class ChatRequest(StrictModel):
     message: str = Field(min_length=1, max_length=4000)
+    thread_id: str | None = Field(default=None, pattern=THREAD_ID)
+    reply_to: str | None = Field(default=None, max_length=80)
+    auto_prepare: bool = False
     provider: Literal["bailian", "demo"] = "bailian"
     knowledge_mode: KnowledgeMode = "rag"
     action: Literal["plan", "trend", "meal", "video"] | None = None

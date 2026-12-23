@@ -1,9 +1,9 @@
 """Owner-scoped coaching intake. Collected facts are proposals, never profile writes."""
 import re
 from .plan_limits import equipment_set, update_equipment
-from .understanding import asks_for_plan, asks_for_revision, training_focus, understand_request
+from .understanding import asks_for_plan, asks_for_revision, returning_to_training, training_focus, understand_request
 
-NUTRITION_PLAN = r"饮食计划|饮食方案|(?:一周|七天|7天|每日|每天|全天).{0,8}(?:食谱|配餐|饮食)|(?:减脂|增肌).{0,6}食谱"
+NUTRITION_PLAN = r"饮食计划|饮食方案|一日三餐|(?:一周|七天|7天|每日|每天|全天).{0,8}(?:食谱|配餐|饮食|三餐)|(?:减脂|增肌).{0,6}食谱"
 
 
 QUESTIONS = {
@@ -23,10 +23,31 @@ QUESTIONS = {
 }
 
 
-def pending_workflow(store, sport, knowledge_mode=None, *, revise=False):
-    # Only the newest same-sport turn may resume an intake: no stale goal resurrection.
-    previous = next((r for r in store.runs() if r.get("sport") == sport
-                     and (knowledge_mode is None or r.get('knowledge_mode', 'rag') == knowledge_mode)), None)
+def pending_workflow(store, sport, knowledge_mode=None, *, revise=False, prefer=None):
+    # Follow only an explicit reference through an intervening read or meal edit.
+    if knowledge_mode and hasattr(store, "chat_history"):
+        runs = store.chat_history(sport, knowledge_mode)
+    else:
+        # Stateless intake and offline replay also accept a read-only runs() source.
+        thread = getattr(store, "thread_id", None) or "legacy"
+        runs = [r for r in store.runs() if r.get("thread_id", "legacy") == thread]
+    turns = [r for r in runs if r.get("sport") == sport
+             and (knowledge_mode is None or r.get('knowledge_mode', 'rag') == knowledge_mode)]
+    previous = next(iter(turns), None)
+    if previous:
+        refs = previous.get("links", {})
+        key = "nutrition" if prefer == "nutrition" else "plan"
+        if prefer is None:
+            key = "nutrition" if "nutrition" in refs else "plan"
+        target = refs.get(key)
+        if target and (prefer or not previous.get("workflow") or key == "nutrition"):
+            previous = next((r for r in turns if r["run_id"] == target), None)
+            if previous and key == "nutrition" and previous.get("nutrition_workflow"):
+                previous = {"workflow": previous["nutrition_workflow"]}
+    if (previous and (previous.get("workflow") or {}).get("status") == "blocked"
+            and previous["workflow"].get("retry_field") == "equipment"):
+        return {**previous["workflow"], "status": "waiting_information", "missing": ["equipment"],
+                "invalid_fields": ["equipment"]}
     if previous and (previous.get("workflow") or {}).get("status") == "waiting_information":
         return previous["workflow"]
     if previous and revise:
@@ -141,6 +162,36 @@ def _uncertain_fields(message):
     return fields
 
 
+_KG = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:kg|公斤|千克)", re.I)
+_INTAKE_DETAIL = re.compile(
+    rf"(?:{NUTRITION_PLAN}|\d\s*(?:cm|厘米|岁)|增肌|减脂|保持体能|久坐(?:办公)?|经常走动|"
+    r"体力工作|口味|清淡|家常|素食|过敏|忌口|每周\s*[一二两三四五六七\d]\s*[天次])$",
+    re.I,
+)
+
+
+def _bare_body_weight(message):
+    """Require a direct answer or a single standalone field in a list of intake facts."""
+    # Split “175cm 70kg 30岁” like “175cm，70kg，30岁”, keeping “卧推 60kg” together.
+    text = re.sub(r"(\d\s*(?:cm|厘米|岁|kg|公斤|千克))\s+(?=\d)", r"\1,", message, flags=re.I)
+    fields = [s.strip() for s in re.split(r"[,，、。;；！!\n]", text) if s.strip()]
+    candidates = []
+    for i, field in enumerate(fields):
+        if not (match := _KG.fullmatch(field)):
+            continue
+        # An adjacent “卧推” or “做了3组” can qualify the number on either side.
+        neighbors = fields[max(0, i - 1):i] + fields[i + 1:i + 2]
+        other = [s for s in neighbors if not _INTAKE_DETAIL.search(s)]
+        if other:
+            # In “175cm，70kg，卧推 60kg”, the exercise already has its own weight.
+            if len(neighbors) != 2 or len(other) != 1:
+                continue
+            if not _KG.search(other[0]) or _KG.fullmatch(other[0]):
+                continue
+        candidates.append(match)
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def _extract(message, *, allow_body_units=False):
     values, invalid, invalid_fields = {}, [], []
     numbers = {
@@ -156,12 +207,14 @@ def _extract(message, *, allow_body_units=False):
         minutes = r"(?:只有|只剩|剩下|可用|能练|改成|改为|控制在|安排)\s*(-?\d+)\s*分钟"
         numbers["available_minutes"] = (minutes, *numbers["available_minutes"][1:])
     if allow_body_units:
-        # Units are required for bare measurements; exercise loads are never body weight.
+        # Explicit corrections take precedence over any unlabelled kilograms.
         numbers["height_cm"] = (r"身高\s*[:：]?\s*(-?\d+(?:\.\d+)?)|(?<![\w.])(-?\d+(?:\.\d+)?)\s*(?:cm|厘米)", 100, 250, "身高应为 100–250 厘米")
-        numbers["weight_kg"] = (r"体重\s*[:：]?\s*(-?\d+(?:\.\d+)?)|(?<![\w.])(-?\d+(?:\.\d+)?)\s*(?:kg|公斤)(?![\w])", 25, 400, "体重应为 25–400 公斤")
+        numbers["weight_kg"] = (r"(?<!目标)体重\s*(?:是|为|改为|改成|[:：])?\s*(-?\d+(?:\.\d+)?)", *numbers["weight_kg"][1:])
     for field, (pattern, lower, upper, warning) in numbers.items():
         source = timed if field == "available_minutes" else message
         matches = list(re.finditer(pattern, source))
+        if field == "weight_kg" and allow_body_units and not matches and (weight := _bare_body_weight(message)):
+            matches = [weight]
         if field == "available_minutes" and len(matches) > 1:
             # Component durations do not replace the user's total time budget.
             matches = [m for m in matches if not re.search(
@@ -171,7 +224,7 @@ def _extract(message, *, allow_body_units=False):
             match = matches[-1]
             value = float(next(group for group in match.groups() if group is not None))
             # A labelled value in unsupported units must not become an apparent metric fact.
-            suffix = source[match.end():].lstrip()
+            suffix = match.string[match.end():].lstrip()
             if field == "height_cm" and suffix.startswith(("米", "m")) or field == "weight_kg" and suffix.startswith(("斤", "磅", "lb")):
                 invalid.append(warning + "，请使用 cm 或 kg")
                 invalid_fields.append(field)
@@ -182,7 +235,12 @@ def _extract(message, *, allow_body_units=False):
                 invalid_fields.append(field)
     if match := re.search(r"(?:每周|一周|周频率)\s*[:：]?\s*([一二两三四五六七])\s*(?:天|次)", message):
         values["days_per_week"] = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7}[match[1]]
-    if re.search(r"无伤痛|无伤病|没有伤痛|没有受伤|没有伤病|没有疼痛|身体无不适", message):
+    health_unknown = re.search(r"(?:不确定|不知道|是否|不清楚|有没有|不能确认|假设|如果|并非|不是)"
+                               r"[^，,。；;！!？?]{0,8}(?:伤痛|受伤|伤病|疼痛|身体不适)|"
+                               r"(?:无伤痛|无伤病|没有伤痛|没有受伤|没有伤病|没有疼痛|身体无不适)(?:吗|[?？])", message)
+    if health_unknown:
+        invalid_fields.append("injury_status")
+    elif re.search(r"无伤痛|无伤病|没有伤痛|没有受伤|没有伤病|没有疼痛|身体无不适", message):
         values["injury_status"] = "无伤痛（用户自述）"
     elif re.search(r"(?:伤病|疼痛|受伤|不适|术后|康复)\s*[:：]", message):
         values["injury_status"] = message[:500]
@@ -196,11 +254,40 @@ def _extract(message, *, allow_body_units=False):
         values["activity"] = match[1].strip()
     elif match := re.search(r"久坐(?:办公)?|体力工作|经常走动|经常走路", message):
         values["activity"] = match[0]
-    if match := re.search(r"目标(?:是|为)?\s*[:：]?\s*([^，,。；;\n]{1,160})", message):
-        values["goal"] = match[1].strip()
+    if match := re.search(r"目标(?:是|为)?\s*[:：，,]?\s*([^，,。；;！？!?\n]{1,160})", message):
+        goal = match[1].strip(" ：:")
+        if goal and not re.fullmatch(r"是|为|(?:还|暂时)?(?:没想好|不知道|不清楚|没有|未定)", goal):
+            values["goal"] = goal
     elif match := re.search(r"减脂|增肌|减重|保持体能|保持体重|提升力量", message):
         values["goal"] = match[0]
     return values, invalid, invalid_fields
+
+
+_HISTORICAL_LOAD = re.compile(
+    r"(?:以前|之前|原来|过去|上次|曾经|停练前)[^，,。；;\n]{0,10}?"
+    r"(?:推|举|拉|蹲)(?:过|到|了|的是|的|得动)?\s*(\d{1,3}(?:\.\d+)?\s*(?:kg|公斤|千克))", re.I)
+
+
+def _return_context(message, request, prior, values):
+    """Keep a historical performance separate from both profile weight and training load."""
+    context = dict(prior.get("return_context", {}))
+    if not (context or returning_to_training(message)):
+        return None
+    if re.search(r"不练|别练|取消|换练|改练", message):
+        context.pop("topic", None)
+    if request.get("topic"):
+        context["topic"] = request["topic"]
+    if match := _HISTORICAL_LOAD.search(message):
+        context["historical_load"] = match[1]
+    if returning_to_training(message):
+        phrase = re.search(r"(?:慢慢|逐步)恢复", message)
+        goal = values.get("goal") or (phrase[0] if phrase else "逐步恢复训练")
+        if context.get("topic") and context["topic"] not in goal:
+            goal += "（" + context["topic"] + "）"
+        values["goal"] = goal
+    elif "goal" in values and not request.get("topic"):
+        return None  # An explicit replacement goal takes precedence.
+    return {**context, "returning": True}
 
 
 def prepare_workflow(store, message, intent, action, profile, *, request=None, knowledge_mode=None):
@@ -218,9 +305,19 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
     revise = (not reset and action in (None, "plan") and request["task"] != "knowledge"
               and not training_focus(message)
               and (asks_for_revision(message) or not (asks_for_plan(message) or "制定" in message)))
-    pending = pending_workflow(store, sport, knowledge_mode, revise=bool(revise))
     full_nutrition = bool(re.search(NUTRITION_PLAN, message))
-    values, invalid, invalid_fields = _extract(message, allow_body_units=full_nutrition or bool(pending and pending.get("kind") == "nutrition"))
+    prefer = None
+    returning = sport == "fitness" and returning_to_training(message)
+    if returning and not full_nutrition and action != "meal":
+        prefer = "training"
+    elif full_nutrition or action == "meal" or re.search(r"体重|身高|[千公]斤|kg|厘米|cm|岁|口味|过敏|忌口|久坐|清淡", message, re.I):
+        prefer = "nutrition"
+    elif (intent in {"plan_create", "plan_adjust"} or action == "plan"
+          or re.search(r"训练|器[械材]|徒手|场地|搭档|分钟|刻钟|小时|伤痛", message)):
+        prefer = "training"
+    pending = pending_workflow(store, sport, knowledge_mode, revise=bool(revise), prefer=prefer)
+    pending_nutrition = bool(pending and pending["kind"] == "nutrition")
+    values, invalid, invalid_fields = _extract(message, allow_body_units=full_nutrition or pending_nutrition)
     if intent in {"safety", "training_record"}:
         return None
     cancel = intent == "cancel_draft" or bool(re.search(r"先不做|不用制定|不做计划了|停止制定", message))
@@ -234,12 +331,16 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
     if request['task'] == 'clarify' and action != 'plan' and intent not in {'plan_create', 'plan_adjust'}:
         return None
     topic = request.get("topic")
-    if (request.get('goal') and topic not in equipment_set(topic)
+    if (not returning and request.get('goal') and topic not in equipment_set(topic)
             and (action == 'plan' or intent in {'plan_create', 'plan_adjust'})):
         values['goal'] = request['goal']
     # One-meal suggestions stay immediately usable; only a full personalised plan needs intake.
-    meal_utility = action == "meal" or bool(re.search(r"吃什么|怎么吃|推荐.{0,8}(?:晚餐|午餐|早餐)|(?:早餐|午餐|晚餐).{0,8}(?:搭配|推荐)|搭配.{0,8}(?:早餐|午餐|晚餐)", message))
-    if meal_utility and not full_nutrition and not (pending and (values or invalid)):
+    single_meal = bool(re.search(r"吃什么|怎么吃|推荐.{0,8}(?:晚餐|午餐|早餐)|(?:早餐|午餐|晚餐).{0,8}(?:搭配|推荐)|搭配.{0,8}(?:早餐|午餐|晚餐)", message))
+    # A reported load can keep intake open without replacing a known weight or clearing an error.
+    ambiguous_weight = (pending_nutrition and intent == "sport_qa" and not request["task"]
+                        and not single_meal and _KG.search(message) and not re.search(r"[?？]|吗|怎么|如何", message))
+    if ((action == "meal" or single_meal) and action != "plan"
+            and not full_nutrition and not (pending and (values or invalid or ambiguous_weight))):
         return None
     explicit_meal = full_nutrition
     explicit_training = action == "plan" or intent in {"plan_create", "plan_adjust"}
@@ -248,7 +349,13 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
     if re.search(r"自己练", message) and not re.search(r"假如|如果|是否|不想自己练|自己练[吗呢？?]", message):
         availability["has_partner"] = False
     prior = pending.get("collected", {}) if pending and pending["kind"] == "training" and not reset else {}
-    gear = update_equipment(message, prior.get("equipment", profile.get("equipment", "")))
+    training_intake = pending and pending["kind"] == "training" and pending["status"] == "waiting_information"
+    recovery = None
+    if sport == "fitness" and not explicit_meal and (explicit_training or training_intake or prior):
+        recovery = _return_context(message, request, pending if prior else {}, values)
+    # Past lifts describe experience. They are not a list of equipment available today.
+    equipment_text = _HISTORICAL_LOAD.sub("", message) if recovery else message
+    gear = update_equipment(equipment_text, prior.get("equipment", profile.get("equipment", "")))
     uncertain = _uncertain_fields(message) | conflicts
     if gear.unresolved:
         uncertain.add("equipment")
@@ -260,7 +367,16 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
         if not (answers_training or relevant_facts or asks_for_revision(message)):
             if pending.get("status") == "ready" or (not explicit_training and (values or invalid)):
                 pending = None
-    relevant_answer = bool(pending and (values or invalid or answers_training or re.search(r"继续|就这样|按上述|不知道|不清楚|不想提供", message)))
+    no_more = pending and pending.get("status") == "waiting_information" and re.fullmatch(
+        r"\s*(?:其他的?|别的|其余的?)?(?:暂时|都|也|就)?(?:没(?:有)?|无需|不用|不需要|不想)(?:什么|啥|别的|其他的?)?"
+        r"(?:需要|要|再)?补充(?:的|了|的了)?[。！!\s]*", message)
+    if no_more and training_intake and "equipment" in pending["missing"] and "equipment" not in uncertain:
+        # No extra information is not a claim of ownership or medical clearance.
+        # Use a version requiring nothing, keeping all other mandatory fields open.
+        gear = update_equipment("徒手", "")
+        answers_training = True
+    relevant_answer = bool(pending and (values or invalid or answers_training or ambiguous_weight or no_more
+                                        or re.search(r"继续|就这样|按上述|不知道|不清楚|不想提供", message)))
     if not (explicit_meal or explicit_training or relevant_answer):
         return None
     if relevant_answer and not explicit_meal and action != "plan" and not re.search(r"训练计划|训练安排|改成训练", message):
@@ -310,6 +426,13 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
         "effective_message": initial + ("\n补充条件：" + message if resume else ""),
     }
     if kind == "training":
+        if recovery:
+            state["return_context"] = recovery
+            state["effective_message"] += (
+                "\n本次目标：" + collected.get("goal", "恢复训练") +
+                "。按停练后重新适应来安排，既往重量只作历史背景，不据此指定负重或提供医疗康复处方。")
+        if resume and pending.get("repeat_exercises"):
+            state["repeat_exercises"] = pending["repeat_exercises"]
         # A time limit alone can trigger plan_adjust in the coarse router.
         # Preserve explicitly requested adjustments through the follow-up turns.
         previous = pending.get("plan_intent", "plan_create") if resume else "plan_create"
@@ -324,6 +447,13 @@ def prepare_workflow(store, message, intent, action, profile, *, request=None, k
                   "has_court": "有场地" if collected.get("has_court") else "无场地",
                   "has_partner": "有搭档" if collected.get("has_partner") else "无搭档"}
         known = "、".join(labels[k] for k in collected if k in labels)
+        if state.get("return_context") and collected.get("goal"):
+            intro = f"这次按「{collected['goal']}」来安排。"
+            if recovery.get("historical_load") and not resume:
+                intro += f"之前的 {recovery['historical_load']} 只作为历史记录参考，不作为这次的起始重量。"
+            state["answer"] = (intro + ("\n请先修正：" + "、".join(invalid) if invalid else "")
+                               + "\n" + "\n".join(questions))
+            return state
         state["answer"] = ("我会先核对条件，再制定" + ("饮食计划" if kind == "nutrition" else "训练计划") + "。" +
                            (f"已从档案或本次交流取得：{known}。" if known else "") +
                            ("\n请先修正：" + "；".join(invalid) if invalid else "") +

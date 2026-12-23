@@ -1,0 +1,21 @@
+{
+  "version": "fittrace-zh-1",
+  "source_sha256": "2b63279fef9e2f27d16465dbd2685743ce18ecc7fd4be31f3f91f70f110768e7",
+  "legacy_sha256": "c983c1c0cd0f3ea0afd0bc1e6fcb975d9c609be5156b6dc7a6c3c02931df2c9a",
+  "examples_sha256": "b3bd9bf62824b00a740d5cf0334645c6d316bad55f384fb89c1caa52266b1b21",
+  "suites": {
+    "core": {
+      "count": 1024,
+      "sha256": "509d3286b2a68ff63f702f0d69696c97487bdf10cec2659c8f7e94a9b3a39df8"
+    },
+    "speech": {
+      "count": 1024,
+      "sha256": "409e22e134e0da07269e17ad19860a04e3a475614eb123e9a4ebd844c7476128"
+    },
+    "quote": {
+      "count": 1024,
+      "sha256": "77044f186b5dab7080d31a296903c924c3b6efaf75b1709752acf343c6bb66eb"
+    }
+  },
+  "multi_intent_count": 32
+}

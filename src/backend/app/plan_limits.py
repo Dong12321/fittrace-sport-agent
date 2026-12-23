@@ -7,10 +7,26 @@ class PlanLimitError(ValueError):
     """The proposed activity cannot be done under the confirmed conditions."""
 
 
+class EquipmentLimitError(PlanLimitError):
+    """No permission to use one or more dependencies of this proposal."""
+
+
+# An explicit selection, never implied by the word 健身房 alone.
+GYM_KIT = ("哑铃", "杠铃", "卧推凳", "推胸机", "坐姿划船机", "高位下拉机", "腿举机", "腿弯举机")
+_FULL_GYM = re.compile(
+    r"(?:常用)?(?:器材|器械|设备)(?:健身房)?(?:基本|全部|一应)?(?:都有|齐全|都能用|都可用|一应俱全)"
+    r"|健身房(?:里|的)?(?:什么|啥|常用的|常规的)?都(?:有|能用|可用)")
+_GYM_NEGATION = re.compile(r"不全|未必|并非|不是|除|不含|缺|不齐|没|不用|不想|别用|不去|不在|只有|只用|仅有|吗|坏|不可用|用不了|不能用|[?？]")
+
+
 # Canonicalise inventory and action text with the same vocabulary. Do not infer
 # that a gym has a given machine or that a skill name proves ownership.
 _ALIASES = {
     "羽毛球拍": "球拍", "球拍": "球拍", "哑铃": "哑铃", "杠铃": "杠铃", "杠铃片": "杠铃片",
+    "哑铃凳": "卧推凳", "平板凳": "卧推凳", "平凳": "卧推凳",
+    "器械推胸": "推胸机", "坐姿推胸机": "推胸机", "推胸机": "推胸机",
+    "器械髋伸机": "髋伸机", "髋伸机": "髋伸机", "腿举机": "腿举机", "腿弯举机": "腿弯举机",
+    "坐姿划船机": "坐姿划船机", "高位下拉机": "高位下拉机",
     "卧推凳": "卧推凳", "训练凳": "卧推凳", "健身凳": "卧推凳", "壶铃": "壶铃",
     "弹力带": "弹力带", "阻力带": "弹力带", "拉力带": "弹力带", "弹力绳": "弹力带",
     "瑜伽垫": "瑜伽垫", "健身垫": "瑜伽垫", "跳绳": "跳绳", "单杠": "单杠",
@@ -67,8 +83,18 @@ def _mentions(clause, *, action=False):
         start, last = i+1, match.end()
 
 
+def _full_gym(text):
+    # Time away and "没有伤痛" do not negate an explicit inventory in the next clause.
+    relevant = "，".join(c for c in _SPLIT.split(text)
+                        if mentions_equipment(c) or re.search(r"设备|缺|坏|只用|只有|除外|例外|不齐", c))
+    return bool(_FULL_GYM.search(relevant) and not (_GYM_NEGATION.search(relevant)
+                or _UNCERTAIN.search(relevant) or _FREE.search(relevant)))
+
+
 def equipment_set(text):
     available = set()
+    if text and "健身房" in text and _full_gym(text):
+        available.update(GYM_KIT)
     for clause in _SPLIT.split(text or ""):
         for item, excluded in _mentions(clause):
             if excluded:
@@ -88,6 +114,10 @@ def update_equipment(message, prior):
     """None means no change. A partial exclusion never becomes a grant."""
     known = equipment_set(prior)
     initial = set(known)
+    if ("健身房" in message or "健身房" in (prior or "")) and _full_gym(message):
+        known.update(GYM_KIT)
+        return GearUpdate("健身房，" + "、".join(sorted(known)))
+    gym = False
     touched, yes, no = False, set(), set()
     free = bool(_FREE.search(prior or "")) and not known
     for clause in _SPLIT.split(message):
@@ -98,6 +128,10 @@ def update_equipment(message, prior):
             continue
         if _UNCERTAIN.search(text):
             return GearUpdate(unresolved=True)
+        if "健身房" in text and not re.search(r"没|不|无", text):
+            gym = True
+        if "在家" in text or "家里" in text:
+            gym = False
         if _CORRECTION.search(text):
             yes.clear()
             no.clear()
@@ -126,16 +160,17 @@ def update_equipment(message, prior):
         if not mentions and not body_only:
             # Keep explicit free-text inventories (e.g. a specialist device).
             label = _LABEL.search(text)
-            if label and not re.search(r"没|不|无|缺|尚未", text):
+            if label and "健身房" not in text and not re.search(r"没|不|无|缺|尚未", text):
                 return GearUpdate(label[1].strip()[:160])
-            if "健身房" in text and not re.search(r"没|不|无", text):
-                return GearUpdate("健身房")
+    # A location can precede or follow an explicit inventory in the same reply.
+    # Never let it hide a later exclusion, or infer a machine from the venue.
     if not touched:
-        return GearUpdate()
+        return GearUpdate("健身房" if gym else None)
+    location = "健身房，" if gym or ("健身房" in (prior or "") and not re.search(r"在家|家里|不去健身房", message)) else ""
     if known:
-        return GearUpdate("、".join(sorted(known)))
+        return GearUpdate(location + "、".join(sorted(known)))
     if free or initial and no:
-        return GearUpdate("徒手")
+        return GearUpdate(location + "徒手")
     return GearUpdate(unresolved=True)
 
 
@@ -144,7 +179,9 @@ def _required(block):
     for name in block.get("required_equipment", []):
         name = name.strip()
         if name and name not in {"徒手", "无", "自重"}:
-            items.add(_ALIASES.get(name, name))
+            # All alternatives must describe the same item to count as one.
+            names = {_ALIASES.get(term, term) for term in re.split(r"\s*(?:或|/)\s*", name)}
+            items.update(names)
     for part in (block.get("name", ""), block.get("instructions", "")):
         for clause in _SPLIT.split(part):
             items.update(item for item, negative in _mentions(clause, action=True) if not negative)
@@ -154,7 +191,7 @@ def _required(block):
 def check_equipment(block, limits, *, temporary=()):
     missing = _required(block) - equipment_set(limits.get("equipment")) - set(temporary)
     if missing:
-        raise PlanLimitError("动作需要未确认的器材（" + "、".join(sorted(missing)) + "），未保存计划。")
+        raise EquipmentLimitError("动作需要未确认的器材（" + "、".join(sorted(missing)) + "），未保存计划。")
 
 
 def dependencies(block):

@@ -49,7 +49,7 @@ def asks_for_plan(text):
     return bool(re.search(
         r"(?:独自|一个人|自己|单人)(?:能|能否|可以|适合)练(?:些|点)?什么|"
         r"(?:给我|我(?:想)?要|想要|来|求)(?:一?[份个套张节]|一个)?[^，。；,;！？!?]{0,12}"
-        r"(?:训练计划|健身计划|训练方案|训练课表|一份计划|一套计划)", text))
+        r"(?:训练计划|健身计划|复健计划|复训计划|恢复训练计划|训练方案|训练课表|一份计划|一套计划)", text))
 
 
 def asks_for_revision(text):
@@ -60,13 +60,23 @@ def asks_for_revision(text):
         r"(?:改成|改为|换成|换掉|替换掉|缩短到|延长到).{0,12}(?:器材|动作|练习|上肢|下肢|分钟|场地|内容|训练)", text))
 
 
+def returning_to_training(message):
+    """A return to practice is a goal, never a medical clearance."""
+    return any(not re.search(r"(?:不想|不打算|不要|不需要|不用|不做|别|停止|取消)(?:再)?\s*$",
+                             message[max(0, m.start() - 10):m.start()])
+               for m in re.finditer(r"复健|复训|恢复(?:性)?(?:健身|训练|锻炼|运动)|重返(?:训练|健身房)|"
+                                    r"(?:逐步|慢慢|循序渐进地?)恢复|(?:停练|停训|没练).{0,18}恢复", message))
+
+
 def understand_request(message, sport=None, previous=None):
     topics = TOPICS.get(sport, tuple(term for values in TOPICS.values() for term in values))
     def positive(term):
         return any(not re.search(r'(?:不想|不要|不用|不练|不做|别练|避免|去掉|取消)(?:再|做|练|练习)?\s*$', message[max(0, match.start()-10):match.start()])
                    for match in re.finditer(re.escape(term), message))
     focus = training_focus(message) if sport in (None, "fitness") else None
-    topic = focus or next((term for term in sorted(topics, key=len, reverse=True) if term in message and positive(term)), None)
+    topic = focus or next((term for term in sorted(topics, key=len, reverse=True) if term in message and positive(term)
+                                  and not (term.endswith('卧推') and term + '凳' in message
+                                           and term not in message.replace('卧推凳', ''))), None)
     if not topic:
         for pattern in (r'(?:想|希望)(?:要)?(?:练习|练|学习|学)\s*([^，,。！？!?；;\n]{1,24})',
                         r'^([^，,。！？!?；;\n]{1,24}?)(?:怎么|如何|怎样)(?:练|学|做)',
@@ -75,13 +85,18 @@ def understand_request(message, sport=None, previous=None):
             if not match:
                 continue
             candidate = re.split(r'怎么|如何|怎样', match[1])[0].strip()
-            if candidate and not re.search(r'今天|明天|应该|一下|一会|什么|训练计划|安排|分钟|小时|一刻钟|^我|^(?:运动|健身|羽毛球|篮球)$', candidate) and positive(candidate):
+            if candidate and not re.search(r'今天|明天|应该|一下|一会|什么|训练计划|安排|分钟|小时|一刻钟|^我|^得|^(?:运动|健身|羽毛球|篮球)$', candidate) and positive(candidate):
                 topic = candidate
                 break
     inherited = False
-    if not topic and previous and previous.get('topic') and re.fullmatch(
-        r'\s*(?:先)?(?:讲(?:解)?(?:一下)?(?:动作|发力|方法)|学(?:习)?动作|了解动作|动作讲解|安排一次(?:训练)?|做个计划|安排训练|制定计划)[。！!\s]*', message
-    ):
+    short_followup = re.fullmatch(
+        r'\s*(?:先)?(?:讲(?:解)?(?:一下)?(?:动作|发力|方法)|学(?:习)?动作|了解动作|动作讲解|安排一次(?:训练)?|做个计划|安排训练|制定计划)[。！!\s]*', message)
+    return_plan = (sport == "fitness" and returning_to_training(message)
+                   and re.search(r"计划|安排|制定|课表", message)
+                   and not re.search(r"重新开始|换个|换练|另做|不练|别练|不做|不要|不想|饮食|食谱|配餐", message))
+    if (not topic and previous and previous.get('topic') and previous.get("sport", sport) == sport
+            and (short_followup or (return_plan and previous["topic"] in topics
+                                    and previous.get("task") in ("knowledge", "clarify")))):
         topic, inherited = previous['topic'], True
     refuses = declines_plan(message) or only_learning(message)
     explicit_plan = (focus or asks_for_plan(message) or re.search(r'安排|制定|计划|排课|训练一|练习一|开始训练', message)) and not refuses

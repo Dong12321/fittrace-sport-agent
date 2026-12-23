@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from project_paths import runtime_dir
 from .models import Profile
+from .threads import ConversationStore, SCHEMA
 from .plan_limits import PlanLimitError, check_block, check_equipment
 from .tracing import trace
 
@@ -53,7 +54,7 @@ class InvalidInvite(ValueError):
     pass
 
 
-class Store:
+class Store(ConversationStore):
     """Owner-scoped data with transactional writes and legacy-data adoption."""
 
     def __init__(self, path=None, user_id="legacy"):
@@ -80,8 +81,19 @@ class Store:
                     user_id TEXT NOT NULL, utc_day TEXT NOT NULL, used_count INTEGER NOT NULL,
                     PRIMARY KEY (user_id, utc_day)
                 );
+                CREATE TABLE IF NOT EXISTS auth_window (bucket TEXT NOT NULL, at REAL NOT NULL);
+                CREATE INDEX IF NOT EXISTS auth_window_bucket ON auth_window(bucket, at);
+                CREATE INDEX IF NOT EXISTS auth_window_time ON auth_window(at);
+                CREATE TABLE IF NOT EXISTS model_requests (
+                    utc_day TEXT NOT NULL, bucket TEXT NOT NULL, used INTEGER NOT NULL,
+                    PRIMARY KEY (utc_day, bucket)
+                );
                 CREATE TABLE IF NOT EXISTS auth_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS sport_profiles (user_id TEXT NOT NULL,sport TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(user_id,sport));
+                CREATE TABLE IF NOT EXISTS chat_rules (
+                    user_id TEXT NOT NULL, sport TEXT NOT NULL, version INTEGER NOT NULL, body TEXT NOT NULL,
+                    PRIMARY KEY(user_id, sport)
+                );
                 CREATE TABLE IF NOT EXISTS equipment (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS equipment_images (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,content BLOB NOT NULL,media_type TEXT NOT NULL,created_at TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS session_keys (user_id TEXT NOT NULL,idem TEXT NOT NULL,request TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(user_id,idem));
@@ -105,6 +117,9 @@ class Store:
                 columns = {r[1] for r in db.execute(f"PRAGMA table_info({table})")}
                 if "user_id" not in columns:
                     db.execute(f"ALTER TABLE {table} ADD COLUMN user_id TEXT NOT NULL DEFAULT 'legacy'")
+            for statement in SCHEMA.split(";"):
+                if statement.strip():
+                    db.execute(statement)
             legacy = json.loads(db.execute("SELECT body FROM profile WHERE id=1").fetchone()[0])
             db.execute("INSERT OR IGNORE INTO sport_profiles VALUES (?,?,?)", ("legacy", legacy["sport"], json.dumps(legacy,ensure_ascii=False)))
 
@@ -149,6 +164,28 @@ class Store:
             row=db.execute("SELECT body FROM sport_profiles WHERE user_id=? AND sport=?",(self.user_id,sport)).fetchone()
         return self.save_profile(json.loads(row[0]) if row else Profile(sport=sport,name=current["name"]).model_dump())
 
+    def _chat_rules(self, db, sport):
+        row = db.execute("SELECT version,body FROM chat_rules WHERE user_id=? AND sport=?",
+                         (self.user_id, sport)).fetchone()
+        return {"version": row[0], "values": json.loads(row[1])} if row else {"version": 0, "values": {}}
+
+    def chat_rules(self, sport):
+        with self.connection() as db:
+            return self._chat_rules(db, sport)
+
+    def confirm_rule(self, run_id, sport, mode):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT body FROM runs WHERE id=? AND user_id=?", (run_id, self.user_id)).fetchone()
+            run = json.loads(row[0]) if row else {}
+            proposal = run.get("rule_proposal")
+            if (not proposal or run.get("sport") != sport or run.get("knowledge_mode") != mode
+                    or self.profile()["sport"] != sport or self._chat_rules(db, sport)["version"] != proposal["version"]):
+                raise Conflict("个人规则已更新，请重新核对。")
+            db.execute("INSERT OR REPLACE INTO chat_rules VALUES (?,?,?,?)",
+                       (self.user_id, sport, proposal["version"] + 1, json.dumps(proposal["values"], ensure_ascii=False)))
+            return proposal["description"]
+
     def _active(self, db, sport=None):
         sport = sport or self.profile()["sport"]
         rows = db.execute("SELECT body FROM plans WHERE user_id=? ORDER BY created_at DESC, rowid DESC",(self.user_id,)).fetchall()
@@ -158,8 +195,12 @@ class Store:
         with self.connection() as db:
             return self._active(db,sport)
 
-    def sessions(self, limit=100):
+    def sessions(self, limit=100, *, sport=None):
         with self.connection() as db:
+            if sport:
+                return [json.loads(r[0]) for r in db.execute(
+                    "SELECT body FROM sessions WHERE user_id=? AND json_extract(body, '$.sport')=? "
+                    "ORDER BY created_at DESC,rowid DESC LIMIT ?", (self.user_id, sport, limit))]
             return [json.loads(r[0]) for r in db.execute("SELECT body FROM sessions WHERE user_id=? ORDER BY created_at DESC, rowid DESC LIMIT ?", (self.user_id,limit))]
 
     def runs(self, limit=30):
@@ -171,10 +212,48 @@ class Store:
             row = db.execute("SELECT body FROM runs WHERE id=? AND user_id=?", (run_id,self.user_id)).fetchone()
         return json.loads(row[0]) if row else None
 
+    def _check_selection(self, db, run_id, sport, mode):
+        if self.profile()["sport"] != sport:
+            raise Conflict("训练项目已切换，请查看当前对话。")
+        head = db.execute("""
+            SELECT id, body FROM runs WHERE user_id=? AND json_extract(body,'$.sport')=?
+                AND COALESCE(json_extract(body,'$.knowledge_mode'),'rag')=?
+                AND coalesce(json_extract(body,'$.thread_id'),'legacy')=?
+                AND COALESCE(json_extract(body,'$.status'),'') != 'failed'
+            ORDER BY created_at DESC,rowid DESC LIMIT 1""", self._scope(sport, mode)).fetchone()
+        if not head or head[0] != run_id:
+            raise Conflict("这张卡片已过期，请查看当前对话。")
+        return head
+
+    @contextmanager
+    def claim_selection(self, run_id, mode):
+        """One pending sheet per conversation head, even with concurrent tabs/workers."""
+        sport = self.profile()["sport"]
+        token = uuid4().hex
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            head = self._check_selection(db, run_id, sport, mode)
+            db.execute("CREATE TABLE IF NOT EXISTS selection_locks (id TEXT PRIMARY KEY, token TEXT, expires INTEGER)")
+            acquired = db.execute("""
+                INSERT INTO selection_locks VALUES (?, ?, strftime('%s','now') + 300)
+                ON CONFLICT(id) DO UPDATE SET token=excluded.token,expires=excluded.expires
+                WHERE selection_locks.expires < CAST(strftime('%s','now') AS INTEGER)
+            """, (run_id, token))
+            if not acquired.rowcount:
+                raise Conflict("正在处理这次选择，请稍候。")
+        try:
+            yield json.loads(head[1])
+        finally:
+            with self.connection() as db:
+                db.execute("DELETE FROM selection_locks WHERE id=? AND token=?", (run_id, token))
+
     def save_run(self, result, *, usage_entries=None):
         result = dict(result, created_at=now())
+        if self.thread_id:
+            result["thread_id"] = self.thread_id
         with self.connection() as db:
             db.execute("INSERT INTO runs (id,body,created_at,user_id) VALUES (?,?,?,?)", (result["run_id"], json.dumps(result, ensure_ascii=False), result["created_at"],self.user_id))
+            self.remember_turn(db, result)
             if usage_entries:
                 self.record_usage(usage_entries, connection=db)
         return result
@@ -337,7 +416,8 @@ class Store:
             return self._pending_draft(db, draft_id, sport) is not None
 
     def save_draft(self, draft, base_version, constraints, *, temporary_availability=(),
-                   temporary_equipment=(), temporary_minutes=False, revision_of=None):
+                   temporary_equipment=(), temporary_minutes=False, revision_of=None, rule_period=None,
+                   selection_source=None):
         for block in draft["blocks"]:
             check_equipment(block, constraints)
         draft = dict(draft, id=str(uuid4()), version=base_version + 1, status="draft", base_version=base_version, constraints=constraints)
@@ -350,11 +430,19 @@ class Store:
             draft["temporary_equipment"] = sorted(temporary_equipment)
         if temporary_minutes:
             draft["temporary_minutes"] = True
+        if rule_period in {"weekday", "weekend"}:
+            draft["rule_period"] = rule_period
         with self.connection() as db:
-            if revision_of:
+            if revision_of or selection_source:
                 db.execute("BEGIN IMMEDIATE")
+            if selection_source:
+                parent, mode, profile = selection_source
+                self._check_selection(db, parent, draft["sport"], mode)
+                if self.profile() != profile:
+                    raise Conflict("生成期间档案发生变化，未保存这次草稿。")
+            if revision_of:
                 prior = self._pending_draft(db, revision_of, draft["sport"])
-                if not prior or prior["base_version"] != base_version:
+                if not prior or prior["base_version"] != base_version or not self.draft_still_safe(db, prior, self.profile()):
                     raise Conflict("待修改的草稿已经更新，请重新查看计划。")
                 prior["status"] = "superseded"
                 db.execute("UPDATE plans SET body=? WHERE id=? AND user_id=?",
@@ -381,9 +469,13 @@ class Store:
             profile = self.profile()
             if profile["sport"] != plan["sport"]:
                 raise Conflict("运动项目已改变，请按新档案重新生成计划。")
+            if not self.draft_still_safe(db, plan, profile):
+                raise Conflict("身体情况有更新，请按当前状态重新拟定。")
             limits = plan["constraints"]
             # Older drafts have no explicit one-off exceptions. Keep the original checks for them.
             ceiling = limits["available_minutes"]
+            if period := plan.get("rule_period"):
+                ceiling = min(ceiling, self._chat_rules(db, plan["sport"])["values"].get(period, ceiling))
             if not plan.get("temporary_minutes"):
                 ceiling = min(ceiling, profile["available_minutes"])
             if sum(b["minutes"] for b in plan["blocks"]) > ceiling:
@@ -433,6 +525,20 @@ class Store:
         db.execute("INSERT INTO session_keys VALUES (?,?,?,?)",(self.user_id,body["idempotency_key"],canonical,json.dumps(saved,ensure_ascii=False)))
         return saved
 
+    def edit_training_proposal(self, run_id, changes):
+        """Edit the pending form, never the session or an executed tool."""
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT body FROM runs WHERE id=? AND user_id=?", (run_id, self.user_id)).fetchone()
+            run = json.loads(row[0]) if row else {}
+            item = run.get("tool_action", {})
+            if item.get("name") != "record_training_session" or item.get("status") != "pending":
+                raise Conflict("没有可修改的训练记录草稿。")
+            item.update({k: changes[k] for k in ("minutes", "difficulty", "notes") if k in changes})
+            db.execute("UPDATE runs SET body=? WHERE id=? AND user_id=?",
+                       (json.dumps(run, ensure_ascii=False), run_id, self.user_id))
+            return item
+
     def resolve_training_tool(self, run_id, decision, values=None):
         from .models import SessionRequest
         started = time.perf_counter()
@@ -451,8 +557,15 @@ class Store:
                 if same_decision and (decision == "cancel" or action.get("confirmed_values") == values):
                     return run
                 raise Conflict("该操作已处理，请刷新查看结果。")
+            prior_answer = run.pop("other_results", None)
+            # A chat reply has its own receipt. Keep the original preview for the
+            # transcript while legacy clients and button users read the final answer.
+            if prior_answer is not None:
+                run["proposal_answer"] = run.get("answer", "")
             if decision == "confirm":
-                request = SessionRequest.model_validate({**values, "sport": run["sport"], "idempotency_key": f"chat-tool-{run_id}"})
+                # Only include structured measurements from the owner's visible pending proposal.
+                request = SessionRequest.model_validate({**action.get("details", {}), **values, "sport": run["sport"],
+                                                         "idempotency_key": f"chat-tool-{run_id}"})
                 saved = self._insert_session(db, request.model_dump())
                 action.update(status="executed", session_id=saved["id"], confirmed_values=values)
                 run.update(status="completed", answer=f"训练已记录，共 {saved['minutes']} 分钟，主观难度 {saved['difficulty']}/10。")
@@ -463,6 +576,11 @@ class Store:
                 run.update(status="cancelled", answer="已取消这次训练记录。")
                 node, summary = "tool_cancel", "用户取消待执行工具"
                 output = {"tool": action["name"]}
+            if prior_answer:
+                run["answer"] = prior_answer + "\n\n" + run["answer"]
+            for task in run.get("tasks", []):
+                if task["kind"] == "record":
+                    task["status"] = "confirmed" if decision == "confirm" else "cancelled"
             pending = next((step for step in run["trace"] if step["node"] == "tool_interrupt"), {})
             run["trace"].append(trace(node, started, summary, parent_span_id=pending.get("span_id"),
                                       status="cancelled" if decision == "cancel" else "ok",
@@ -520,8 +638,8 @@ class Store:
                 matches.append({"date":r["created_at"],"wins":r["wins"],"losses":r["losses"]})
         return {"sport":sport,"execution":execution,"strength":[{"name":k,"points":v} for k,v in strength.items()],"matches":matches,"summary":f"当前专项有 {len(records)} 次真实记录。曲线展示记录变化，不代表专业能力评级或真实1RM。"}
 
-    def state(self):
-        return {"profile":self.profile(),"active_plan":self.active_plan(),"sessions":self.sessions(),"runs":self.runs(),"equipment":self.equipment(),"growth":self.growth()}
+    def state(self, *, runs=None):
+        return {"profile":self.profile(),"active_plan":self.active_plan(),"sessions":self.sessions(),"runs":self.runs() if runs is None else runs,"equipment":self.equipment(),"growth":self.growth()}
 
     def users(self):
         with self.connection() as db:
@@ -551,6 +669,34 @@ class Store:
     def revoke_invite(self, code):
         with self.connection() as db:
             return bool(db.execute("UPDATE invite_codes SET revoked=1 WHERE code=?", (code,)).rowcount)
+
+    def allow_auth(self, key, limit):
+        bucket = hashlib.sha256(key.encode()).hexdigest()
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            now = time.time()
+            db.execute("DELETE FROM auth_window WHERE at<=?", (now - 60,))
+            if db.execute("SELECT count(*) FROM auth_window WHERE bucket=?", (bucket,)).fetchone()[0] >= limit:
+                return False
+            db.execute("INSERT INTO auth_window VALUES (?,?)", (bucket, now))
+            return True
+
+    def model_budget(self, member_cap, site_cap, *, reserve):
+        """A provider attempt consumes both budgets or neither, including retries."""
+        with self.connection() as db:
+            if reserve:
+                db.execute("BEGIN IMMEDIATE")
+            day = datetime.now(timezone.utc).date().isoformat()
+            buckets = {"site": site_cap, "user/" + self.user_id: member_cap}
+            for bucket, cap in buckets.items():
+                row = db.execute("SELECT used FROM model_requests WHERE utc_day=? AND bucket=?",
+                                 (day, bucket)).fetchone()
+                if row and row[0] >= cap:
+                    return False
+            if reserve:
+                db.executemany("""INSERT INTO model_requests VALUES (?,?,1)
+                    ON CONFLICT(utc_day,bucket) DO UPDATE SET used=used+1""", [(day, b) for b in buckets])
+            return True
 
     def reserve_daily_chat(self, limit):
         utc_day = datetime.now(timezone.utc).date().isoformat()
@@ -589,6 +735,7 @@ class Store:
                 for table in ("plans","sessions","runs","llm_usage_ledger"):
                     db.execute(f"UPDATE {table} SET user_id=? WHERE user_id='legacy'",(user["id"],))
                 db.execute("UPDATE sport_profiles SET user_id=? WHERE user_id='legacy'",(user["id"],))
+                db.execute("UPDATE chat_rules SET user_id=? WHERE user_id='legacy'",(user["id"],))
                 # The legacy local profile is adopted, rather than silently replacing user data.
                 db.execute("UPDATE users SET selected_sport=? WHERE id=?",(legacy["sport"],user["id"]))
                 for r in db.execute("SELECT request,body FROM sessions WHERE user_id=?",(user["id"],)).fetchall():

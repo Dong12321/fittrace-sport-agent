@@ -17,3 +17,19 @@ def test_evaluation_uses_registered_users_selected_sport(tmp_path):
     row = asyncio.run(evaluate_case(case, tmp_path / "isolated.sqlite3", BatchRequest()))
     assert row["run"]["sport"] == "badminton"
     assert row["passed"], row["checks"]
+
+
+def test_every_step_must_be_reachable_from_one_root_even_when_a_sibling_succeeds():
+    def valid(edges):
+        run = {"trace_meta": {"root_span_id": "root"}, "intent": "sport_qa",
+               "trace": [{"span_id": child, "parent_span_id": parent, "start_ms": 1, "end_ms": 2}
+                         for child, parent in edges]}
+        return all(check["passed"] for check in audit_trace(run))
+
+    legitimate = [("tool_call", "tool_select"), ("tool_select", "tools"), ("tools", "root"), ("reply", "root")]
+    assert valid(legitimate)
+    assert not valid([("a", "b"), ("b", "a")])
+    assert not valid(legitimate + [("a", "a")])
+    assert not valid(legitimate + [("a", "b"), ("b", "c"), ("c", "a")])
+    assert not valid(legitimate + [("root", "tools")])
+    assert not valid(legitimate + [("orphan", "missing")])

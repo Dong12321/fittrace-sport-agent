@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="平时能练半小时，今天时间少了，也没带哑铃。循练要记住这次的变化，把改好的计划交给你确认，同时保留你平时的训练习惯。">
+<title>循练 · 技术架构图解</title>
+<style>
+:root{--ink:#18263e;--sub:#50617b;--muted:#586984;--blue:#077360;--pale:#e6f5ef;--teal:#087663;--sage:#e5f5ef;--gold:#ffc849;--paper:#fafbf9;--line:#d8dfe9;--mono:Consolas,monospace;--shadow:0 7px 20px #1e3b610a}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:96px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,a,input,select{font:inherit}input{accent-color:var(--blue)}button,select{cursor:pointer;color:inherit}button{background:none;border:0;padding:0}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ee9328;outline-offset:4px}
+h1,h2,h3,h4,p,figure,blockquote{margin:0}p{color:var(--sub)}h1,h2,h3,h4{line-height:1.4}b,strong{font-weight:700}code,.mono{font: .91em/1.55 var(--mono);overflow-wrap:anywhere}code{background:#edf1f7;border-radius:4px;color:#29436b;padding:2px 5px}.wrap{max-width:1170px;width:90%;margin:auto}.icon{display:inline-block;width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}.between,.flex{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.start{align-items:flex-start}small,.small{font-size:13px;color:var(--muted)}
+header{background:#fafbf9;position:sticky;top:0;z-index:8;border-bottom:1px solid #e4e8ee}
+header .wrap{height:72px}.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font:bold 23px/1.1 Arial,sans-serif;letter-spacing:-.9px;white-space:nowrap}.logo span{border-left:1px solid #c9d1de;padding-left:14px;margin-left:4px;font:600 15px/1.25 "Microsoft YaHei",sans-serif;letter-spacing:0}.logo:hover,nav a:hover{text-decoration:none}
+nav{display:flex;align-items:stretch;gap:30px;height:100%}nav a{display:flex;align-items:center;position:relative;color:var(--sub);font-size:14px;white-space:nowrap}nav a:hover,nav a.on{color:var(--blue)}nav a.on:after{content:"";height:3px;background:var(--blue);position:absolute;bottom:0;left:0;right:0;border-radius:2px}
+.print{padding:6px 13px;border:1px solid #cdd5e1;border-radius:8px;background:white;font-size:14px;white-space:nowrap}.print .icon{width:17px;margin-right:6px}.print:hover,.light:hover{color:var(--blue);border-color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.12fr 1fr;gap:2%;align-items:center;padding:46px 0 42px}
+.kicker{display:flex;gap:9px;align-items:center;font-size:13px;letter-spacing:1.6px;color:var(--blue);font-weight:700;margin-bottom:13px}.kicker:before{content:"";width:24px;height:3px;background:currentColor;border-radius:1px}
+h1{font-size:clamp(36px,3.65vw,53px);line-height:1.32;letter-spacing:-1.9px}h1 em{font-style:normal;color:var(--blue);white-space:nowrap;position:relative;z-index:1}h1 em:after{content:"";position:absolute;bottom:6%;height:19%;background:#ffe49a;left:2px;right:2px;z-index:-1;transform:rotate(-1.5deg)}.intro{margin-top:17px;max-width:520px;line-height:1.9;font-size:17px}
+.go{margin-top:22px;display:inline-flex;gap:12px;align-items:center;color:var(--blue);font-size:15px;font-weight:700}.go .icon{border:1px solid #c8d5ff;width:28px;height:28px;border-radius:50%;padding:4px;background:white}
+.scene{position:relative;isolation:isolate;min-height:294px;padding:14px 4% 8px;background-image:radial-gradient(#c5d0e6 1px,transparent 1.2px);background-size:16px 16px}
+.scene:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 57%,var(--paper) 92%)}
+
+
+
+
+
+section{padding:55px 0 57px;border-top:1px solid var(--line)}#map{padding-top:34px}.num{font:700 14px/1 var(--mono);color:var(--blue);padding:8px;background:#e9efff;border-radius:8px;letter-spacing:0}
+h2{font-size:clamp(23px,2.15vw,30px);letter-spacing:-.6px;display:flex;align-items:center;gap:12px}
+.sectionHead{margin-bottom:23px}.sectionHead p{margin-top:9px;font-size:15px}.seg{display:flex;flex:none;background:#e9edf3;border:1px solid #e1e6ed;padding:4px;border-radius:11px;gap:3px}.seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#505e76;font-size:14px;padding:7px 16px;line-height:1.55;font-weight:600;border-radius:8px;white-space:nowrap}.seg button:hover{color:var(--blue)}.seg button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 5px #223f6720}.seg .icon{width:17px}
+.panel{border:1px solid var(--line);border-radius:19px;background:white;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+#route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px;background-image:radial-gradient(#d6deeb 1px,transparent 1px);background-size:16px 16px;background-color:#f6f9fd;padding:30px 34px;border-bottom:1px solid var(--line)}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:white;border:1.5px solid #ccd6e5;min-height:152px;border-radius:13px;box-shadow:0 3px 0 #e9eff7;transition:background .16s,border-color .16s}
+.node .icon{width:34px;height:34px;stroke-width:1.55;color:#436087;margin:4px 0 7px}.node strong{font-size:17px}.node .seq{position:absolute;left:13px;top:10px;font:600 12px var(--mono);color:#70849f}.node[aria-pressed=true],.node:hover{border-color:var(--blue);background:#f0f5ff}.node[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue),0 3px 0 #d7e2ff;color:#173fba}.node[aria-pressed=true] .icon,.node[aria-pressed=true] .seq{color:var(--blue)}.node:not(:last-child):after{content:"";position:absolute;left:calc(100% + 5px);width:28px;height:12px;background:#8096b7;clip-path:polygon(0 42%,72% 42%,72% 0,100% 50%,72% 100%,72% 58%,0 58%)}
+.readout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(225px,1fr);gap:28px;padding:25px 34px 26px;align-items:center}.readout h3{font-size:20px}.readout p{margin:9px 0 8px;font-size:15px}.src{font:13px/1.45 var(--mono);overflow-wrap:anywhere}.src .icon{width:14px;height:14px;margin-left:3px}
+.io{border-left:1px solid var(--line);padding-left:26px}.io>div{display:flex;align-items:baseline;gap:12px;font-size:14px}.io>div+div{margin-top:10px}.io span{flex:none;color:var(--blue);font-size:12px;background:var(--pale);padding:2px 10px;border-radius:6px}.io>div+div span{color:var(--teal);background:var(--sage)}
+.note{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.8;color:#52617c;margin-top:17px}.note .icon{color:var(--blue);margin-top:3px;width:18px;height:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0}.pad{padding:30px 32px;min-width:0}.two>.pad+.pad{border-left:1px solid var(--line)}.mist{background:#f4f7fc}.tag{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--blue);margin-bottom:12px}.tag .icon{width:18px}.q{font-size:23px;letter-spacing:-.3px;margin:10px 0 16px}.choice{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 22px}.choice button{padding:5px 13px;font-size:14px;border:1px solid #c7d1de;border-radius:8px;background:white}.choice button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}.choice button:hover{border-color:var(--blue)}
+.answer{border-left:3px solid #149278;background:var(--sage);padding:15px 19px;border-radius:0 8px 8px 0;margin-top:17px}.answer b{font-size:18px;color:#086451}.answer p{font-size:14px;margin-top:6px;color:#255d56}.ticket{border:1px solid #d6deeb;background:white;padding:21px;border-radius:12px}.ticket h4{margin:4px 0 14px;font-size:17px}.statement{display:block;padding:6px 12px;border-radius:5px;border-left:3px solid transparent;color:var(--sub);font-size:15px}.statement.matched{background:#fff0bd;color:#593f04;border-color:#edaa21;font-weight:bold}.ticket footer{margin-top:14px;border-top:1px dashed #dbe2ed;padding-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right}td:last-child{font:15px var(--mono)}
+details{border-top:1px solid var(--line)}summary{list-style:none;cursor:pointer;display:flex;gap:20px;justify-content:space-between;align-items:center;font-size:16px;color:var(--ink);font-weight:600;padding:18px 28px}summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--blue);font:23px var(--mono)}details[open] summary:after{content:"−"}summary:hover{color:var(--blue)}details>div{padding:0 28px 22px}details p{margin:5px 0 12px;font-size:15px}details p:last-child{margin-bottom:0}
+.chips{display:grid;gap:16px;grid-template-columns:repeat(3,1fr);margin-bottom:20px}.chips>div{padding:22px 23px 20px}.chips h3{font-size:17px;margin-bottom:8px}.chips .icon{color:var(--blue);margin-right:8px;width:22px;height:22px}.chips p{font-size:14px}.chips .mono{color:var(--blue);font-size:14px}.short{font-size:15px}
+
+
+.window{font-size:16px;color:#2245b2;margin:16px 0 0;padding:11px 14px;background:var(--pale);border-radius:7px}.filekey{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:11px 0}.filekey code{font-size:14px;border:1px solid #d4dfec;overflow-wrap:anywhere}
+
+
+.caution{background:#fff6dd;border:1px solid #ebd59e;border-radius:12px;padding:20px 25px;margin-top:18px}.caution h3{font-size:17px;color:#754b05;margin-bottom:8px}.caution .icon{margin-right:8px}.caution p{font-size:15px;color:#695323}
+.end{padding:23px 0 32px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}.end .flex{flex-wrap:wrap;gap:19px}.end a{white-space:nowrap}.end .icon{height:15px;width:15px;margin-left:3px}
+.printLane{display:none}
+@media(max-width:1040px){.wrap{width:93%}nav{gap:17px}.sheet{width:90%;padding:18px 22px 31px;margin-left:2%}.bubble{width:91%}.detailArrow{left:-4%;width:15%}#route{padding:25px 20px;gap:26px}.node:not(:last-child):after{width:20px;left:calc(100% + 4px)}.node small{font-size:12px}.node strong{font-size:16px}.pad{padding:25px 23px}.intro{font-size:16px}.hero{gap:20px}.track button{font-size:11px}}
+@media(max-width:820px){html{scroll-padding-top:101px}.wrap{width:91%}header .wrap{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}nav{order:3;width:100%;height:44px;gap:8px;justify-content:space-between;margin-top:3px}nav a{font-size:14px}.print{padding:4px 10px}.logo{font-size:21px}.logo span{font-size:14px}.hero{grid-template-columns:1fr;padding:35px 0 27px;gap:14px}.scene{width:min(100%,480px);margin:auto;padding-top:23px;min-height:265px}.detailArrow{left:-2%}.intro{max-width:680px;margin-top:12px}.go{margin-top:14px}h1{font-size:clamp(29px,7vw,42px);letter-spacing:-1px}
+.sectionHead.between{align-items:flex-start;flex-direction:column;gap:14px}.sectionHead{margin-bottom:18px}.sectionHead p{margin-top:9px}.seg button{padding:7px 13px}.pad,.readout{padding:22px}.readout,.two,.roles,.chunkbox{grid-template-columns:1fr}.readout{gap:16px}.io{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}.two>.pad+.pad,.board+.pad,.roles>.pad+.pad{border:0;border-top:1px solid var(--line)}.board{border:0}.chips{grid-template-columns:1fr;gap:10px}.chips>div{padding:16px 20px}.end{flex-direction:column;align-items:flex-start}.track button{font-size:13px}.hero .kicker{margin-bottom:10px}.node{min-height:125px}.node small{display:none}.node .seq{font-size:11px;left:9px;top:7px}.node .icon{width:27px;height:27px;margin:6px 0}.node strong{font-size:14px}#route{gap:19px;padding:18px 14px}.node:not(:last-child):after{width:14px;left:calc(100% + 4px)}section{padding:36px 0}.sectionHead p{font-size:14px}summary{padding:15px 21px}details>div{padding:0 21px 19px}.q{font-size:21px}.ticket{padding:17px}.caution{padding:18px 20px}.level{grid-template-columns:74px 1fr 54px}.total strong{font-size:38px}}
+@media(max-width:600px){#route{grid-template-columns:1fr;gap:13px;padding:15px}.node{min-height:53px;display:grid;grid-template-columns:21px 25px 1fr auto;align-items:center;gap:9px;text-align:left;padding:0 13px;border-radius:8px}.node strong{font-size:15px}.node .seq{position:static;font-size:12px}.node small{display:block;font-size:12px}.node .icon{width:22px;height:22px}.node:not(:last-child):after{left:calc(50% - 5px);top:calc(100% + 2px);width:10px;height:10px;transform:rotate(90deg)}.scene{min-height:240px}.sheet{padding:14px 15px 26px}.sheet h3{font-size:16px}.sheet p{font-size:13px;padding-right:5px}.bubble b{font-size:15px}.bubble{padding:13px 14px}.lens{width:18%;right:-3%;top:36%}.intro{font-size:15px}.hero{padding-top:29px}.logo span{padding-left:9px;font-size:13px}.logo{gap:6px}.logo svg{width:28px}.print{font-size:13px}h2{gap:9px}.num{font-size:12px;padding:7px}.pad,.readout{padding:18px}.ticket{padding:15px}.statement{font-size:14px;padding:7px 8px}.choice button{padding:5px 11px}.track button{font-size:11px}.level{font-size:13px}.io>div{font-size:13px;gap:8px}.readout h3{font-size:18px}td:last-child{font-size:13px}th,td{padding:9px 4px}.q{font-size:20px}.small,small{font-size:12px}.chips p{font-size:14px}.sectionHead .seg{width:100%}.sectionHead .seg button{flex:1}}
+@media(max-width:360px){.node{gap:6px;padding:0 8px}.node small{font-size:11px}.logo span{display:none}.track button{font-size:10px}.choice button{padding:4px 8px}nav a{font-size:13px}.level{grid-template-columns:65px 1fr 48px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{@page{margin:13mm 14mm;size:A4}*{print-color-adjust:exact;-webkit-print-color-adjust:exact;box-shadow:none!important}body{font-size:10pt;background:white}.wrap{width:100%}header{position:static}header .wrap{height:44px}nav,.print,.go,.seg,.choice,.end,#route,.readout,.scene,.nosheet{display:none!important}.printLane{display:block;padding:12px 20px}.printLane h3{margin:10px 0 6px}.printLane p{font-size:10pt;margin-bottom:6px}.hero{display:block;padding:20px 0}.intro{font-size:11pt;max-width:none}h1{font-size:25px}h1 br{display:none}section,#map{padding:22px 0}.sectionHead{margin-bottom:15px}h2{font-size:20px}.panel{overflow:visible}.two,.roles,.chunkbox{display:block}.pad{padding:15px}.chips{gap:8px}.chips>div{padding:12px}.two>.pad+.pad{border:0}.pad,details,.chips,.caution,.printLane p,figure{break-inside:avoid}h2,h3,.sectionHead{break-after:avoid}.board{border-right:none}details>div{display:block!important}summary{padding:10px 20px}details>div{padding:0 20px 12px}summary:after{display:none}.track{height:29px}.ticket{padding:12px}.answer{margin-top:10px}.small,.short,.note,details p,.caution p,.intro,.statement,.sectionHead p{font-size:10pt}.q,.chunkbox h3,.roles h3{font-size:16px}.end{display:none}}
+.layers{margin-top:22px;border:1px solid var(--line);background:#fff;border-radius:15px}
+.layers summary{padding:18px 26px}.layers summary .icon{color:var(--blue);margin-right:9px}
+.blueprint{display:grid;grid-template-columns:.9fr 56px 2.1fr;align-items:center;gap:6px;padding:0 26px 22px}
+.component,.engine{padding:15px 17px;border:1px solid #d0ddec;border-radius:11px;background:#f6f9fd;min-width:0}
+.component b{display:block;font-size:15px}.component .icon{color:var(--blue);width:18px;margin-right:6px}
+.component p{font-size:14px;margin:6px 0;line-height:1.72}.component small{font:12px/1.6 var(--mono);color:#2d5383;display:block;overflow-wrap:anywhere}
+.connector{text-align:center;color:#57739d;font-size:12px;line-height:1.5}.connector span{display:block;font:24px/1.1 Arial,sans-serif}
+.engine{background:#f1f6ff;border-color:#cddaf6;padding:17px}
+.backend{margin:0 auto 13px;line-height:1.75;font-size:14px;color:#3b5378}
+.backend b{color:#1d409f;display:block;font-size:16px}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.services .component{background:white;padding:12px 14px}
+.layerCaption{font-size:14px;padding:0 26px 19px;line-height:1.8}
+@media(max-width:960px){.blueprint{grid-template-columns:1fr;padding:0 18px 18px}.connector{display:flex;flex-direction:row;align-items:center;gap:12px;justify-content:center}.connector span{transform:rotate(90deg)}}
+@media(max-width:620px){.services{grid-template-columns:1fr}.layers summary{padding:16px 19px}.engine{padding:14px}.layerCaption{padding:0 18px 16px}}
+@media print{.blueprint{display:block}.connector{display:none}.component{padding:7px}.layers .component,.layers .backend{break-inside:avoid}.layers{break-inside:auto}.services{display:flex}.services>div{flex:1}.layerCaption{font-size:10pt}}
+
+:root{--blue:#077360;--pale:#e6f5ef;--mark:#f9dd8a}body{background:#fbfcfb}
+.hero{padding:38px 0 36px;gap:4%}h1{font-size:clamp(36px,3.5vw,50px);line-height:1.38;letter-spacing:-1.45px}h1 em:after{background:var(--mark);bottom:3%}
+.logo{letter-spacing:0;font:700 23px/1.2 "Microsoft YaHei",sans-serif}.brand{display:grid;place-items:center;background:var(--blue);color:white;width:34px;height:34px;border-radius:10px;transform:rotate(-5deg)}.brand .icon{width:24px;height:24px}.scene{display:grid;align-items:center;justify-items:center;background-color:var(--paper);border-radius:30px;min-height:0;padding:0;isolation:auto}.scene:before{z-index:0}.art{width:100%;position:relative;display:block;max-width:500px}.art text,.poster text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:0}
+.node[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue),0 3px 0 var(--pale);color:var(--blue)}
+.node:hover,.node[aria-pressed=true]{background:var(--pale)}.num,.io span,.window{background:var(--pale);color:var(--blue)}.go .icon{border-color:currentColor}
+.readout{min-height:187px}.src{display:inline-block;line-height:1.65;color:var(--muted);font-size:12.5px}.src b{color:var(--blue);font-weight:600}
+.engine{background:var(--pale);border-color:var(--line)}.backend b{color:var(--blue)}.component p{font-size:14px}.component small{font-size:12px}.blueprint{grid-template-columns:.86fr 66px 2.14fr}
+.pad h3{font-size:21px;margin:6px 0 14px}.pad p{font-size:15px}.pad .small{font-size:13px}.answer{margin:15px 0 0}.answer.wait{background:#fff6df;border-color:#e4a52c}.answer.wait b,.answer.wait p{color:#835312}.answer b{font-size:16px}.answer p{font-size:14px}.tag{font-size:14px}.mist{background:#f5f7f9}
+.primary,.secondary,.mini{padding:9px 17px;border-radius:9px;font:600 14px/1.5 "Microsoft YaHei",sans-serif;background:var(--blue);color:white;border:1px solid var(--blue)}
+button:hover:not([disabled]){filter:brightness(.96)}button:disabled{cursor:default;opacity:.55}.secondary,.mini{border:1px solid #cbd5df;color:var(--ink);background:white}.mini{padding:5px 11px;font-size:13px}.buttons{display:flex;gap:9px;flex-wrap:wrap;margin:19px 0 0}
+.data{display:grid;gap:9px;margin:14px 0}.datum{display:flex;align-items:baseline;gap:18px;justify-content:space-between;border-bottom:1px solid #dfe5ec;padding:7px 0 10px;font-size:15px}.datum:last-child{border:0;padding-bottom:4px}.datum span{color:var(--sub);flex:none}.datum b{text-align:right}.datum b.hot,.hot{color:var(--blue)}.pill{display:inline-flex;align-items:center;gap:5px;border-radius:7px;background:var(--pale);color:var(--blue);padding:3px 10px;font-size:13px;font-weight:600}.pill.ok{background:#e5f5ec;color:#096048}.pill.wait{color:#925210;background:#fff0ca}
+.scenes{display:grid;gap:10px;margin-top:17px}.sample{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;gap:13px;padding:12px 15px;text-align:left;background:white}.sample[aria-pressed="true"]{border-color:var(--blue);background:var(--pale);box-shadow:inset 0 0 0 .5px var(--blue)}.sample i{font:600 14px var(--mono);color:var(--blue);display:grid;place-items:center;border-radius:50%;background:white;border:1px solid var(--line);min-width:31px;height:31px}.sample b,.sample small{display:block}.sample b{font-size:15px}.sample small{font-size:13px;margin-top:3px}
+.bottom{font-size:14px;color:var(--muted);padding:15px 24px;background:#fafbfc;border-top:1px solid var(--line)}.bottom code{font-size:13px}.topic{margin-bottom:15px;font-weight:bold;font-size:17px}.notice{margin-top:12px;font-size:14px}.overview{padding:0 0 8px}.metric{font-size:30px;line-height:1.25;font-weight:bold;color:var(--blue);margin:8px 0 15px}.metric small{font-size:14px;font-weight:400}.demoTag{font-size:12px;color:var(--muted);letter-spacing:.5px;margin-top:8px}.ticket small{display:block}.chips .panel{box-shadow:none;border-radius:13px}.chips .panel h3{font-size:18px}.chips .panel p{font-size:15px}.inside details:first-child{border-top:0}.inside details>div{padding-left:28px}.end .flex{gap:13px}.end span{max-width:65%}.end{line-height:1.6}.end .icon{transform:rotate(180deg)}
+.progressTrack{height:13px;border-radius:20px;background:#ebeff5;margin:13px 0 16px;overflow:hidden}.progressTrack i{height:100%;display:block;background:var(--blue);border-radius:20px}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 12px}.photo{padding:6px;border:1px solid var(--line);background:white;border-radius:11px;text-align:center}.photo svg{width:100%;display:block;border-radius:7px}.photo b{font-size:14px;display:block;padding:4px 0 1px}.photo .pill{font-size:12px;padding:2px 5px}.photo.focus{border:2px solid var(--blue);padding:5px}.photo small{font:12px var(--mono);margin-top:5px;display:block}
+.poster{width:100%;max-height:235px;display:block}.furniture{width:80px;flex:none}.rankRow{display:flex;align-items:center;gap:14px;padding:14px 10px;border-bottom:1px solid var(--line)}.rankRow:first-child{border:1px solid var(--blue);background:var(--pale);border-radius:10px}.rankRow:last-child{border-bottom:0}.rankRow b{font-size:15px}.rankRow small{display:block}.rankRow strong{margin-left:auto;font:700 21px var(--mono);color:var(--blue)}.calcLine{display:block;font:15px/1.7 var(--mono);margin:7px 0;color:var(--ink);background:#fff;padding:8px 10px;border:1px solid var(--line);border-radius:7px}.amountTag{display:inline-block;margin:0 7px 5px 0;padding:2px 9px;background:#edf2f6;font-size:13px;border-radius:6px}
+@media(max-width:1040px){.hero{gap:2%}.blueprint{grid-template-columns:.9fr 51px 2.1fr}.pad{padding:24px}.furniture{width:68px}.rankRow{gap:9px}.rankRow strong{font-size:17px}.readout{min-height:200px}}
+@media(max-width:960px){.blueprint{grid-template-columns:1fr}.services{grid-template-columns:repeat(3,minmax(0,1fr))}.sample b{font-size:14px}}
+@media(max-width:820px){.hero{gap:12px;padding:31px 0 23px}.scene{width:min(100%,460px)}.intro{font-size:16px}h1{font-size:clamp(29px,7.2vw,42px)}.logo{font-size:20px}.pad{padding:21px}.end span{max-width:none}.readout{min-height:0}.demoTag{font-size:12px}.sectionHead{margin-bottom:17px}.seg{max-width:100%}.photos{gap:16px}.photo{padding:8px}.photo.focus{padding:7px}.furniture{width:85px}.rankRow strong{font-size:20px}.rankRow{gap:16px}.chips .panel p{font-size:14px}}
+@media(max-width:620px){.services{grid-template-columns:1fr}.hero{padding-top:24px}.scene{max-width:400px}.pad{padding:18px}.brand{height:29px;width:29px}.pad h3{font-size:19px}.primary,.secondary{padding:9px 12px}.bottom{padding:13px 17px;font-size:13px}.photos{gap:6px}.photo{padding:4px}.photo.focus{padding:3px}.photo .pill{font-size:11px}.photo small{font-size:11px}.photo b{font-size:13px}.sample{padding:10px;gap:8px}.furniture{width:52px}.rankRow{gap:8px;padding:10px 5px}.rankRow b{font-size:13px}.rankRow strong{font-size:16px}.rankRow small{font-size:12px}.datum{gap:10px;font-size:14px}.ticket h3{font-size:17px}.inside details>div{padding-left:20px}.end .flex{gap:9px}.note{font-size:13px}.src{font-size:12px}.calcLine{font-size:13px}.intro{font-size:15px}.caution p{font-size:14px}.seg button{font-size:13px}.node small{font-size:12px}.sectionHead h2{font-size:22px}.seg .icon{display:none}}
+@media(max-width:370px){nav a{font-size:12px}.node small{font-size:11px}.pad{padding:15px}.photo b{font-size:12px}.photos{gap:4px}.rankRow .furniture{width:43px}.rankRow strong{font-size:15px}h1{font-size:27px}.sectionHead h2{font-size:20px}.sample b{font-size:14px}.src{font-size:11.5px}}
+@media print{.hero{display:block;padding:12px 0}.hero h1{font-size:24px}.intro{font-size:11pt}.art,.buttons,.demoTag,.reset,.end,#printBtn{display:none}.sample{padding:5px 10px}.scenes{gap:4px}.sample[aria-pressed=false]{display:none}.services{display:flex}.blueprint{display:block}.chips>div,.pad{padding:11px}.printLane p,.pad p,.chips .panel p,.component p,.bottom,.inside p{font-size:10pt}.photos{max-width:420px}.inside details{break-inside:avoid}.sectionHead h2{font-size:18pt}h1 em{color:#15283a}section{padding:16px 0}.poster{max-height:150px}.layers{break-inside:avoid}.readout,.seg,.print{display:none}.board{background:white}}
+/* A4 */
+@media print{
+ #map{padding-bottom:0}.layers{break-before:page;margin-top:0}.layers summary{padding:10px 18px}
+ #demo .two{display:grid;grid-template-columns:1fr 1fr;break-inside:avoid}
+ #demo .pad{padding:11px 14px}#demo .two>.pad+.pad{border-left:1px solid var(--line);border-top:0}
+ .tag{margin-bottom:6px}.data{margin:8px 0;gap:4px}.datum,.datum:last-child{font-size:10pt;padding:5px 0}
+ .bottom,.answer{font-size:10pt;padding:9px 14px;line-height:1.6}.bottom{break-inside:avoid}.answer p,.pad .small{line-height:1.6}
+ .pad h3,.pad .q,.answer b{font-size:12pt;margin:6px 0}.photos{gap:6px}.photo{padding:4px}.photo.focus{padding:3px}
+ .photo small,.photo b,.photo .pill{font-size:9pt}.scenes{margin-top:8px}.sample b,.sample small{font-size:10pt}
+ .sectionHead{margin-bottom:11px}.sectionHead p{margin-top:5px}.sectionHead h2{font-size:15pt}
+ #demo details:first-of-type,#limits{break-before:page}
+ #logic .choice{display:flex;gap:6px;margin:10px 0}#logic .choice button:not([aria-pressed="true"]){display:none}
+ #logic .rankRow{padding:6px 10px}#logic .rankRow .furniture{width:57px}
+ #logic .two{display:grid;grid-template-columns:1fr 1fr;break-inside:avoid}#logic .rankRow{gap:7px}#logic .rankRow b{font-size:10pt}#logic .rankRow strong{font-size:12pt}
+ #logic .calcLine{font-size:10pt;padding:7px}.inside summary,#demo summary{padding:10px 16px}details p{line-height:1.65}
+}
+</style>
+</head>
+<body id="top">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11.5h1"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M8 12h8M8 16h6"/></symbol>
+<symbol id="reply" viewBox="0 0 24 24"><path d="M3 3h18v15H9l-6 4V3zM8 8h8M8 12h5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 5 4 9 9 11 5-2 9-6 9-11V5zM8 12l3 3 5-6"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6M7 8h6M7 12h4"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.2"/></symbol>
+<symbol id="calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v3H8zM8 13h1m3 0h.2m3.8 0h.1M8 17h1m3 0h.2m3.8 0h.1"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="M8 4H4v18h16V4h-4M8 2h8v4H8zM8 14l3 3 5-6"/></symbol>
+<symbol id="table" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M2 14h20M10 9v11"/></symbol>
+<symbol id="id" viewBox="0 0 24 24"><path d="M3 3h10l9 9-10 10-9-9z"/><circle cx="8.5" cy="8.5" r="1.5"/></symbol>
+<symbol id="split" viewBox="0 0 24 24"><path d="M9 4H2v16h7M15 4h7v16h-7M12 2v3m0 4v6m0 4v3"/></symbol>
+<symbol id="fitness" viewBox="0 0 24 24"><path d="M4 9v6m3-9v12M17 6v12M20 9v6M1 12h3m3 0h10m3 0h3"/></symbol><symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4M18 8l2-2m-8 4v4l3 1"/></symbol><symbol id="pic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m2 18 6-5 3 2 5-5 6 5"/></symbol><symbol id="sofa" viewBox="0 0 24 24"><path d="M5 11V6q0-2 2-2h10q2 0 2 2v5M5 18v2m14-2v2M12 5v8M2 12q0-3 4-2v4h12v-4q4-1 4 2v4q0 2-2 2H4q-2 0-2-2z"/></symbol><symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol><symbol id="trend" viewBox="0 0 24 24"><path d="M3 3v17h18M7 14l5-5 3 3 6-7m-5 0h5v5"/></symbol><symbol id="room" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 12h9v4m0 3v2M10 3v5m0 2v2M17 3v8h4"/></symbol><symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7-1 12 7c5-8 14-2 9 5z"/></symbol></defs></svg>
+<header><div class="wrap between">
+<a href="#top" class="logo"><i class="brand"><svg class="icon" aria-hidden="true"><use href="#fitness"/></svg></i>循练<span>技术架构图解</span></a>
+<nav aria-label="章节"><a href="#map" class="on">架构全貌</a><a href="#demo" >修改计划</a><a href="#logic" >训练打卡</a><a href="#limits" >数据边界</a></nav>
+<button class="print" id="printBtn"><svg class="icon" aria-hidden="true"><use href="#printer"/></svg>打印图解</button></div></header>
+<main class="wrap">
+<div class="hero"><div><div class="kicker">循练 · 私人运动训练助手</div>
+<h1>“今天只有 15 分钟。”<br>计划怎么<em>跟着改</em>？</h1><p class="intro">平时能练半小时，今天时间少了，也没带哑铃。循练要记住这次的变化，把改好的计划交给你确认，同时保留你平时的训练习惯。</p>
+<a href="#map" class="go">看看它是怎么做的 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<figure class="scene" aria-label="单人健身草稿调整为 15 分钟、弹力带，个人档案保持原样。"><svg class="art" viewBox="0 0 520 312" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-opacity=".13" flood-color="#243455"/></filter></defs><g transform="rotate(-4 250 145)" filter="url(#shadow)"><rect x="70" y="35" width="368" height="230" rx="22" fill="#cde8e0" stroke="#508275" stroke-width="2"/><rect x="55" y="24" width="368" height="230" rx="22" fill="white" stroke="#64968c" stroke-width="2"/><path d="M57 81h364" stroke="#deebe9" stroke-width="2"/><g fill="#17433d" font-weight="bold"><text x="83" y="62" font-size="21">今天的训练</text><rect x="303" y="41" width="94" height="27" rx="13" fill="#ffeca8"/><text x="329" y="60" font-size="14">待确认</text></g><circle cx="150" cy="163" r="56" stroke="#ddf1ea" stroke-width="14" fill="none"/><circle cx="150" cy="163" r="56" stroke="#087763" stroke-linecap="round" stroke-width="14" stroke-dasharray="257 352" transform="rotate(-90 150 163)" fill="none"/><text x="150" y="169" font-size="43" font-weight="bold" text-anchor="middle" fill="#124e43">15</text><text x="150" y="191" font-size="14" text-anchor="middle" fill="#47615c">分钟</text><g font-size="17" fill="#254942"><text x="242" y="125">项目　健身</text><text x="242" y="165">人数　单人</text><text x="242" y="205">器材　弹力带</text></g></g><g transform="translate(408 74) rotate(23)" stroke="#1d4038" stroke-width="3"><rect x="0" y="21" width="79" height="12" rx="5" fill="#d9e8dc"/><rect x="8" y="6" width="15" height="43" rx="5" fill="#ffbc49"/><rect x="56" y="6" width="15" height="43" rx="5" fill="#ffbc49"/><rect x="23" y="0" width="10" height="54" rx="4" fill="#f6d36d"/><rect x="46" y="0" width="10" height="54" rx="4" fill="#f6d36d"/></g><g transform="translate(242 237)" filter="url(#shadow)"><rect width="240" height="46" rx="13" fill="var(--blue)"/><circle cx="20" cy="23" r="10" fill="#fff" opacity=".22"/><path d="m15 23 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><text x="40" y="29" font-size="16" font-weight="700" fill="white">只改本次，个人档案不变</text></g></svg></figure></div>
+<section id="map"><div class="sectionHead between"><div><h2><span class="num">01</span>系统里的两条路线</h2><p>先看一份计划怎样生效，再看练完后如何留下真实记录。点选步骤可查看输入和结果。</p></div><div class="seg" id="pathTabs" role="group" aria-label="选择流程"><button data-key="ask" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#reply"/></svg>制定计划</button><button data-key="save" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#timer"/></svg>训练打卡</button></div></div>
+<div class="panel">
+<div id="route" role="group" aria-label="选择步骤"></div><div class="readout" id="readout" aria-live="polite"></div><div id="printLane" class="printLane"></div>
+</div>
+<div class="note"><svg class="icon" aria-hidden="true"><use href="#info"/></svg><span><b>两条路线分别确认。</b> 采用计划，代表“我准备这样练”。完成记录，代表“我实际练了这些”。只有后者能回答上次训练完成了多少。</span></div>
+<details class="layers" open><summary><span><svg class="icon" aria-hidden="true"><use href="#stack"/></svg>这些工作分别由谁完成？</span></summary><div class="blueprint"><div class="component"><b><svg class="icon" aria-hidden="true"><use href="#reply"/></svg>网页与微信小程序</b><p>选择健身、羽毛球或篮球，继续对话、查看草稿、确认计划或打卡。</p><small>React · 微信小程序</small></div><div class="connector">请求<span>⇄</span>结果</div>
+<div class="engine"><div class="backend"><b>后端服务 · 先判断任务，再执行对应流程</b>FastAPI 校验请求。LangGraph 按任务连接理解、追问、检索、工具和生成步骤。一个主助手可以在受限范围内多次调用工具。</div><div class="services"><div class="component"><b><svg class="icon" aria-hidden="true"><use href="#db"/></svg>个人数据</b><p>按账号与运动专项查档案、计划和训练记录。</p><small>SQLite · MCP</small></div><div class="component"><b><svg class="icon" aria-hidden="true"><use href="#search"/></svg>知识资料</b><p>RAG 查资料片段，Wiki 查整页和关联页面。</p><small>src/rag · src/wiki.py</small></div><div class="component"><b><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>计划检查</b><p>程序检查动作依赖、总时长和草稿版本，控制何时生效。</p><small>plan_limits.py · store.py</small></div></div></div></div>
+<div class="layerCaption">例如“照上回的来”需要查训练记录，“怎么做这个动作”需要查资料。助手用不同工具回答这两类问题，长期规则的保存还有单独的确认步骤。</div></details></section>
+<section id="demo"><div class="sectionHead between"><div><h2><span class="num">02</span>改一句话，哪些条件还在？</h2><p>从第 1 轮开始，点选后面的对话，观察时长和器材怎样改变。</p></div><button class="mini reset" id="reset">重置演示</button></div><div class="panel">
+<div class="two"><div class="pad mist"><div class="tag">模拟对话 · 健身专项</div><h3>平时有 30 分钟，可以用哑铃</h3><p class="short">今天临时换了训练条件。选择一轮对话，查看当时的草稿。</p><div class="scenes" id="turns" role="group" aria-label="查看第几轮对话">
+<button class="sample" data-key="0" aria-pressed="true"><i>1</i><span><b>今天只有 20 分钟，一个人练，没带哑铃，帮我安排训练。</b><small>先说清今天的限制</small></span></button>
+<button class="sample" data-key="1" aria-pressed="false"><i>2</i><span><b>改成 15 分钟，其他不变。</b><small>只改时长</small></span></button>
+<button class="sample" data-key="2" aria-pressed="false"><i>3</i><span><b>器材换成弹力带。</b><small>只改器材</small></span></button></div></div>
+<div class="pad"><div id="plan" aria-live="polite"></div><div class="buttons"><button id="approve" class="primary">确认这份草稿</button><button id="old" class="secondary">尝试确认上一份</button></div><div id="outcome" aria-live="polite"></div></div></div><div class="bottom">本地复核使用临时账号、示例模式与临时数据库。三轮草稿依次为 20 分钟徒手、15 分钟徒手、15 分钟弹力带。确认末次草稿后，长期档案未变，训练记录为 0 条。选择某一轮表示回看当时的状态。</div><details><summary>为什么改过的草稿不能再确认？</summary><div><p>改写时，程序为新草稿生成单独的编号，同时把前一份标为已被替代。确认会核对账号、运动项目、草稿状态和基础版本。如果计划已更新，就要求重新检查。</p><p>三轮草稿不代表已经有三个生效版本。本次实验从空记录开始，前两份都没生效，最终确认后的计划版本是 1。重复确认同一份，仍然是版本 1。</p></div></details></div></section>
+<section id="logic"><div class="sectionHead between"><div><h2><span class="num">03</span>计划是 15 分钟，实际只练了 12 分钟</h2><p>试着补全难度并确认打卡。下面只演示记录状态，不会写入你的账号。</p></div></div><div class="panel"><div class="two"><div class="pad"><div class="tag">单独的打卡示例</div><h3>“今天练了 12 分钟，帮我记一下。”</h3><p>还缺一项主观难度。选择后，可以核对本次记录。</p><div id="effort" class="choice" role="group" aria-label="选择难度"><button data-key="4" aria-pressed="false">难度 4</button><button data-key="6" aria-pressed="false">难度 6</button><button data-key="8" aria-pressed="false">难度 8</button></div>
+<div class="buttons"><button class="primary" id="record" disabled>确认保存记录</button><button class="secondary" id="again">重新演示</button></div></div>
+<div class="pad mist" id="receipt" aria-live="polite"></div></div><div class="bottom">这个例子固定使用一份 15 分钟的计划，与上面的草稿演示互相独立。同一个记录请求再次确认，且字段相同时，复用已有回执。对应 <code>store.py · resolve_training_tool</code>。</div></div></section>
+<section id="limits"><div class="sectionHead between"><div><h2><span class="num">04</span>哪些信息会留到下一次？</h2><p>判断助手有没有记错，要先分清临时条件、长期设置和实际完成记录。</p></div></div>
+<div class="chips"><div class="panel"><h3><svg class="icon" aria-hidden="true"><use href="#timer"/></svg>仅这一次</h3><p>“今天没带哑铃”只影响当前计划。下次开启独立任务，仍可读取档案里的哑铃。</p></div><div class="panel"><h3><svg class="icon" aria-hidden="true"><use href="#id"/></svg>以后也适用</h3><p>修改档案或持久的工作日、周末规则，要走相应的保存或确认流程。模型生成的草稿不能自行改掉档案。</p></div><div class="panel"><h3><svg class="icon" aria-hidden="true"><use href="#trend"/></svg>真正发生过的事</h3><p>训练历史记录你确认过的实际时长与难度。看趋势时要区分运动专项，避免把篮球训练混进健身记录。</p></div></div>
+<div class="panel inside"><details><summary>说“今天订到场了”，以后就默认有场地吗？</summary><div><p>不会。当前任务可以保留一次性场地许可，其来源由服务端根据用户陈述判定。确认计划时仍要核对其他依赖，例如是否有搭档。系统也不会替你完成真实订场。</p></div></details>
+<details><summary>本地保存是否等于完全离线？</summary><div><p>项目使用本地 SQLite 保存业务数据。启用在线模型时，相关问题和必要上下文可能发给模型服务。这里的图解只在浏览器内运行，不读取项目数据库。</p></div></details></div>
+<div class="caution"><h3><svg class="icon" aria-hidden="true"><use href="#info"/></svg>理解能力有边界</h3><p>含有引用、否定或多件事的句子，可能被归入错误任务。遇到偏差时应同时检查识别的意图、实际传给工具的条件、待确认草稿和最终记录。只看回复文字无法判定数据是否写对。</p></div></section>
+</main><footer class="wrap end between"><span>循练 · 技术架构图解　/　循练网页 · 393de23 · 本地源码与临时库验证<br>页面使用示例数据，关闭或刷新即可重置。不会连接项目后台。</span><a href="#top">回到顶部 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+<script>
+'use strict';
+const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const byId=id=>document.getElementById(id);
+const source=(file,range)=>'<span class="src"><b>源码　</b>'+file+' · L'+range+'</span>';
+const labels={"ask":"制定计划","save":"训练打卡"};
+const lanes={
+ "ask": [
+  [
+   "reply",
+   "听懂需求",
+   "判断意图",
+   "先听懂你想办什么事",
+   "“热身有什么用”是在问知识，“帮我安排训练”才需要做计划。系统先检查规则，仍不确定时可以对照相似说法，再按配置请模型判断。",
+   "“今天只有 20 分钟，帮我安排训练。”",
+   "进入计划流程",
+   "src/backend/app/intent.py",
+   "310-342"
+  ],
+  [
+   "id",
+   "核对条件",
+   "档案与本次",
+   "这次没带的器材，要从计划里去掉",
+   "先读当前账号和运动专项的档案，再检查当前任务已明确的条件。新消息只改提到的部分。缺少必要信息时会先追问。",
+   "平时用哑铃，今天明确没带",
+   "本次按徒手、单人、20 分钟处理",
+   "src/backend/app/coaching_workflow.py",
+   "293-340"
+  ],
+  [
+   "search",
+   "查找依据",
+   "知识与工具",
+   "训练知识和个人记录分开查",
+   "需要知识时可以检索资料片段或查阅完整知识页。需要复训时，工具从当前用户、当前专项的训练记录中查找上一次实际完成的内容。",
+   "本次任务和运动项目",
+   "有出处的资料与本人已有记录",
+   "src/backend/app/agent.py",
+   "434-466"
+  ],
+  [
+   "fitness",
+   "拟定草稿",
+   "生成与校验",
+   "模型提出动作，程序逐项检查",
+   "按当前条件生成训练内容。程序将各段分钟数相加，并检查项目、器材、场地、搭档和引用。超出条件时不能直接把这份计划交给用户采用。",
+   "可用时间、器材和资料",
+   "待确认的计划草稿",
+   "src/backend/app/agent.py",
+   "82-101"
+  ],
+  [
+   "clip",
+   "确认采用",
+   "版本检查",
+   "你确认后，计划才生效",
+   "系统确认这是你的草稿，底下的生效版本仍然一致，并重新核对当前档案与本次例外。通过后，在同一次数据库操作中让旧计划失效、启用新计划。",
+   "草稿编号与生成时的基础版本",
+   "更新当前计划，保留长期档案",
+   "src/backend/app/store.py",
+   "454-496"
+  ]
+ ],
+ "save": [
+  [
+   "timer",
+   "报告完成",
+   "实际表现",
+   "先分清计划时间和实际时长",
+   "“准备练 15 分钟”和“今天练了 12 分钟，难度 6”含义不同。报告实际训练时，程序提取本次记录字段，不能只照抄计划时长。",
+   "实际完成 12 分钟，主观难度 6",
+   "一条待核对的打卡请求",
+   "src/backend/app/chat_actions.py",
+   "20-53"
+  ],
+  [
+   "reply",
+   "补充信息",
+   "按需追问",
+   "缺哪个字段，就补哪个字段",
+   "如果只说“记一下练了 12 分钟”，系统还需要知道主观难度。补充条件时，先保留同一条待处理记录里的时长。",
+   "已知 12 分钟，缺难度",
+   "等待补充，正式记录不变",
+   "src/backend/app/chat_actions.py",
+   "90-106"
+  ],
+  [
+   "clip",
+   "确认记录",
+   "独立确认",
+   "采用计划与保存记录分开",
+   "用户核对后可以确认或取消。确认时使用这条对话任务的编号与最终字段。用户改口时先更新待核对内容，避免把前一次的说法当最终结果。",
+   "明确确认这次打卡",
+   "把已确认字段交给记录工具",
+   "src/backend/app/chat_actions.py",
+   "104-118"
+  ],
+  [
+   "db",
+   "保存结果",
+   "防止重复",
+   "同一条确认，最多新增一次",
+   "服务端查找当前用户的待办动作。若同一动作已经执行过，且确认字段完全相同，重复确认会返回已有结果。已经结束又改了字段的请求会被拦下。",
+   "任务编号、时长、难度",
+   "一条已完成记录或已有回执",
+   "src/backend/app/store.py",
+   "542-585"
+  ],
+  [
+   "trend",
+   "查看变化",
+   "专项历史",
+   "下一次能查到真实完成量",
+   "MCP 工具让助手按当前账号和专项读训练历史、当前计划和变化趋势。没提交的草稿不会被当作做过的训练。",
+   "“上次我练了多久？”",
+   "从该专项中读取实际记录",
+   "src/backend/app/mcp_server.py",
+   "11-36"
+  ]
+ ]
+};
+const bindGroup=(id,fn)=>{
+ const root=byId(id);
+ root.addEventListener('click',event=>{
+   const btn=event.target.closest('button[data-key]'); if(!btn||!root.contains(btn))return;
+   root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   fn(btn.dataset.key);
+ });
+};
+let path='ask';
+function readStep(i){
+ const [,name,,heading,desc,input,output,file,range]=lanes[path][i];
+ byId('readout').innerHTML='<div><h3>'+heading+'</h3><p>'+desc+'</p>'+source(file,range)+'</div><div class="io"><div><span>收到</span>'+input+'</div><div><span>输出</span>'+output+'</div></div>';
+}
+function drawLane(id){
+ path=id;
+ byId('route').innerHTML=lanes[id].map(([pic,name,caption],i)=>'<button class="node" data-key="'+i+'" aria-pressed="'+(i===0)+'"><span class="seq">0'+(i+1)+'</span>'+icon(pic)+'<strong>'+name+'</strong><small>'+caption+'</small></button>').join('');
+ readStep(0);
+}
+bindGroup('pathTabs',drawLane);bindGroup('route',readStep);drawLane('ask');
+byId('printLane').innerHTML=['ask','save'].map(id=>'<h3>'+(labels[id])+'</h3>'+lanes[id].map((x,i)=>'<p><b>'+(i+1)+'. '+x[1]+'　</b>'+x[4]+'</p>').join('')).join('');
+
+const rows=list=>'<div class="data">'+list.map(([label,value,changed])=>'<div class="datum"><span>'+label+'</span><b class="'+(changed?'hot':'')+'">'+value+'</b></div>').join('')+'</div>';
+function note(title,explain,wait=false){return '<div class="answer'+(wait?' wait':'')+'"><b>'+title+'</b><p>'+explain+'</p></div>'}
+function press(id,key){byId(id).querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===String(key))))}
+let turn=0;
+function showTurn(n){
+ turn=+n;
+ const mins=turn===0?20:15,gear=turn===2?'弹力带':'徒手';
+ byId('plan').innerHTML='<div class="between"><b>第 '+(turn+1)+' 轮的计划</b><span class="pill" id="state">待确认</span></div>'+rows([['训练时长',mins+' 分钟',turn!==2],['人数','单人'],['今天的器材',gear,turn!==1],['长期档案','30 分钟 · 哑铃']]);
+ byId('approve').disabled=false;byId('old').disabled=!turn;
+ byId('outcome').innerHTML=note(['今天不使用哑铃','时长从 20 分钟缩短到 15 分钟','15 分钟的限制仍然有效'][turn],['没有改写平时的器材清单。','前一轮的单人和徒手条件仍然有效。','本次使用弹力带，仍按单人安排。'][turn]);
+}
+bindGroup('turns',showTurn);showTurn(0);
+byId('approve').onclick=()=>{byId('state').textContent='已采用';byId('state').className='pill ok';byId('approve').disabled=true;byId('outcome').innerHTML=note('已采用这份计划','长期档案仍是 30 分钟、哑铃。实际完成记录仍为 0 条。')};
+byId('old').onclick=()=>{byId('outcome').innerHTML=note('上一份草稿已被替代','旧草稿不能再确认，当前计划状态不变。',true)};
+byId('reset').onclick=()=>{press('turns',0);showTurn(0)};
+let effort='',saved=false;
+function receipt(repeat=false){byId('record').disabled=!effort;byId('record').textContent=saved?'再次确认同一条':'确认保存记录';
+byId('receipt').innerHTML='<span class="pill">'+(saved?'已保存':effort?'待确认':'待补充')+'</span>'+rows([['原计划','15 分钟'],['实际完成','12 分钟'],['主观难度',effort?effort+' / 10':'还未填写'],['正式记录',saved?'1 条':'0 条',true]])+(saved?note(repeat?'仍然只有一条记录':'这次打卡已完成',repeat?'同一任务的确认内容没有变化，返回第一次的结果。':'下次问“上次练了多久”，应该查到 12 分钟。'):'');}
+bindGroup('effort',x=>{effort=x;receipt()});
+byId('record').onclick=()=>{if(!effort)return;let repeat=saved;saved=true;document.querySelectorAll('#effort button').forEach(b=>b.disabled=true);receipt(repeat)};
+byId('again').onclick=()=>{saved=false;effort='';press('effort','');document.querySelectorAll('#effort button').forEach(b=>b.disabled=false);receipt()};receipt();
+const links=Array.from(document.querySelectorAll('nav a'));
+const sectionNodes=links.map(a=>document.querySelector(a.hash));
+function activeLink(){
+ let r=0;
+ sectionNodes.forEach((s,i)=>{if(s.getBoundingClientRect().top<=135)r=i});
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-3)r=links.length-1;
+ links.forEach((a,i)=>{a.classList.toggle('on',i===r);if(i===r)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+}
+addEventListener('scroll',activeLink,{passive:true});addEventListener('resize',activeLink);activeLink();
+byId('printBtn').addEventListener('click',()=>window.print());
+let collapsed=[];
+addEventListener('beforeprint',()=>{collapsed=Array.from(document.querySelectorAll('details:not([open])'));collapsed.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>collapsed.forEach(d=>d.open=false));
+</script>
+</body></html>
