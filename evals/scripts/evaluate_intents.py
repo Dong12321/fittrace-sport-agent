@@ -21,7 +21,11 @@ def divide(numerator, denominator):
 
 async def evaluate(live=False, limit=None):
     source = json.loads((CASES / "intent_eval.json").read_text(encoding="utf-8"))
-    cases = source["cases"][:limit]
+    return await evaluate_cases(source["cases"][:limit], live=live)
+
+
+async def evaluate_cases(cases, *, live=False):
+    """Run exactly the supplied rows. The original CLI still uses only the 64 legacy cases."""
     rows = []
     for case in cases:
         started = time.perf_counter()
@@ -38,6 +42,10 @@ async def evaluate(live=False, limit=None):
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
             "correct": result.primary_intent == case["intent"],
         })
+    return summarize_rows(rows, live=live)
+
+
+def summarize_rows(rows, *, live=False):
     confusion = defaultdict(Counter)
     stage_status_counts = defaultdict(Counter)
     for row in rows:

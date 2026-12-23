@@ -42,6 +42,22 @@
 | [前期种子](cases/03_首批工程评测种子.jsonl) | 12 条早期样例 | 资料留存，未算进当前通过数 |
 | [自动化测试](tests/) | 后端、集成、检索、网页、小程序、连通探针 | `.\.venv\Scripts\python.exe -m pytest -q` 只运行 Python，完整检查包括 Node 与构建 |
 
+## 千条意图评测和四轮对话
+
+新增两套诊断，详见[首次对比、错例和统计口径](../issues/016-意图扩展评测与多轮回放.md)。全量验收会检查题库完整性和部分四轮用例。以下命令单独跑完整诊断，报告留在新目录，命令结束只表示回放完成。旧的 64 题验收和线上服务均保持原样。
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$run = Join-Path 'evals/runs' (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
+& $python -B evals/scripts/evaluate_intent_expansion.py --output-dir "$run/intent"
+& $python -B evals/scripts/replay_conversation_matrix.py --output-dir "$run/turns"
+```
+
+- [单轮题库](cases/intent_expansion_v1.json)含 1,024 条合成基础题。每条另有一个口语变体和一个引述变体，按基础题编号配对。先读 `intent/评测结果.md`，再用 `评测题库.csv` 查题，`metrics.json` 查分类指标，`trace.jsonl` 查每次判定。三组分开报告。复测时保留上轮目录，把 `--compare "$run/intent"` 传给同一脚本，并指定新输出目录。
+- `待复核.csv` 隐藏了预期和预测。首轮仅看输入和专项填写主次意图与理由，之后用样本编号关联轨迹的 `review_id`。遇到需要前文才能确定、标注有争议或用户意图与引述混淆的题，保留原始记录和改判理由。未复核的候选题不作为人工判定。
+- [四轮矩阵](cases/intent_conversation_matrix_v1.json)在临时数据库中生成 128 组对话，核查追问、改口、取消与重复确认。先读 `turns/summary.json`，按场景编号查 `conversations.jsonl`。每组从新数据库开始，使用 demo 和进程内读写，不走外部模型。
+- [冻结清单](cases/intent_expansion_v1.manifest.json)核对题目、标签、旧题与匹配样例的摘要。修改语料时保留旧版，生成新版本后分别计分。衍生变体和被引用原句都属于评测数据，不得把错题原文复制进路由样例库再测。
+
 ## 原有档案与实际反馈
 
 [旧验收记录](reports/TEST_REPORT.md) · [原始报告](reports/) · [界面截图](reports/browser/) · [2026-12-18 迁移验收](2026-12-18-迁移验收.md)
